@@ -1,0 +1,220 @@
+# Buffett Engine — Brief técnico
+
+Proyecto: motor que recibe un ticker de EE.UU. (NYSE/NASDAQ), descarga 10 años de datos de la SEC, calcula las métricas del libro *Warren Buffett and the Interpretation of Financial Statements*, las compara contra los benchmarks de Buffett y contra la industria, y entrega un veredicto 🟢🟡🔴 con su evolución a 10 años, 5 años, 1 año y 6 meses.
+
+Estado: **diseño. Todavía no hay código ni resultados.** La sección 8 es una plantilla que se llena al ejecutar.
+
+---
+
+## 0. Decisión clave de diseño (leer primero)
+
+Hay dos cosas distintas y conviene no mezclarlas:
+
+| Capa | Qué hace | ¿Tiene loss function, capas, gradientes? |
+|---|---|---|
+| **Capa 1 — Motor determinista** | Descarga, calcula, compara contra umbrales fijos de Buffett | **No.** Son reglas `if/else`. No se entrena, no hay overfitting posible. |
+| **Capa 2 — Validación ML (opcional)** | Entrena un modelo supervisado para comprobar si el score de Buffett realmente predice algo, con cross-validation | **Sí**, según el modelo elegido (secciones 6 y 7). |
+
+La Capa 1 es el producto. La Capa 2 responde la pregunta "¿estos umbrales funcionan con datos reales y cuánto?". Sin Capa 2 el motor sigue siendo completo y no usa ningún LLM ni token.
+
+Nada en este brief usa Claude ni otro LLM. Las explicaciones salen de plantillas con el texto de la guía (`Buffett_Metrics_Guide.xlsx`).
+
+---
+
+## 1. Objetivo y alcance
+
+- Entrada: ticker. Salida: reporte con métricas, semáforo, tendencias y comparación con la industria.
+- Solo empresas de EE.UU. con 10-K en EDGAR.
+- Fuera de alcance en v1: bancos y aseguradoras (sus estados financieros son distintos y los umbrales de Buffett no aplican igual), análisis cualitativo del texto del 10-K, recomendaciones de compra.
+
+## 2. Método y approach
+
+1. **Datos estructurados, no texto.** Se usa la API XBRL de la SEC (`data.sec.gov`), que ya entrega los números en JSON. No hay NLP ni OCR.
+2. **Reglas explícitas y auditables.** Cada veredicto se puede rastrear a un número, una fórmula y un umbral.
+3. **Ventanas de tiempo.** Cada métrica se evalúa en 10Y, 5Y, 1Y y 6M (TTM contra TTM de hace 6 meses).
+4. **Validación estadística aparte.** La Capa 2 mide si el score predice resultados futuros, usando validación cruzada que respeta el orden temporal.
+
+## 3. Arquitectura
+
+```mermaid
+flowchart TD
+    A[Ticker] --> B[Resolver: ticker a CIK<br/>company_tickers.json]
+    B --> C[Cliente EDGAR<br/>companyfacts + frames<br/>cache local + rate limit]
+    C --> D[Normalizador<br/>mapeo de tags XBRL<br/>deduplicación, TTM, años fiscales]
+    D --> E[Motor de métricas<br/>márgenes, ROE, D/E, CapEx/NI, FCF...]
+    E --> F[Ventanas 10Y / 5Y / 1Y / 6M<br/>cambio, CAGR, promedio, consistencia, pendiente]
+    F --> G[Scorer por reglas<br/>JSON de benchmarks Buffett]
+    F --> H[Comparador de industria<br/>frames por SIC]
+    F --> I[Constructor de features]
+    I --> J[Capa 2 ML<br/>CV temporal + modelo]
+    G --> K[Generador de reporte<br/>plantillas con texto de la guía]
+    H --> K
+    J --> K
+    K --> L[Salida: Excel / JSON / HTML]
+```
+
+Estructura de carpetas sugerida:
+
+```
+buffett_engine/
+  config/benchmarks.json        # umbrales (sale del Excel)
+  config/xbrl_tag_map.json      # tags alternativos por métrica
+  src/edgar_client.py
+  src/normalizer.py
+  src/metrics.py
+  src/windows.py
+  src/scorer.py
+  src/industry.py
+  src/features.py
+  src/ml/cv.py, train.py, evaluate.py
+  src/report.py
+  src/db.py
+  app.py                        # Streamlit
+  tests/
+```
+
+## 4. Qué hace cada módulo y qué algoritmo usa
+
+| Módulo | Qué hace | Algoritmo / técnica |
+|---|---|---|
+| `edgar_client.py` | Resuelve ticker a CIK, descarga `companyfacts` y `frames`, guarda en caché | HTTP con header `User-Agent`, límite de ~10 solicitudes/seg, reintentos con espera exponencial |
+| `normalizer.py` | Convierte el JSON de la SEC en una tabla limpia por métrica y periodo | Mapeo con prioridad de tags alternativos; deduplicación por `form`, `fy`, `fp`, `filed` (se queda la versión más reciente); alineación por fecha de cierre fiscal |
+| `normalizer.py` (TTM) | Obtiene valores de 12 meses móviles | Q4 = año completo menos 9M acumulados; TTM = suma de 4 trimestres derivados |
+| `metrics.py` | Calcula márgenes, ROE, D/E, años para pagar deuda, CapEx/utilidad neta, FCF, etc. | Aritmética con protección contra denominador cero |
+| `windows.py` | Evolución por ventana | Cambio absoluto y %, CAGR, promedio, conteo de años con mejora, pendiente por regresión lineal (OLS) |
+| `scorer.py` | Asigna 🟢🟡🔴 y puntaje | Comparación contra umbrales de `benchmarks.json` (dirección ≥ o ≤) |
+| `industry.py` | Compara contra pares | Percentil de la empresa dentro de su código SIC usando `frames` |
+| `features.py` | Arma la matriz para la Capa 2 | Features solo con datos publicados antes de la fecha de corte (sin fuga de información) |
+| `ml/*` | Capa 2 | Secciones 6 y 7 |
+| `report.py` | Redacta el reporte | Plantillas de texto, sin LLM |
+| `app.py` | Página web (Streamlit): input de ticker y reporte visual | Lee/escribe en SQLite; llama al motor |
+| `db.py` | Caché de EDGAR e historial de reportes | SQLite |
+
+## 5. Librerías
+
+**Núcleo (Capa 1):** `requests` o `httpx`, `pandas`, `numpy`, `pydantic` (validación), `tenacity` (reintentos), `pytest`, `openpyxl` (salida a Excel), `streamlit` (página web), `plotly` (gráficas), `sqlite3` (incluido en Python). Opcional: `edgartools` como atajo para EDGAR.
+
+**Precios (solo si se usa el target B de la sección 6):** EDGAR no trae precios. Opciones: `yfinance` (gratis, no oficial) o un proveedor de pago como FMP/Polygon.
+
+**ML (Capa 2):**
+- `scikit-learn`: regresión logística regularizada, pipelines, métricas, `TimeSeriesSplit` y validación cruzada agrupada.
+- `LightGBM` o `XGBoost`: gradient boosting para datos tabulares.
+- `Optuna`: búsqueda de hiperparámetros.
+- `SHAP`: interpretabilidad de qué métricas pesan.
+- `PyTorch` o `Keras`: solo si se prueba la red neuronal opcional de la sección 7.
+- `MAPIE` o la calibración de `scikit-learn`: intervalos y probabilidades calibradas.
+
+## 6. Capa 2 — Validación ML y cross-validation
+
+### 6.1 Qué se predice (target)
+
+Hay que definirlo antes de entrenar. Dos opciones:
+
+- **Target A (sin precios):** "fundamentos duraderos". Etiqueta 1 si la empresa mantiene ROE ≥ 15% y margen bruto ≥ 40% durante los próximos 3 años. Limitación: es parcialmente circular, porque predice las mismas métricas de entrada.
+- **Target B (con precios):** retorno futuro a 3 o 5 años por encima del índice. Es la prueba real de Buffett, pero necesita precios y es mucho más ruidosa.
+
+Recomendación: empezar con A para depurar el pipeline y usar B como prueba final.
+
+### 6.2 Cross-validation para evitar overfitting
+
+Los datos financieros son series de tiempo agrupadas por empresa. Un K-fold aleatorio filtraría el futuro hacia el entrenamiento y daría resultados falsamente buenos. Se usa:
+
+1. **Walk-forward (expanding window):** entrenar con años ≤ T, validar en T+1 (o T+1 a T+3), avanzar la ventana y repetir.
+2. **Purga y embargo:** quitar del entrenamiento las observaciones cuyo horizonte del target se solapa con el periodo de validación, más un margen de 1 año (método de López de Prado).
+3. **Agrupación por empresa:** una misma empresa no aparece en entrenamiento y validación del mismo fold cuando se evalúa generalización a empresas nuevas (`GroupKFold`). Se reportan ambas pruebas: "empresas nuevas" y "años nuevos".
+4. **Validación anidada:** el bucle interno elige hiperparámetros (Optuna), el externo mide el rendimiento. Así el rendimiento reportado no se contamina con la búsqueda.
+5. **Holdout final intocable:** los últimos 2 o 3 años se reservan y se miran una sola vez.
+
+### 6.3 Otras defensas contra overfitting
+
+- Pocas features y con sentido económico (las métricas de la guía, no cientos de ratios).
+- Regularización L1/L2, profundidad máxima baja y `min_child_samples` alto en árboles.
+- Early stopping sobre un conjunto de validación temporal.
+- Comparación obligatoria contra baselines: (a) score de Buffett sin ML, (b) predicción "igual que el año pasado", (c) modelo aleatorio. Si el ML no los supera de forma consistente, no se usa.
+
+### 6.4 Modelos y loss function
+
+| Modelo | Rol | Loss function | Cómo ayuda contra el sobreajuste |
+|---|---|---|---|
+| Regresión logística (baseline) | Modelo simple e interpretable | Log-loss (entropía cruzada binaria) + penalización L2 (o L1) | La penalización reduce los coeficientes; el log-loss castiga más las predicciones seguras que fallan |
+| LightGBM / XGBoost | Modelo principal | `binary_logloss` para clasificación; Huber para regresión (resistente a atípicos) | Regularización L1/L2 de hojas, `max_depth` bajo, `learning_rate` pequeño, submuestreo de filas y columnas, early stopping |
+| MLP (opcional) | Solo comparación | Entropía cruzada binaria con `pos_weight` si hay desbalance | Ver sección 7 |
+
+Los árboles de boosting no tienen "capas" ni sufren desvanecimiento de gradiente. Cada árbol nuevo corrige el gradiente de la loss del conjunto anterior, y el número de árboles lo controla el early stopping.
+
+## 7. Red neuronal opcional (MLP) y gradientes
+
+Para datos tabulares pequeños (cientos o pocos miles de empresas-año), una red neuronal normalmente **no supera** a gradient boosting. Se incluye solo como comparación. Especificación sugerida:
+
+- **Arquitectura:** entrada (n features) → Dense 64 → Dense 32 → Dense 16 → salida sigmoide. Son **3 capas ocultas**; más profundidad no se justifica con tan pocos datos.
+- **Activación:** ReLU o GELU.
+- **Inicialización:** He.
+- **Normalización:** BatchNorm o LayerNorm entre capas.
+- **Regularización:** Dropout 0.2 a 0.3, weight decay (AdamW), early stopping.
+- **Optimizador:** AdamW con `ReduceLROnPlateau`.
+- **Loss:** entropía cruzada binaria.
+
+**Gradiente que desaparece (vanishing gradient):** con solo 3 capas el riesgo es bajo. Se mitiga con ReLU/GELU (en lugar de sigmoide/tanh en capas ocultas), inicialización He, normalización por capa y, si se profundizara, conexiones residuales. Se agrega `gradient clipping` (norma máx. 1.0) para el problema contrario, el gradiente explosivo. Se monitorea la norma del gradiente por capa en las primeras épocas para verificarlo.
+
+## 8. Implementation Results & Evaluation (plantilla, sin resultados todavía)
+
+No hay números porque el sistema aún no se ha construido ni ejecutado. Esta sección se llena con los resultados reales. No se deben inventar.
+
+**Pruebas de la Capa 1 (exactitud de datos):** comparar a mano con el 10-K real en 3 a 5 empresas conocidas.
+
+| Empresa | Métrica | Valor del motor | Valor en el 10-K | Coincide |
+|---|---|---|---|---|
+| — | — | — | — | — |
+
+**Pruebas de la Capa 2 (por fold temporal):**
+
+| Fold (año de validación) | Modelo | AUC | Log-loss | Brier | Precision@top-decil |
+|---|---|---|---|---|---|
+| — | Baseline Buffett | — | — | — | — |
+| — | Logística | — | — | — | — |
+| — | LightGBM | — | — | — | — |
+
+**Criterio de aceptación sugerido:** el modelo entra al producto solo si supera al baseline en la mayoría de los folds, y la diferencia entre rendimiento en entrenamiento y en validación es pequeña.
+
+## 9. Observaciones clave, análisis de error y limitaciones
+
+**Limitaciones esperadas (de diseño):**
+- **Etiquetas XBRL inconsistentes:** la misma métrica puede venir con tags distintos según la empresa. Es la principal fuente de errores de la Capa 1.
+- **Sesgo de supervivencia:** si el universo de entrenamiento solo incluye empresas que existen hoy, el modelo ve solo ganadoras y sobreestima.
+- **Muestra pequeña y dependiente:** los datos de una misma empresa en años consecutivos están correlacionados. El tamaño efectivo de la muestra es menor al número de filas.
+- **Cambios de régimen:** tasas de interés, impuestos (35% a 21% en EE.UU.) y ciclos económicos alteran lo que significa "bueno". Los umbrales de Buffett son fijos y vienen de otra época.
+- **Industrias distintas:** un D/E o un margen bruto razonable en software no lo es en retail. De ahí la comparación por industria.
+- **Sin precios en EDGAR:** el análisis de valoración (P/E, equity bond) depende de una fuente externa.
+- **Reexpresiones:** los datos "como se reportaron" y "como quedaron corregidos" pueden diferir. Para la Capa 2 hay que usar lo que era público en cada fecha.
+- **Cobertura:** sin XBRL antes de ~2009-2010; bancos y aseguradoras fuera de alcance.
+
+**Plan de análisis de error:**
+1. Listar los falsos positivos y negativos más grandes y revisar a mano cada uno: ¿error de datos, de umbral o del modelo?
+2. Desglosar el error por industria, por año y por tamaño de empresa.
+3. Revisar la calibración (si el modelo dice 80%, ¿acierta ~80%?).
+4. Usar SHAP para ver qué métricas pesan y si coinciden con la lógica de Buffett.
+5. Registrar cada empresa donde el motor no pudo calcular una métrica (tag faltante) para ampliar el mapa de tags.
+
+**Aviso:** el sistema es un filtro de calidad de negocio. No es una recomendación de compra ni de venta.
+
+## 10. Orden de construcción sugerido
+
+1. `edgar_client` + `normalizer` + mapa de tags, validado con 3 a 5 empresas.
+2. `metrics` + `windows` (10Y/5Y/1Y/6M, TTM).
+3. `scorer` con `benchmarks.json`.
+4. `report` con plantillas.
+5. Comparación por industria.
+6. Capa 2: `features`, CV temporal, baseline, LightGBM, evaluación.
+7. (Opcional) MLP de comparación.
+
+## 11. Decisiones tomadas
+
+- **Target de la Capa 2:** se usa el Target B (retorno futuro con precios), con técnicas para reducir ruido: retorno en exceso frente al índice o sector, target por rangos (tercio superior vs inferior), ventanas de 5 años sin solapamiento, P/E de entrada como feature e intervalos de confianza. Se espera una señal modesta. El Target A queda como prueba de depuración del pipeline.
+- **Formato de salida:** página web sencilla donde el usuario escribe el ticker y recibe un reporte con tarjetas, semáforos 🟢🟡🔴 y gráficas de tendencia (10Y/5Y/1Y/6M). Beta en **Streamlit**; migración posterior a FastAPI + front-end si hace falta.
+- **Historial:** base de datos **SQLite** (un archivo, sin servidor) con dos tablas principales: caché de datos de EDGAR y reportes guardados por ticker y fecha. Si complica la beta, se difiere.
+- **Hosting:** aplazado por el usuario.
+
+## 12. Pendientes
+
+- Fuente de precios para el Target B (`yfinance` para la beta; proveedor de pago si se vuelve producto).
+- Definir el universo de entrenamiento incluyendo empresas que ya no existen, para mitigar el sesgo de supervivencia.

@@ -1,0 +1,171 @@
+{
+  "revenue": {
+    "tags": [
+      "RevenueFromContractWithCustomerExcludingAssessedTax",
+      "Revenues",
+      "SalesRevenueNet",
+      "RevenueFromContractWithCustomerIncludingAssessedTax"
+    ]
+  },
+  "cost_of_revenue": {
+    "tags": [
+      "CostOfRevenue",
+      "CostOfGoodsAndServicesSold",
+      "CostOfGoodsSold",
+      "CostOfServices"
+    ]
+  },
+  "gross_profit": {
+    "tags": ["GrossProfit"],
+    "derive_if_missing": "revenue - cost_of_revenue"
+  },
+  "sga_expense": {
+    "tags": [
+      "SellingGeneralAndAdministrativeExpense",
+      "GeneralAndAdministrativeExpense",
+      "SellingAndMarketingExpense"
+    ]
+  },
+  "research_and_development": {
+    "tags": ["ResearchAndDevelopmentExpense"]
+  },
+  "depreciation_and_amortization": {
+    "tags": [
+      "DepreciationDepletionAndAmortization",
+      "DepreciationAmortizationAndAccretionNet",
+      "Depreciation",
+      "DepreciationAndAmortization"
+    ]
+  },
+  "interest_expense": {
+    "tags": [
+      "InterestExpense",
+      "InterestExpenseDebt",
+      "InterestAndDebtExpense"
+    ]
+  },
+  "operating_income": {
+    "tags": ["OperatingIncomeLoss"]
+  },
+  "pretax_income": {
+    "tags": [
+      "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+      "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments"
+    ]
+  },
+  "income_tax_expense": {
+    "tags": ["IncomeTaxExpenseBenefit"]
+  },
+  "net_income": {
+    "tags": [
+      "NetIncomeLoss",
+      "ProfitLoss",
+      "NetIncomeLossAvailableToCommonStockholdersBasic"
+    ]
+  },
+  "net_income_continuing": {
+    "tags": ["IncomeLossFromContinuingOperationsIncludingPortionAttributableToNoncontrollingInterest",
+      "IncomeLossFromContinuingOperations"]
+  },
+  "eps_diluted": {
+    "tags": ["EarningsPerShareDiluted"]
+  },
+  "eps_basic": {
+    "tags": ["EarningsPerShareBasic"]
+  },
+  "cash_and_equivalents": {
+    "tags": [
+      "CashAndCashEquivalentsAtCarryingValue",
+      "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"
+    ]
+  },
+  "inventory": {
+    "tags": ["InventoryNet"]
+  },
+  "receivables_net": {
+    "tags": [
+      "AccountsReceivableNetCurrent",
+      "ReceivablesNetCurrent"
+    ]
+  },
+  "current_assets": {
+    "tags": ["AssetsCurrent"]
+  },
+  "total_assets": {
+    "tags": ["Assets"]
+  },
+  "ppe_net": {
+    "tags": ["PropertyPlantAndEquipmentNet"]
+  },
+  "goodwill": {
+    "tags": ["Goodwill"]
+  },
+  "intangible_assets_net": {
+    "tags": [
+      "FiniteLivedIntangibleAssetsNet",
+      "IntangibleAssetsNetExcludingGoodwill"
+    ]
+  },
+  "current_liabilities": {
+    "tags": ["LiabilitiesCurrent"]
+  },
+  "short_term_debt": {
+    "tags": [
+      "ShortTermBorrowings",
+      "DebtCurrent",
+      "LongTermDebtCurrent"
+    ]
+  },
+  "long_term_debt": {
+    "tags": [
+      "LongTermDebtNoncurrent",
+      "LongTermDebt"
+    ]
+  },
+  "total_liabilities": {
+    "tags": ["Liabilities"]
+  },
+  "preferred_stock_value": {
+    "tags": ["PreferredStockValue"]
+  },
+  "stockholders_equity": {
+    "tags": [
+      "StockholdersEquity",
+      "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"
+    ]
+  },
+  "retained_earnings": {
+    "tags": ["RetainedEarningsAccumulatedDeficit"]
+  },
+  "treasury_stock_value": {
+    "tags": ["TreasuryStockValue", "TreasuryStockCommonValue"]
+  },
+  "shares_outstanding_diluted": {
+    "tags": ["WeightedAverageNumberOfDilutedSharesOutstanding"]
+  },
+  "operating_cash_flow": {
+    "tags": ["NetCashProvidedByUsedInOperatingActivities",
+      "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"]
+  },
+  "investing_cash_flow": {
+    "tags": ["NetCashProvidedByUsedInInvestingActivities",
+      "NetCashProvidedByUsedInInvestingActivitiesContinuingOperations"]
+  },
+  "financing_cash_flow": {
+    "tags": ["NetCashProvidedByUsedInFinancingActivities",
+      "NetCashProvidedByUsedInFinancingActivitiesContinuingOperations"]
+  },
+  "capex": {
+    "tags": [
+      "PaymentsToAcquirePropertyPlantAndEquipment",
+      "PaymentsForCapitalImprovements",
+      "PaymentsToAcquireProductiveAssets"
+    ]
+  },
+  "stock_repurchases": {
+    "tags": [
+      "PaymentsForRepurchaseOfCommonStock",
+      "PaymentsForRepurchaseOfEquity"
+    ]
+  }
+}
