@@ -1,5 +1,6 @@
 {
   "revenue": {
+    "kind": "flow",
     "tags": [
       "RevenueFromContractWithCustomerExcludingAssessedTax",
       "Revenues",
@@ -8,6 +9,7 @@
     ]
   },
   "cost_of_revenue": {
+    "kind": "flow",
     "tags": [
       "CostOfRevenue",
       "CostOfGoodsAndServicesSold",
@@ -16,10 +18,12 @@
     ]
   },
   "gross_profit": {
+    "kind": "flow",
     "tags": ["GrossProfit"],
     "derive_if_missing": "revenue - cost_of_revenue"
   },
   "sga_expense": {
+    "kind": "flow",
     "tags": [
       "SellingGeneralAndAdministrativeExpense",
       "GeneralAndAdministrativeExpense",
@@ -27,9 +31,11 @@
     ]
   },
   "research_and_development": {
+    "kind": "flow",
     "tags": ["ResearchAndDevelopmentExpense"]
   },
   "depreciation_and_amortization": {
+    "kind": "flow",
     "tags": [
       "DepreciationDepletionAndAmortization",
       "DepreciationAmortizationAndAccretionNet",
@@ -38,6 +44,7 @@
     ]
   },
   "interest_expense": {
+    "kind": "flow",
     "tags": [
       "InterestExpense",
       "InterestExpenseDebt",
@@ -45,18 +52,22 @@
     ]
   },
   "operating_income": {
+    "kind": "flow",
     "tags": ["OperatingIncomeLoss"]
   },
   "pretax_income": {
+    "kind": "flow",
     "tags": [
       "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
       "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments"
     ]
   },
   "income_tax_expense": {
+    "kind": "flow",
     "tags": ["IncomeTaxExpenseBenefit"]
   },
   "net_income": {
+    "kind": "flow",
     "tags": [
       "NetIncomeLoss",
       "ProfitLoss",
@@ -64,52 +75,65 @@
     ]
   },
   "net_income_continuing": {
+    "kind": "flow",
     "tags": ["IncomeLossFromContinuingOperationsIncludingPortionAttributableToNoncontrollingInterest",
       "IncomeLossFromContinuingOperations"]
   },
   "eps_diluted": {
+    "kind": "flow",
     "tags": ["EarningsPerShareDiluted"]
   },
   "eps_basic": {
+    "kind": "flow",
     "tags": ["EarningsPerShareBasic"]
   },
   "cash_and_equivalents": {
+    "kind": "instant",
     "tags": [
       "CashAndCashEquivalentsAtCarryingValue",
       "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"
     ]
   },
   "inventory": {
+    "kind": "instant",
     "tags": ["InventoryNet"]
   },
   "receivables_net": {
+    "kind": "instant",
     "tags": [
       "AccountsReceivableNetCurrent",
       "ReceivablesNetCurrent"
     ]
   },
   "current_assets": {
+    "kind": "instant",
     "tags": ["AssetsCurrent"]
   },
   "total_assets": {
+    "kind": "instant",
     "tags": ["Assets"]
   },
   "ppe_net": {
+    "kind": "instant",
     "tags": ["PropertyPlantAndEquipmentNet"]
   },
   "goodwill": {
+    "kind": "instant",
     "tags": ["Goodwill"]
   },
   "intangible_assets_net": {
+    "kind": "instant",
     "tags": [
       "FiniteLivedIntangibleAssetsNet",
       "IntangibleAssetsNetExcludingGoodwill"
     ]
   },
   "current_liabilities": {
+    "kind": "instant",
     "tags": ["LiabilitiesCurrent"]
   },
   "short_term_debt": {
+    "kind": "instant",
     "tags": [
       "ShortTermBorrowings",
       "DebtCurrent",
@@ -117,45 +141,56 @@
     ]
   },
   "long_term_debt": {
+    "kind": "instant",
     "tags": [
       "LongTermDebtNoncurrent",
       "LongTermDebt"
     ]
   },
   "total_liabilities": {
+    "kind": "instant",
     "tags": ["Liabilities"]
   },
   "preferred_stock_value": {
+    "kind": "instant",
     "tags": ["PreferredStockValue"]
   },
   "stockholders_equity": {
+    "kind": "instant",
     "tags": [
       "StockholdersEquity",
       "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"
     ]
   },
   "retained_earnings": {
+    "kind": "instant",
     "tags": ["RetainedEarningsAccumulatedDeficit"]
   },
   "treasury_stock_value": {
+    "kind": "instant",
     "tags": ["TreasuryStockValue", "TreasuryStockCommonValue"]
   },
   "shares_outstanding_diluted": {
+    "kind": "instant",
     "tags": ["WeightedAverageNumberOfDilutedSharesOutstanding"]
   },
   "operating_cash_flow": {
+    "kind": "flow",
     "tags": ["NetCashProvidedByUsedInOperatingActivities",
       "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"]
   },
   "investing_cash_flow": {
+    "kind": "flow",
     "tags": ["NetCashProvidedByUsedInInvestingActivities",
       "NetCashProvidedByUsedInInvestingActivitiesContinuingOperations"]
   },
   "financing_cash_flow": {
+    "kind": "flow",
     "tags": ["NetCashProvidedByUsedInFinancingActivities",
       "NetCashProvidedByUsedInFinancingActivitiesContinuingOperations"]
   },
   "capex": {
+    "kind": "flow",
     "tags": [
       "PaymentsToAcquirePropertyPlantAndEquipment",
       "PaymentsForCapitalImprovements",
@@ -163,6 +198,7 @@
     ]
   },
   "stock_repurchases": {
+    "kind": "flow",
     "tags": [
       "PaymentsForRepurchaseOfCommonStock",
       "PaymentsForRepurchaseOfEquity"

@@ -65,40 +65,48 @@ def _dedupe_latest_filed_by_period(observations: list[dict]) -> list[dict]:
     return list(best.values())
 
 
+def _raw_observations(company_facts: dict, metric: str, tag_map: dict) -> list[dict]:
+    """Observaciones crudas (todas las unidades/tags candidatos) de un metric, con `tag` anotado."""
+    us_gaap = company_facts.get("facts", {}).get("us-gaap", {})
+    spec = tag_map[metric]
+    rows: list[dict] = []
+    for tag in spec.get("tags", []):
+        if tag not in us_gaap:
+            continue
+        for obs in _unit_values(us_gaap[tag]):
+            rows.append({**obs, "tag": tag})
+    return rows
+
+
 def extract_metric(company_facts: dict, metric: str, tag_map: dict) -> pd.DataFrame:
-    """Extrae todas las observaciones de un metric dado, probando sus tags en orden.
+    """Extrae las observaciones ANUALES (10-K, ~1 año) de un metric, probando sus tags en orden.
 
     Devuelve un DataFrame con columnas: fiscal_year, form, start, end, filed, val, tag.
     `fiscal_year` se deriva del año de `end`, no del campo `fy` de la SEC.
     """
-    us_gaap = company_facts.get("facts", {}).get("us-gaap", {})
-    spec = tag_map[metric]
+    observations = _raw_observations(company_facts, metric, tag_map)
+    observations = [o for o in observations if o.get("form") == "10-K"]
+    observations = [o for o in observations if _is_full_year_duration(o.get("start"), o.get("end"))]
+
     rows: list[dict] = []
     seen_keys: set[tuple] = set()
-
-    for tag in spec.get("tags", []):
-        if tag not in us_gaap:
+    for obs in _dedupe_latest_filed_by_period(observations):
+        end = obs.get("end")
+        key = (obs.get("start"), end)
+        if key in seen_keys or not end:
             continue
-        observations = _unit_values(us_gaap[tag])
-        observations = [o for o in observations if o.get("form") == "10-K"]
-        observations = [o for o in observations if _is_full_year_duration(o.get("start"), o.get("end"))]
-        for obs in _dedupe_latest_filed_by_period(observations):
-            end = obs.get("end")
-            key = (obs.get("start"), end)
-            if key in seen_keys or not end:
-                continue
-            seen_keys.add(key)
-            rows.append(
-                {
-                    "fiscal_year": date.fromisoformat(end).year,
-                    "form": obs.get("form"),
-                    "start": obs.get("start"),
-                    "end": end,
-                    "filed": obs.get("filed"),
-                    "val": obs.get("val"),
-                    "tag": tag,
-                }
-            )
+        seen_keys.add(key)
+        rows.append(
+            {
+                "fiscal_year": date.fromisoformat(end).year,
+                "form": obs.get("form"),
+                "start": obs.get("start"),
+                "end": end,
+                "filed": obs.get("filed"),
+                "val": obs.get("val"),
+                "tag": obs.get("tag"),
+            }
+        )
 
     return pd.DataFrame(rows)
 
@@ -142,6 +150,121 @@ def compute_ttm(quarterly: pd.DataFrame, value_col: str = "val") -> pd.Series:
     return ordered[value_col].rolling(window=4, min_periods=4).sum()
 
 
-def derive_quarterly_from_cumulative(fy_total: float, q1: float, q2: float, q3_cum: float) -> float:
-    """Q4 = total del año fiscal (10-K) menos los 9 meses acumulados (10-Q Q3, acumulado)."""
-    return fy_total - q3_cum
+def derive_quarterly_from_cumulative(fy_total: float, q3_cumulative: float) -> float:
+    """Q4 = total del año fiscal (10-K) menos los 9 meses acumulados (10-Q, year-to-date)."""
+    return fy_total - q3_cumulative
+
+
+def _metric_kind(tag_map: dict, metric: str) -> str:
+    return tag_map[metric].get("kind", "flow")
+
+
+def extract_quarterly_metric(company_facts: dict, metric: str, tag_map: dict) -> pd.DataFrame:
+    """Serie trimestral de un metric, un valor por trimestre discreto (no acumulado).
+
+    - Métricas "instant" (balance sheet): se toma el valor punto-en-el-tiempo
+      reportado al cierre de cada 10-Q/10-K, sin sumar nada.
+    - Métricas "flow" (income statement / cash flow): la SEC reporta en cada
+      10-Q tanto el trimestre discreto (~90 días) como el acumulado
+      year-to-date (~180/270 días) para el mismo `fp`. Se usa el discreto
+      directamente para Q1-Q3; Q4 no se reporta discreto y se deriva como
+      `10-K total anual − 10-Q acumulado de 9 meses` (ver brief, normalizer TTM).
+
+    Devuelve un DataFrame ordenado por `end` con columnas: fiscal_year, quarter,
+    start, end, filed, val, source.
+    """
+    kind = _metric_kind(tag_map, metric)
+    observations = _raw_observations(company_facts, metric, tag_map)
+    observations = [o for o in observations if o.get("form") in ("10-Q", "10-K") and o.get("end")]
+
+    if kind == "instant":
+        instants = [o for o in observations if not o.get("start")]
+        rows = []
+        for obs in _dedupe_latest_filed_by_period(instants):
+            rows.append(
+                {
+                    "fiscal_year": date.fromisoformat(obs["end"]).year,
+                    "quarter": None,
+                    "start": None,
+                    "end": obs["end"],
+                    "filed": obs.get("filed"),
+                    "val": obs.get("val"),
+                    "source": "instant",
+                }
+            )
+        return pd.DataFrame(rows).sort_values("end").reset_index(drop=True)
+
+    # kind == "flow"
+    durations = [
+        (o, (date.fromisoformat(o["end"]) - date.fromisoformat(o["start"])).days)
+        for o in observations
+        if o.get("start")
+    ]
+
+    discrete_quarters = [o for o, days in durations if o.get("form") == "10-Q" and 75 <= days <= 100]
+    nine_month_cumulative = [o for o, days in durations if o.get("form") == "10-Q" and 255 <= days <= 290]
+    annual_totals = [o for o, days in durations if o.get("form") == "10-K" and 300 <= days <= 400]
+
+    rows: list[dict] = []
+    for obs in _dedupe_latest_filed_by_period(discrete_quarters):
+        rows.append(
+            {
+                "fiscal_year": date.fromisoformat(obs["end"]).year,
+                "quarter": None,
+                "start": obs["start"],
+                "end": obs["end"],
+                "filed": obs.get("filed"),
+                "val": obs.get("val"),
+                "source": "10-Q discrete",
+            }
+        )
+
+    # Q4 derivado: empareja cada total anual con el acumulado de 9M que comparte el mismo `start`.
+    best_cumulative_by_start: dict[str, dict] = {}
+    for obs in _dedupe_latest_filed_by_period(nine_month_cumulative):
+        key = obs["start"]
+        current = best_cumulative_by_start.get(key)
+        if current is None or obs.get("filed", "") > current.get("filed", ""):
+            best_cumulative_by_start[key] = obs
+
+    for annual in _dedupe_latest_filed_by_period(annual_totals):
+        cumulative = best_cumulative_by_start.get(annual["start"])
+        if cumulative is None:
+            continue
+        q4_val = derive_quarterly_from_cumulative(annual["val"], cumulative["val"])
+        rows.append(
+            {
+                "fiscal_year": date.fromisoformat(annual["end"]).year,
+                "quarter": 4,
+                "start": cumulative["end"],
+                "end": annual["end"],
+                "filed": annual.get("filed"),
+                "val": q4_val,
+                "source": "10-K derived (FY - 9M)",
+            }
+        )
+
+    table = pd.DataFrame(rows)
+    if table.empty:
+        return table
+    table = table.drop_duplicates(subset=["end"], keep="last").sort_values("end").reset_index(drop=True)
+    return table
+
+
+def build_ttm_series(company_facts: dict, metric: str, tag_map: dict | None = None) -> pd.Series:
+    """Serie indexada por fecha de cierre de trimestre.
+
+    - Métricas "flow": TTM = suma móvil de los últimos 4 trimestres discretos/derivados.
+    - Métricas "instant": no se suma (no tendría sentido); se devuelve el nivel
+      tal cual, para poder comparar "ahora" contra "hace 6 meses" en windows.py.
+    """
+    tag_map = tag_map or load_tag_map()
+    quarterly = extract_quarterly_metric(company_facts, metric, tag_map)
+    if quarterly.empty:
+        return pd.Series(dtype=float)
+
+    kind = _metric_kind(tag_map, metric)
+    series = quarterly.set_index(pd.to_datetime(quarterly["end"]))["val"]
+    if kind == "instant":
+        return series
+    return series.rolling(window=4, min_periods=4).sum()
