@@ -112,6 +112,11 @@ def free_cash_flow(row: pd.Series) -> float | None:
     return ocf - capex
 
 
+def operating_cf_to_net_income(row: pd.Series) -> float | None:
+    """Operating Cash Flow / Net Income. La prueba de que la utilidad es dinero real."""
+    return _safe_div(_get(row, "operating_cash_flow"), _get(row, "net_income"))
+
+
 METRIC_FUNCTIONS = {
     "gross_profit_margin": gross_profit_margin,
     "sga_pct_of_gross_profit": sga_pct_of_gross_profit,
@@ -128,6 +133,7 @@ METRIC_FUNCTIONS = {
     "return_on_equity": return_on_equity,
     "capex_pct_of_net_earnings": capex_pct_of_net_earnings,
     "free_cash_flow": free_cash_flow,
+    "operating_cf_to_net_income": operating_cf_to_net_income,
 }
 
 

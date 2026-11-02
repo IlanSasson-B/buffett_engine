@@ -24,6 +24,7 @@ load_dotenv()
 TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"
 COMPANY_FACTS_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:0>10}.json"
 FRAMES_URL = "https://data.sec.gov/api/xbrl/frames/us-gaap/{tag}/{unit}/{period}.json"
+SUBMISSIONS_URL = "https://data.sec.gov/submissions/CIK{cik:0>10}.json"
 
 MAX_REQUESTS_PER_SECOND = 10
 
@@ -100,6 +101,11 @@ class EdgarClient:
         }
         return self._cik_map
 
+    def cik_to_ticker_map(self) -> dict[str, str]:
+        """Mapa inverso CIK (sin ceros a la izquierda, como string) -> ticker."""
+        cik_map = self._load_cik_map()
+        return {cik: ticker for ticker, cik in cik_map.items()}
+
     def resolve_cik(self, ticker: str) -> str:
         cik_map = self._load_cik_map()
         cik = cik_map.get(ticker.upper())
@@ -115,3 +121,18 @@ class EdgarClient:
     def get_frame(self, tag: str, unit: str, period: str) -> dict:
         url = FRAMES_URL.format(tag=tag, unit=unit, period=period)
         return self._cached_get(f"frame:{tag}:{unit}:{period}", "frames", url)
+
+    def get_submission(self, ticker_or_cik: str) -> dict:
+        """Metadata del filer (incluye `sic`, `sicDescription`, nombre, tickers).
+
+        Acepta un ticker (se resuelve a CIK) o un CIK ya resuelto.
+        """
+        if ticker_or_cik.isdigit():
+            cik = ticker_or_cik
+        else:
+            cik = self.resolve_cik(ticker_or_cik)
+        url = SUBMISSIONS_URL.format(cik=int(cik))
+        return self._cached_get(f"submission:{cik}", "submissions", url)
+
+    def get_sic(self, ticker_or_cik: str) -> str | None:
+        return self.get_submission(ticker_or_cik).get("sic")

@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.edgar_client import EdgarClient
 
-TICKERS = ["KO", "MSFT", "AAPL", "MCO", "WMT"]
+TICKERS = ["KO", "MSFT", "AAPL", "MCO", "WMT", "EFX", "TRU"]
 FIXTURES_DIR = Path(__file__).resolve().parent.parent / "tests" / "fixtures"
 
 

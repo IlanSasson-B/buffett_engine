@@ -1,0 +1,92 @@
+{
+  "_comment": "Umbrales del checklist de Buffett (guía, hoja Checklist). 2pts=verde, 1pt=amarillo, 0pts=rojo. relative_to_industry=true usa el promedio de peers (src/industry.py) en vez del umbral absoluto cuando hay suficientes peers; si no, cae al umbral absoluto como respaldo.",
+  "gross_profit_margin": {
+    "category": "income_statement",
+    "direction": "higher_is_better",
+    "green": 0.40,
+    "red": 0.20
+  },
+  "sga_pct_of_gross_profit": {
+    "category": "income_statement",
+    "direction": "lower_is_better",
+    "green": 0.30,
+    "red": 0.80
+  },
+  "rnd_pct_of_gross_profit": {
+    "category": "income_statement",
+    "direction": "lower_is_better",
+    "green": 0.15,
+    "red": 0.30,
+    "relative_to_industry": true,
+    "zero_is_optimal": true
+  },
+  "depreciation_pct_of_gross_profit": {
+    "category": "income_statement",
+    "direction": "lower_is_better",
+    "green": 0.08,
+    "red": 0.15
+  },
+  "interest_expense_pct_of_operating_income": {
+    "category": "income_statement",
+    "direction": "lower_is_better",
+    "green": 0.15,
+    "red": 0.30
+  },
+  "net_profit_margin": {
+    "category": "income_statement",
+    "direction": "higher_is_better",
+    "green": 0.20,
+    "red": 0.10
+  },
+  "long_term_debt_years_to_pay": {
+    "category": "balance_sheet",
+    "direction": "lower_is_better",
+    "green": 3,
+    "red": 4
+  },
+  "total_debt_to_equity": {
+    "category": "balance_sheet",
+    "direction": "lower_is_better",
+    "green": 0.80,
+    "red": 1.50
+  },
+  "return_on_equity": {
+    "category": "balance_sheet",
+    "direction": "higher_is_better",
+    "green": 0.15,
+    "red": 0.10
+  },
+  "return_on_assets": {
+    "category": "balance_sheet",
+    "direction": "higher_is_better",
+    "green": 0.08,
+    "red": 0.04
+  },
+  "preferred_stock_value": {
+    "category": "balance_sheet",
+    "direction": "lower_is_better",
+    "green": 0,
+    "red": 0,
+    "special": "preferred_stock",
+    "relative_to_industry": true
+  },
+  "capex_pct_of_net_earnings": {
+    "category": "cash_flow",
+    "direction": "lower_is_better",
+    "green": 0.25,
+    "red": 0.50
+  },
+  "free_cash_flow": {
+    "category": "cash_flow",
+    "direction": "higher_is_better",
+    "special": "binary_positive",
+    "green": 0,
+    "red": 0
+  },
+  "operating_cf_to_net_income": {
+    "category": "cash_flow",
+    "direction": "higher_is_better",
+    "green": 1.0,
+    "red": 0.8
+  }
+}

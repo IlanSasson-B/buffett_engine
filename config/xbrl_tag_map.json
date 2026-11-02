@@ -149,7 +149,8 @@
   },
   "total_liabilities": {
     "kind": "instant",
-    "tags": ["Liabilities"]
+    "tags": ["Liabilities"],
+    "derive_if_missing": "total_assets - stockholders_equity"
   },
   "preferred_stock_value": {
     "kind": "instant",

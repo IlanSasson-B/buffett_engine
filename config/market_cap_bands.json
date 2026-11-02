@@ -1,0 +1,7 @@
+{
+  "_comment": "Umbrales de capitalización de mercado en USD. Editable sin tocar el código.",
+  "small_cap": {"max": 2000000000},
+  "mid_cap": {"min": 2000000000, "max": 10000000000},
+  "large_cap": {"min": 10000000000, "max": 200000000000},
+  "blue_chip": {"min": 200000000000}
+}

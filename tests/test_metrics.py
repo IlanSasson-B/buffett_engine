@@ -81,8 +81,14 @@ def test_free_cash_flow(ko_row):
 def test_missing_field_returns_none_not_error(ko_row):
     # KO no reporta R&D por separado -> debe dar None, no KeyError ni NaN sin control.
     assert metrics.rnd_pct_of_gross_profit(ko_row) is None
-    # KO no reporta un tag "Liabilities" directo -> total_debt_to_equity también None.
-    assert metrics.total_debt_to_equity(ko_row) is None
+
+
+def test_total_liabilities_is_derived_when_tag_missing(ko_row):
+    # KO no reporta un tag "Liabilities" directo; normalizer.py lo deriva como
+    # total_assets - stockholders_equity (ver config/xbrl_tag_map.json), así
+    # que total_debt_to_equity SÍ se puede calcular (71,762 / 25,941).
+    assert ko_row["total_liabilities"] == pytest.approx(97703000000 - 25941000000, abs=1)
+    assert metrics.total_debt_to_equity(ko_row) == pytest.approx(71762000000 / 25941000000, abs=1e-6)
 
 
 # --- Casos sintéticos: división por cero / NaN -------------------------------
