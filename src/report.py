@@ -18,11 +18,11 @@ from src import metrics as metrics_module
 from src import windows as windows_module
 from src.edgar_client import EdgarClient
 from src.explanations import load_explanations
-from src.industry import industry_benchmark, load_market_cap_bands
+from src.industry import compute_percentile, compute_peer_values, find_peer_candidates
 from src.normalizer import build_annual_table
 from src.prices import PriceProvider
 from src.red_flags import scan_red_flags
-from src.scorer import flag_buyback_distortion, load_benchmarks, score_company
+from src.scorer import flag_buyback_distortion, get_metric_value, load_benchmarks, score_company
 
 RATING_COLORS = {
     "green": "C6EFCE",
@@ -37,6 +37,55 @@ RATING_TEXT_COLORS = {
     "unknown": "595959",
 }
 
+PERCENTAGE_METRICS = {
+    "gross_profit_margin",
+    "sga_pct_of_gross_profit",
+    "rnd_pct_of_gross_profit",
+    "depreciation_pct_of_gross_profit",
+    "interest_expense_pct_of_operating_income",
+    "net_profit_margin",
+    "return_on_equity",
+    "return_on_assets",
+    "capex_pct_of_net_earnings",
+}
+DOLLAR_METRICS = {"preferred_stock_value", "free_cash_flow"}
+YEARS_METRICS = {"long_term_debt_years_to_pay"}
+MULTIPLE_METRICS = {"total_debt_to_equity", "operating_cf_to_net_income"}
+
+
+def format_metric_value(metric_key: str, value) -> str:
+    """Formatea un valor crudo para mostrarlo (UI/Excel/HTML), según el tipo de métrica."""
+    if value is None:
+        return "N/A"
+    try:
+        if pd.isna(value):
+            return "N/A"
+    except (TypeError, ValueError):
+        pass
+
+    if metric_key in PERCENTAGE_METRICS:
+        return f"{value:.1%}"
+    if metric_key in DOLLAR_METRICS:
+        return f"${value:,.0f}"
+    if metric_key in YEARS_METRICS:
+        return f"{value:.1f} years"
+    if metric_key in MULTIPLE_METRICS:
+        return f"{value:.2f}x"
+    return f"{value}"
+
+
+def get_metric_series(annual_table: pd.DataFrame, metric_key: str) -> pd.Series:
+    """Serie anual (ratio o campo crudo) de una métrica, indexada por fiscal_year.
+
+    Pública para que app.py pueda graficarla sin recalcular la lógica de
+    "¿es un ratio derivado o un campo crudo?" por su cuenta.
+    """
+    if metric_key in metrics_module.METRIC_FUNCTIONS:
+        return annual_table.apply(metrics_module.METRIC_FUNCTIONS[metric_key], axis=1)
+    if metric_key in annual_table.columns:
+        return annual_table[metric_key]
+    return pd.Series(dtype=float)
+
 
 def _metric_window_stats(annual_table: pd.DataFrame, metric_key: str) -> dict:
     """10Y/5Y/1Y para una métrica (ratio o campo crudo), a partir de su serie anual.
@@ -45,11 +94,8 @@ def _metric_window_stats(annual_table: pd.DataFrame, metric_key: str) -> dict:
     requeriría dividir TTM del numerador entre TTM del denominador, que es
     un paso adicional no implementado en esta fase; queda como mejora futura.
     """
-    if metric_key in metrics_module.METRIC_FUNCTIONS:
-        series = annual_table.apply(metrics_module.METRIC_FUNCTIONS[metric_key], axis=1)
-    elif metric_key in annual_table.columns:
-        series = annual_table[metric_key]
-    else:
+    series = get_metric_series(annual_table, metric_key)
+    if series.empty:
         return {}
 
     return {
@@ -82,16 +128,31 @@ def build_company_report(
     peer_averages: dict[str, float] = {}
     industry_info: dict[str, dict] = {}
     if compute_industry and price_provider is not None:
+        try:
+            peers = find_peer_candidates(edgar_client, price_provider, ticker, int(latest_fy))
+        except Exception:
+            peers = []
+
+        peer_tickers = [p["ticker"] for p in peers]
         for metric_key, spec in benchmarks.items():
-            if not spec.get("relative_to_industry"):
-                continue
+            company_value = get_metric_value(row, metric_key)
+            direction = spec.get("direction", "higher_is_better")
             try:
-                result = industry_benchmark(edgar_client, price_provider, ticker, metric_key, int(latest_fy))
+                peer_values = compute_peer_values(edgar_client, peers, metric_key) if peers else {}
             except Exception:
-                continue
-            if result.get("peer_average") is not None:
-                peer_averages[metric_key] = result["peer_average"]
-            industry_info[metric_key] = result
+                peer_values = {}
+
+            percentile = compute_percentile(company_value, list(peer_values.values()), direction)
+            peer_average = float(pd.Series(list(peer_values.values())).mean()) if peer_values else None
+
+            industry_info[metric_key] = {
+                "peer_tickers": peer_tickers,
+                "n_peers": len(peer_values),
+                "peer_average": peer_average,
+                "percentile": percentile,
+            }
+            if spec.get("relative_to_industry") and peer_average is not None:
+                peer_averages[metric_key] = peer_average
 
     score_result = score_company(row, benchmarks, peer_averages=peer_averages)
 
@@ -103,6 +164,7 @@ def build_company_report(
                 "key": metric_key,
                 "label": explanation.get("label", metric_key),
                 "value": metric_result["value"],
+                "formatted_value": format_metric_value(metric_key, metric_result["value"]),
                 "rating": metric_result["rating"],
                 "points": metric_result["points"],
                 "formula": explanation.get("formula"),
@@ -152,7 +214,7 @@ def to_excel(report: dict, path: Path | str) -> None:
         row_cells[0].font = Font(bold=True)
 
     scorecard = wb.create_sheet("Scorecard")
-    scorecard.append(["Metric", "Value", "Rating", "Points", "What it means", "Why Buffett cares"])
+    scorecard.append(["Metric", "Value", "Formatted", "Rating", "Points", "What it means", "Why Buffett cares"])
     for cell in scorecard[1]:
         cell.font = Font(bold=True)
     for metric in report["metrics"]:
@@ -160,6 +222,7 @@ def to_excel(report: dict, path: Path | str) -> None:
             [
                 metric["label"],
                 metric["value"],
+                metric["formatted_value"],
                 metric["rating"].upper(),
                 metric["points"],
                 metric["what_it_means"],
@@ -168,11 +231,11 @@ def to_excel(report: dict, path: Path | str) -> None:
         )
         fill = PatternFill(start_color=RATING_COLORS[metric["rating"]], fill_type="solid")
         font = Font(color=RATING_TEXT_COLORS[metric["rating"]])
-        rating_cell = scorecard.cell(row=scorecard.max_row, column=3)
+        rating_cell = scorecard.cell(row=scorecard.max_row, column=4)
         rating_cell.fill = fill
         rating_cell.font = font
-    scorecard.column_dimensions["E"].width = 50
     scorecard.column_dimensions["F"].width = 50
+    scorecard.column_dimensions["G"].width = 50
 
     flags_sheet = wb.create_sheet("Red Flags")
     flags_sheet.append(["Flag", "Severity", "Detail"])
@@ -200,7 +263,7 @@ def to_html(report: dict) -> str:
         rows.append(
             f"<tr>"
             f"<td>{html.escape(metric['label'])}</td>"
-            f"<td>{html.escape(str(metric['value']))}</td>"
+            f"<td>{html.escape(metric['formatted_value'])}</td>"
             f"<td>{_rating_badge_html(metric['rating'])}</td>"
             f"<td>{metric['points']}</td>"
             f"<td>{html.escape(metric['why_buffett_cares'] or '')}</td>"

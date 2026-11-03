@@ -17,6 +17,8 @@ import pytest
 
 from src.industry import (
     compute_peer_average_metric,
+    compute_peer_values,
+    compute_percentile,
     find_peer_candidates,
     get_market_cap_bucket,
     industry_benchmark,
@@ -169,3 +171,76 @@ def test_industry_benchmark_combines_peers_and_average(monkeypatch):
     result = industry_benchmark(client, prices, "MCO", "rnd_pct_of_gross_profit", fiscal_year=2023)
     assert result["ticker"] == "MCO"
     assert result["peers_found"] == 2
+
+
+# --- compute_percentile -------------------------------------------------------
+
+def test_percentile_higher_is_better_best_in_group():
+    # empresa en el tope del grupo -> percentil más alto
+    pct = compute_percentile(100.0, [10.0, 20.0, 30.0], direction="higher_is_better")
+    assert pct == 100.0
+
+
+def test_percentile_higher_is_better_worst_in_group():
+    pct = compute_percentile(1.0, [10.0, 20.0, 30.0], direction="higher_is_better")
+    assert pct == 25.0  # 1 de 4 valores (ella misma) es <= 1.0
+
+
+def test_percentile_lower_is_better_inverts_ranking():
+    # para lower_is_better, el valor MÁS BAJO del grupo debe dar percentil alto
+    pct_low_value = compute_percentile(1.0, [10.0, 20.0, 30.0], direction="lower_is_better")
+    pct_high_value = compute_percentile(100.0, [10.0, 20.0, 30.0], direction="lower_is_better")
+    assert pct_low_value == 100.0
+    assert pct_high_value == 25.0
+
+
+def test_percentile_none_for_missing_value():
+    assert compute_percentile(None, [1.0, 2.0], direction="higher_is_better") is None
+    assert compute_percentile(float("nan"), [1.0, 2.0], direction="higher_is_better") is None
+
+
+def test_percentile_none_when_not_enough_peers():
+    assert compute_percentile(5.0, [], direction="higher_is_better") is None
+
+
+def test_compute_peer_values_with_real_fixtures():
+    efx_facts = _load_fixture("EFX")
+    tru_facts = _load_fixture("TRU")
+    client = MagicMock()
+    client.get_company_facts.side_effect = lambda ticker: {"EFX": efx_facts, "TRU": tru_facts}[ticker]
+    peers = [{"ticker": "EFX"}, {"ticker": "TRU"}]
+    values = compute_peer_values(client, peers, "gross_profit_margin")
+    assert set(values.keys()) == {"EFX", "TRU"}
+    assert all(0 < v < 1 for v in values.values())
+
+
+def test_industry_benchmark_with_company_value_adds_percentile(monkeypatch):
+    efx_facts = _load_fixture("EFX")
+    tru_facts = _load_fixture("TRU")
+    client = MagicMock()
+    client.get_company_facts.side_effect = lambda ticker: {"EFX": efx_facts, "TRU": tru_facts}[ticker]
+    prices = MagicMock()
+
+    import src.industry as industry_module
+
+    monkeypatch.setattr(
+        industry_module,
+        "find_peer_candidates",
+        lambda *a, **k: [{"ticker": "EFX"}, {"ticker": "TRU"}],
+    )
+
+    result = industry_benchmark(
+        client, prices, "MCO", "gross_profit_margin", fiscal_year=2023,
+        company_value=0.95, direction="higher_is_better",
+    )
+    assert result["percentile"] == 100.0  # 0.95 supera a EFX y TRU
+
+
+def test_industry_benchmark_without_company_value_has_no_percentile_key(monkeypatch):
+    client = MagicMock()
+    prices = MagicMock()
+    import src.industry as industry_module
+
+    monkeypatch.setattr(industry_module, "find_peer_candidates", lambda *a, **k: [])
+    result = industry_benchmark(client, prices, "MCO", "gross_profit_margin", fiscal_year=2023)
+    assert "percentile" not in result

@@ -17,6 +17,19 @@ CREATE TABLE IF NOT EXISTS edgar_cache (
 );
 """
 
+_REPORT_HISTORY_SCHEMA = """
+CREATE TABLE IF NOT EXISTS report_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ticker TEXT NOT NULL,
+    fiscal_year INTEGER,
+    generated_at TEXT NOT NULL,
+    verdict TEXT,
+    score_pct REAL,
+    report_json TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_report_history_ticker ON report_history(ticker);
+"""
+
 
 class EdgarCache:
     """Caché clave-valor con TTL para respuestas JSON de data.sec.gov."""
@@ -25,7 +38,11 @@ class EdgarCache:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.ttl_seconds = ttl_seconds
-        self._conn = sqlite3.connect(self.db_path)
+        # check_same_thread=False: Streamlit puede re-ejecutar el script en un
+        # hilo distinto al que creó el objeto (st.cache_resource lo comparte
+        # entre reruns). El acceso real sigue siendo efectivamente secuencial
+        # (una sesión de usuario de escritorio, no un servidor concurrente).
+        self._conn = sqlite3.connect(self.db_path, check_same_thread=False)
         self._conn.execute(_SCHEMA)
         self._conn.commit()
 
@@ -47,6 +64,51 @@ class EdgarCache:
             (key, endpoint, time.time(), json.dumps(payload)),
         )
         self._conn.commit()
+
+    def close(self) -> None:
+        self._conn.close()
+
+
+class ReportHistory:
+    """Historial de reportes generados (src/report.py), por ticker y fecha."""
+
+    def __init__(self, db_path: Path | str = DEFAULT_DB_PATH):
+        self.db_path = Path(db_path)
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._conn = sqlite3.connect(self.db_path, check_same_thread=False)
+        self._conn.executescript(_REPORT_HISTORY_SCHEMA)
+        self._conn.commit()
+
+    def save(self, report: dict) -> int:
+        cursor = self._conn.execute(
+            "INSERT INTO report_history (ticker, fiscal_year, generated_at, verdict, score_pct, report_json) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (
+                report["ticker"],
+                report.get("fiscal_year"),
+                report["generated_at"],
+                report.get("verdict"),
+                report.get("score", {}).get("pct"),
+                json.dumps(report, default=str),
+            ),
+        )
+        self._conn.commit()
+        return cursor.lastrowid
+
+    def list_recent(self, limit: int = 20) -> list[dict]:
+        rows = self._conn.execute(
+            "SELECT id, ticker, fiscal_year, generated_at, verdict, score_pct "
+            "FROM report_history ORDER BY id DESC LIMIT ?",
+            (limit,),
+        ).fetchall()
+        columns = ["id", "ticker", "fiscal_year", "generated_at", "verdict", "score_pct"]
+        return [dict(zip(columns, row)) for row in rows]
+
+    def get(self, report_id: int) -> dict | None:
+        row = self._conn.execute(
+            "SELECT report_json FROM report_history WHERE id = ?", (report_id,)
+        ).fetchone()
+        return json.loads(row[0]) if row else None
 
     def close(self) -> None:
         self._conn.close()

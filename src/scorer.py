@@ -111,8 +111,13 @@ def score_metric(metric_key: str, value, spec: dict, peer_average: float | None 
     return rating, POINTS[rating]
 
 
-def _metric_value(row: pd.Series, metric_key: str) -> float | None:
-    """Obtiene el valor de un metric_key, ya sea un ratio (metrics.py) o un campo crudo."""
+def get_metric_value(row: pd.Series, metric_key: str) -> float | None:
+    """Obtiene el valor de un metric_key, ya sea un ratio (metrics.py) o un campo crudo.
+
+    Pública (no solo para score_company) porque report.py/industry.py
+    también necesitan el valor crudo de una métrica para percentiles,
+    independientemente de si se va a puntuar o no.
+    """
     if metric_key in metrics.METRIC_FUNCTIONS:
         return metrics.METRIC_FUNCTIONS[metric_key](row)
     return row.get(metric_key) if metric_key in row.index else None
@@ -147,7 +152,7 @@ def score_company(
     max_points = 0
 
     for metric_key, spec in benchmarks.items():
-        value = _metric_value(row, metric_key)
+        value = get_metric_value(row, metric_key)
         peer_average = peer_averages.get(metric_key)
         rating, points = score_metric(metric_key, value, spec, peer_average)
 

@@ -119,18 +119,17 @@ def find_peer_candidates(
     return peers
 
 
-def compute_peer_average_metric(
+def compute_peer_values(
     edgar_client: EdgarClient,
     peers: list[dict],
     metric: str,
     tag_map: dict | None = None,
-) -> dict:
-    """Promedia `metric` (último año fiscal disponible) entre los peers dados."""
+) -> dict[str, float]:
+    """Último valor disponible de `metric` por cada peer que sí lo reporta."""
     if metric not in METRIC_FUNCTIONS and tag_map is not None and metric not in tag_map:
         raise KeyError(f"Metric desconocido: {metric}")
 
-    values: list[float] = []
-    contributing: list[str] = []
+    values: dict[str, float] = {}
     for peer in peers:
         try:
             facts = edgar_client.get_company_facts(peer["ticker"])
@@ -148,17 +147,51 @@ def compute_peer_average_metric(
             continue
         if series.empty:
             continue
-        values.append(float(series.iloc[-1]))
-        contributing.append(peer["ticker"])
+        values[peer["ticker"]] = float(series.iloc[-1])
 
+    return values
+
+
+def compute_peer_average_metric(
+    edgar_client: EdgarClient,
+    peers: list[dict],
+    metric: str,
+    tag_map: dict | None = None,
+) -> dict:
+    """Promedia `metric` (último año fiscal disponible) entre los peers dados."""
+    values = compute_peer_values(edgar_client, peers, metric, tag_map)
     if not values:
         return {"peer_average": None, "n_peers": 0, "contributing_tickers": []}
-
     return {
-        "peer_average": float(pd.Series(values).mean()),
+        "peer_average": float(pd.Series(list(values.values())).mean()),
         "n_peers": len(values),
-        "contributing_tickers": contributing,
+        "contributing_tickers": list(values.keys()),
     }
+
+
+def compute_percentile(
+    company_value: float,
+    peer_values: list[float],
+    direction: str = "higher_is_better",
+) -> float | None:
+    """Percentil del valor de la empresa dentro de su grupo de peers (+ ella misma).
+
+    Siempre se devuelve en la convención "percentil más alto = mejor", sin
+    importar la dirección de la métrica: para una métrica `lower_is_better`
+    (ej. CapEx%), tener un valor más bajo que los peers da un percentil alto.
+    """
+    if company_value is None or pd.isna(company_value):
+        return None
+    all_values = [v for v in peer_values if v is not None and not pd.isna(v)] + [company_value]
+    n = len(all_values)
+    if n < 2:
+        return None
+
+    if direction == "higher_is_better":
+        rank = sum(1 for v in all_values if v <= company_value)
+    else:
+        rank = sum(1 for v in all_values if v >= company_value)
+    return 100.0 * rank / n
 
 
 def industry_benchmark(
@@ -167,20 +200,35 @@ def industry_benchmark(
     ticker: str,
     metric: str,
     fiscal_year: int,
+    company_value: float | None = None,
+    direction: str = "higher_is_better",
     tag_map: dict | None = None,
     max_peers: int = 10,
     scan_budget: int = 300,
 ) -> dict:
-    """Benchmark de industria completo para una métrica: peers + promedio."""
+    """Benchmark de industria completo para una métrica: peers + promedio + percentil.
+
+    `company_value` y `direction` son opcionales: sin ellos se devuelve solo
+    el promedio de peers (compatibilidad con el uso que ya hace scorer.py);
+    con ellos se agrega también el percentil de la empresa dentro del grupo.
+    """
     peers = find_peer_candidates(
         edgar_client, price_provider, ticker, fiscal_year, max_peers=max_peers, scan_budget=scan_budget
     )
-    average = compute_peer_average_metric(edgar_client, peers, metric, tag_map)
-    return {
+    peer_values = compute_peer_values(edgar_client, peers, metric, tag_map)
+
+    result = {
         "ticker": ticker,
         "metric": metric,
         "fiscal_year": fiscal_year,
         "peers_found": len(peers),
         "peer_tickers": [p["ticker"] for p in peers],
-        **average,
+        "peer_average": float(pd.Series(list(peer_values.values())).mean()) if peer_values else None,
+        "n_peers": len(peer_values),
+        "contributing_tickers": list(peer_values.keys()),
     }
+
+    if company_value is not None:
+        result["percentile"] = compute_percentile(company_value, list(peer_values.values()), direction)
+
+    return result

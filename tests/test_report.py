@@ -11,7 +11,7 @@ from unittest.mock import MagicMock
 import openpyxl
 import pytest
 
-from src.report import build_company_report, to_excel, to_html, to_json
+from src.report import build_company_report, format_metric_value, to_excel, to_html, to_json
 
 FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
 
@@ -99,8 +99,13 @@ def test_to_excel_colors_ratings(report, tmp_path):
     to_excel(report, out_path)
     wb = openpyxl.load_workbook(out_path)
     scorecard = wb["Scorecard"]
-    rating_cell = scorecard.cell(row=2, column=3)
-    assert rating_cell.fill.start_color.rgb is not None
+    assert scorecard["D1"].value == "Rating"
+    first_metric_rating = report["metrics"][0]["rating"]
+    expected_rgb = "00" + {"green": "C6EFCE", "yellow": "FFEB9C", "red": "FFC7CE", "unknown": "D9D9D9"}[
+        first_metric_rating
+    ]
+    rating_cell = scorecard.cell(row=2, column=4)
+    assert rating_cell.fill.start_color.rgb == expected_rgb
 
 
 def test_to_html_contains_ticker_and_metrics(report):
@@ -115,3 +120,30 @@ def test_to_html_escapes_content(report):
     output = to_html(report)
     assert "<script>alert(1)</script>" not in output
     assert "&lt;script&gt;" in output
+
+
+# --- format_metric_value -------------------------------------------------------
+
+def test_format_metric_value_percentage():
+    assert format_metric_value("gross_profit_margin", 0.5952) == "59.5%"
+
+
+def test_format_metric_value_dollar():
+    assert format_metric_value("free_cash_flow", 9747000000.0) == "$9,747,000,000"
+
+
+def test_format_metric_value_years():
+    assert format_metric_value("long_term_debt_years_to_pay", 3.3178) == "3.3 years"
+
+
+def test_format_metric_value_multiple():
+    assert format_metric_value("total_debt_to_equity", 2.7664) == "2.77x"
+
+
+def test_format_metric_value_none_or_nan():
+    assert format_metric_value("gross_profit_margin", None) == "N/A"
+    assert format_metric_value("gross_profit_margin", float("nan")) == "N/A"
+
+
+def test_format_metric_value_unformatted_metric_passthrough():
+    assert format_metric_value("preferred_stock_value", 0.0) == "$0"
