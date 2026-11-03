@@ -1,0 +1,99 @@
+{
+  "_comment": "English explanations, authored from docs/Buffett_Metrics_Guide.xlsx (source guide is in Spanish; report output is English per user request). Static templates — no LLM involved in generating report text.",
+  "gross_profit_margin": {
+    "label": "Gross Profit Margin",
+    "formula": "Gross Profit / Revenue",
+    "what_it_means": "What percentage of each dollar of sales the company keeps after producing what it sells. The single most important number in the guide.",
+    "why_buffett_cares": "A margin sustained at 40%+ over 10 years is the fingerprint of a durable competitive advantage: the company can charge what it wants because customers have no real alternative. Below 20% is commodity territory, where nobody controls price."
+  },
+  "sga_pct_of_gross_profit": {
+    "label": "SG&A % of Gross Profit",
+    "formula": "SG&A Expense / Gross Profit",
+    "what_it_means": "How much of the available gross profit is eaten by office salaries, marketing, and selling costs.",
+    "why_buffett_cares": "A low, stable SG&A means the product sells itself. Buffett is more suspicious of volatility than of the level itself — a ratio that swings from 30% to 90% signals an industry where the ground keeps shifting."
+  },
+  "rnd_pct_of_gross_profit": {
+    "label": "R&D % of Gross Profit",
+    "formula": "R&D Expense / Gross Profit",
+    "what_it_means": "How much the company must spend inventing its next product, relative to what it has available.",
+    "why_buffett_cares": "High R&D sounds like innovation, but to Buffett it's a warning: if an edge depends on R&D to survive, that edge isn't durable — it expires the day a competitor invents something better. 0% (or not reported) is treated as optimal."
+  },
+  "depreciation_pct_of_gross_profit": {
+    "label": "Depreciation % of Gross Profit",
+    "formula": "Depreciation & Amortization / Gross Profit",
+    "what_it_means": "How much of the business depends on hardware that wears out and must eventually be replaced.",
+    "why_buffett_cares": "Buffett prefers businesses that don't need constant reinvestment in machinery. Coca-Cola depreciates ~6% of gross profit; capital-intensive manufacturers can run 22%-57%."
+  },
+  "interest_expense_pct_of_operating_income": {
+    "label": "Interest Expense % of Operating Income",
+    "formula": "Interest Expense / Operating Income (EBIT)",
+    "what_it_means": "What share of operating profit goes to the bank before it ever reaches the owners.",
+    "why_buffett_cares": "Durable-advantage consumer businesses typically pay under 15% of operating income in interest. Above that, an increasing share of the business is working for its lenders, not its owners."
+  },
+  "net_profit_margin": {
+    "label": "Net Profit Margin",
+    "formula": "Net Earnings / Revenue (excluding one-time gains)",
+    "what_it_means": "What percentage of every sales dollar ends up as real profit for shareholders, after everything.",
+    "why_buffett_cares": "≥20% sustained is very likely a durable advantage. Below 10% signals a highly competitive industry. What Buffett never forgives is a margin that swings up and down with no pattern — that means the company doesn't control its own destiny."
+  },
+  "long_term_debt_years_to_pay": {
+    "label": "Long-Term Debt (years to pay)",
+    "formula": "Long-Term Debt / Net Earnings",
+    "what_it_means": "How many years of current net earnings it would take to pay off all long-term debt.",
+    "why_buffett_cares": "A durable-advantage business should be able to pay off all its long-term debt with 3-4 years of net earnings. The best carry little or none — if the business is that good, why lever it up?"
+  },
+  "total_debt_to_equity": {
+    "label": "Total Debt / Shareholders' Equity",
+    "formula": "Total Liabilities / Shareholders' Equity",
+    "what_it_means": "How much debt exists for every dollar that actually belongs to shareholders.",
+    "why_buffett_cares": "Historically, durable-advantage businesses show a ratio under 0.80 once adjusted for treasury stock. Important trap: a company that has bought back a lot of stock can show an absurdly high ratio (or negative equity) while remaining excellent — buybacks shrink book equity without weakening the business. Always check Treasury Stock before penalizing a company on this ratio alone."
+  },
+  "return_on_equity": {
+    "label": "Return on Equity (ROE)",
+    "formula": "Net Earnings / Shareholders' Equity",
+    "what_it_means": "How much profit the company generates for every dollar that belongs to shareholders.",
+    "why_buffett_cares": "Buffett's own line: with consistently high ROE, \"come play\"; below it, \"stay away.\" Two traps: (1) high ROE built on heavy debt doesn't count — always check Debt/Equity alongside it; (2) if buybacks have shrunk equity to near zero or negative, ROE becomes a meaningless, absurd number — use ROA or Return on Invested Capital instead in that case."
+  },
+  "return_on_assets": {
+    "label": "Return on Total Assets (ROA)",
+    "formula": "Net Earnings / Total Assets",
+    "what_it_means": "How efficiently the company turns its asset base into profit.",
+    "why_buffett_cares": "Counter-intuitively, an extremely high ROA can be a weakness: if a business generates huge profits on very few assets, the barrier to entry is low and a competitor can replicate it cheaply. The size of the asset base itself can be part of the moat."
+  },
+  "preferred_stock_value": {
+    "label": "Preferred Stock",
+    "formula": "Preferred Stock balance (ideally $0)",
+    "what_it_means": "A class of stock that pays a fixed dividend and ranks ahead of common stock — functions like debt, but sits in equity.",
+    "why_buffett_cares": "Durable-advantage businesses typically carry none. Preferred dividends aren't tax-deductible, making it an expensive way to raise money — its presence often signals the company once couldn't finance itself more cheaply."
+  },
+  "capex_pct_of_net_earnings": {
+    "label": "CapEx % of Net Earnings",
+    "formula": "Capital Expenditures / Net Earnings (10-year average)",
+    "what_it_means": "How much of every dollar earned has to be reinvested just to keep the business running.",
+    "why_buffett_cares": "Buffett's favorite cash-flow metric. A business that historically uses 50% or less of earnings on CapEx is worth a look; under 25% often signals a durable advantage. What isn't spent on CapEx is free to pay dividends, buy back stock, or acquire other businesses."
+  },
+  "free_cash_flow": {
+    "label": "Free Cash Flow",
+    "formula": "Operating Cash Flow - Capital Expenditures",
+    "what_it_means": "The cash left over after running the business and after reinvesting enough to maintain it — the cash truly available to owners.",
+    "why_buffett_cares": "Buffett values businesses by their ability to generate free cash, not accounting profit. Positive, growing FCF over 10 years is, in practice, the financial definition of a durable competitive advantage."
+  },
+  "operating_cf_to_net_income": {
+    "label": "Operating Cash Flow / Net Income",
+    "formula": "Operating Cash Flow / Net Income",
+    "what_it_means": "Whether reported profit is actually turning into real cash.",
+    "why_buffett_cares": "If net income rises but operating cash flow doesn't keep pace, the reported profit may be accounting, not cash — often credit sales that never get collected, or inventory piling up unsold. Buffett wants operating cash flow consistently at or above net income."
+  },
+  "current_ratio": {
+    "label": "Current Ratio",
+    "formula": "Current Assets / Current Liabilities",
+    "what_it_means": "Whether short-term assets cover short-term obligations.",
+    "why_buffett_cares": "The guide explicitly breaks from conventional teaching here: it calls the current ratio \"nearly useless\" for spotting a durable advantage. The best businesses (Coca-Cola, Moody's) sometimes run ratios below 1.0 and it isn't weakness — their cash-generating power is so strong and predictable they can get cheap short-term financing whenever they want. Use as context only, never as a disqualifier."
+  },
+  "net_receivables_pct_of_revenue": {
+    "label": "Net Receivables % of Revenue",
+    "formula": "Net Receivables / Revenue",
+    "what_it_means": "How much credit the company has to extend customers to achieve its sales.",
+    "why_buffett_cares": "A company needing to extend more credit than its competitors to sell the same amount is buying sales — a sign of competitive weakness. A business with a real moat can demand faster payment because the customer has nowhere else to go."
+  }
+}

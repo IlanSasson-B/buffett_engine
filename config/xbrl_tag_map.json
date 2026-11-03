@@ -204,5 +204,25 @@
       "PaymentsForRepurchaseOfCommonStock",
       "PaymentsForRepurchaseOfEquity"
     ]
+  },
+  "goodwill_impairment": {
+    "kind": "flow",
+    "tags": ["GoodwillImpairmentLoss", "GoodwillAndIntangibleAssetImpairment"]
+  },
+  "gain_on_sale_of_assets": {
+    "kind": "flow",
+    "tags": [
+      "GainLossOnDispositionOfAssets1",
+      "GainLossOnSaleOfBusiness",
+      "GainLossOnSaleOfPropertyPlantEquipment",
+      "GainLossOnSaleOfOtherAssets"
+    ]
+  },
+  "stock_issuance_proceeds": {
+    "kind": "flow",
+    "tags": [
+      "ProceedsFromIssuanceOfCommonStock",
+      "StockIssuedDuringPeriodValueNewIssues"
+    ]
   }
 }

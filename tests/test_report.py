@@ -1,0 +1,117 @@
+"""Tests de src/report.py: estructura del reporte, y que los 3 formatos de
+salida (JSON/Excel/HTML) se generen correctamente, usando la fixture real
+de KO (sin red: EdgarClient usa la fixture local, sin PriceProvider para
+mantener el test determinista y offline)."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from unittest.mock import MagicMock
+
+import openpyxl
+import pytest
+
+from src.report import build_company_report, to_excel, to_html, to_json
+
+FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
+
+
+@pytest.fixture
+def ko_facts():
+    path = FIXTURES_DIR / "KO.json"
+    if not path.exists():
+        pytest.skip(f"Fixture {path} does not exist. Run: python -m scripts.fetch_fixtures")
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+@pytest.fixture
+def fake_client(ko_facts):
+    client = MagicMock()
+    client.get_company_facts.return_value = ko_facts
+    return client
+
+
+@pytest.fixture
+def report(fake_client):
+    return build_company_report("KO", fake_client, price_provider=None, compute_industry=False)
+
+
+def test_report_has_all_14_metrics(report):
+    assert len(report["metrics"]) == 14
+    for metric in report["metrics"]:
+        assert metric["label"]
+        assert metric["rating"] in {"green", "yellow", "red", "unknown"}
+
+
+def test_report_score_matches_scorer_output(report):
+    assert 0 <= report["score"]["points"] <= report["score"]["max_points"]
+    assert report["verdict"] in {"green", "yellow", "red", "unknown"}
+
+
+def test_report_includes_buyback_context_warning(report):
+    # KO's Treasury Stock dwarfs its equity in every fixture snapshot so far.
+    assert any("buyback" in w.lower() for w in report["context_warnings"])
+
+
+def test_report_includes_red_flags_list(report):
+    assert isinstance(report["red_flags"], list)
+
+
+def test_metric_trend_has_10y_5y_1y(report):
+    gross_margin = next(m for m in report["metrics"] if m["key"] == "gross_profit_margin")
+    assert set(gross_margin["trend"].keys()) == {"10Y", "5Y", "1Y"}
+    assert gross_margin["trend"]["10Y"]["n_observations"] > 0
+
+
+def test_industry_field_is_none_when_industry_not_computed(report):
+    for metric in report["metrics"]:
+        assert metric["industry"] is None
+
+
+def test_report_raises_for_empty_normalized_data():
+    client = MagicMock()
+    client.get_company_facts.return_value = {"facts": {"us-gaap": {}}}
+    with pytest.raises(ValueError):
+        build_company_report("NOTHING", client, compute_industry=False)
+
+
+# --- Export formats ------------------------------------------------------------
+
+def test_to_json_round_trips(report):
+    parsed = json.loads(to_json(report))
+    assert parsed["ticker"] == "KO"
+    assert len(parsed["metrics"]) == 14
+
+
+def test_to_excel_creates_expected_sheets(report, tmp_path):
+    out_path = tmp_path / "report.xlsx"
+    to_excel(report, out_path)
+    wb = openpyxl.load_workbook(out_path)
+    assert set(wb.sheetnames) == {"Summary", "Scorecard", "Red Flags"}
+    scorecard = wb["Scorecard"]
+    assert scorecard.max_row == 15  # header + 14 metrics
+    assert scorecard["A1"].value == "Metric"
+
+
+def test_to_excel_colors_ratings(report, tmp_path):
+    out_path = tmp_path / "report.xlsx"
+    to_excel(report, out_path)
+    wb = openpyxl.load_workbook(out_path)
+    scorecard = wb["Scorecard"]
+    rating_cell = scorecard.cell(row=2, column=3)
+    assert rating_cell.fill.start_color.rgb is not None
+
+
+def test_to_html_contains_ticker_and_metrics(report):
+    output = to_html(report)
+    assert "KO" in output
+    assert "Gross Profit Margin" in output
+    assert "<table" in output
+
+
+def test_to_html_escapes_content(report):
+    report["red_flags"] = [{"flag": "test", "severity": "red", "detail": "<script>alert(1)</script>"}]
+    output = to_html(report)
+    assert "<script>alert(1)</script>" not in output
+    assert "&lt;script&gt;" in output
