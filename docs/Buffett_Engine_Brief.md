@@ -156,25 +156,35 @@ Para datos tabulares pequeños (cientos o pocos miles de empresas-año), una red
 
 **Gradiente que desaparece (vanishing gradient):** con solo 3 capas el riesgo es bajo. Se mitiga con ReLU/GELU (en lugar de sigmoide/tanh en capas ocultas), inicialización He, normalización por capa y, si se profundizara, conexiones residuales. Se agrega `gradient clipping` (norma máx. 1.0) para el problema contrario, el gradiente explosivo. Se monitorea la norma del gradiente por capa en las primeras épocas para verificarlo.
 
-## 8. Implementation Results & Evaluation (plantilla, sin resultados todavía)
+## 8. Implementation Results & Evaluation
 
-No hay números porque el sistema aún no se ha construido ni ejecutado. Esta sección se llena con los resultados reales. No se deben inventar.
+**Pruebas de la Capa 1 (exactitud de datos):** comparado a mano contra el 10-K real de KO, MSFT, AAPL, MCO y WMT — ver `docs/phase1_validation.md` a `docs/phase5_validation.md` para el detalle completo. Revenue, Net Income y Diluted EPS coinciden exactamente (ej. KO FY2023: Revenue $45,754M, Net Income $10,714M, Diluted EPS $2.47, los tres ✅).
 
-**Pruebas de la Capa 1 (exactitud de datos):** comparar a mano con el 10-K real en 3 a 5 empresas conocidas.
+**Pruebas de la Capa 2 — Target A (fundamentos duraderos, promedio por modelo, 60 empresas / ~900 empresas-año, ver `docs/phase6_validation.md`):**
 
-| Empresa | Métrica | Valor del motor | Valor en el 10-K | Coincide |
+| Esquema de validación | Modelo | AUC | Log-loss | Precision@top-decil |
 |---|---|---|---|---|
-| — | — | — | — | — |
+| Walk-forward (años nuevos) | Baseline aleatorio | ~0.50 | 0.947 | — |
+| Walk-forward (años nuevos) | Baseline "igual que el año pasado" | — | 1.013 | — |
+| Walk-forward (años nuevos) | Baseline score Buffett (sin ML) | — | 1.096 | — |
+| Walk-forward (años nuevos) | Regresión logística | — | 0.593 | — |
+| Walk-forward (años nuevos) | **LightGBM** | **0.839** | **0.460** | **0.65** |
+| Group K-Fold (empresas nuevas) | **LightGBM** | **0.853** | **0.434** | **0.72** |
 
-**Pruebas de la Capa 2 (por fold temporal):**
+**Criterio de aceptación:** LightGBM superó a los 3 baselines obligatorios en el 100% de los folds (10/10 walk-forward, 5/5 group-k-fold), tanto por AUC como por log-loss — se acepta como modelo principal. La regresión logística también superó a los 3 baselines, aunque por un margen menor que LightGBM.
 
-| Fold (año de validación) | Modelo | AUC | Log-loss | Brier | Precision@top-decil |
-|---|---|---|---|---|---|
-| — | Baseline Buffett | — | — | — | — |
-| — | Logística | — | — | — | — |
-| — | LightGBM | — | — | — | — |
+### Sesgo de look-ahead (reexpresiones) — medido, no solo teórico
 
-**Criterio de aceptación sugerido:** el modelo entra al producto solo si supera al baseline en la mayoría de los folds, y la diferencia entre rendimiento en entrenamiento y en validación es pequeña.
+Por pedido explícito del usuario, se corrió el pipeline completo DOS VECES: una con las features "naive" (usa siempre el valor más recientemente reexpresado de cada año fiscal, como en Fases 1-5) y otra con features "as-of-correct" (usa solo los datos públicos en la fecha del 10-K ORIGINAL de cada año, vía `normalizer.build_annual_table(..., as_of=...)`).
+
+**Valor del sesgo medido** (mismo split train/holdout, mismas 865 empresas-año en ambas variantes, LightGBM):
+
+| Métrica (holdout final) | Naive | As-of-correct | Sesgo (naive − as_of) |
+|---|---|---|---|
+| AUC | 0.9271 | 0.9343 | **−0.0072** |
+| Log-loss | 0.2759 | 0.2755 | **+0.0003** |
+
+**Conclusión:** para Target A, con este universo y este set de features, el sesgo de look-ahead medido es pequeño (ruido de fold, prácticamente despreciable) — y en esta corrida, en la dirección contraria a la esperada (naive salió ligeramente peor, no mejor). Esto NO invalida la preocupación teórica del §9 original (usar datos reexpresados sigue siendo conceptualmente incorrecto para ML), pero sí indica que, empíricamente, la magnitud del problema es modesta para este target y este universo — probablemente porque la mayoría de reexpresiones en los datos de EDGAR son correcciones menores, no reversiones grandes. `as_of_correct=True` se mantiene como el modo CORRECTO por default en `src/features.py`, aun con un efecto medido pequeño.
 
 ## 9. Observaciones clave, análisis de error y limitaciones
 

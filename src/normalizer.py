@@ -78,8 +78,16 @@ def _raw_observations(company_facts: dict, metric: str, tag_map: dict) -> list[d
     return rows
 
 
-def extract_metric(company_facts: dict, metric: str, tag_map: dict) -> pd.DataFrame:
+def extract_metric(
+    company_facts: dict, metric: str, tag_map: dict, as_of: str | None = None
+) -> pd.DataFrame:
     """Extrae las observaciones ANUALES (10-K, ~1 año) de un metric, probando sus tags en orden.
+
+    `as_of`: si se da (fecha ISO "YYYY-MM-DD"), solo se consideran observaciones
+    con `filed <= as_of` — necesario para features de ML sin fuga de información
+    de reexpresiones futuras (brief §9: "hay que usar lo que era público en cada
+    fecha"). Sin `as_of`, se usa siempre la versión más reciente (comportamiento
+    de reporte normal, Fases 1-5).
 
     Devuelve un DataFrame con columnas: fiscal_year, form, start, end, filed, val, tag.
     `fiscal_year` se deriva del año de `end`, no del campo `fy` de la SEC.
@@ -87,6 +95,8 @@ def extract_metric(company_facts: dict, metric: str, tag_map: dict) -> pd.DataFr
     observations = _raw_observations(company_facts, metric, tag_map)
     observations = [o for o in observations if o.get("form") == "10-K"]
     observations = [o for o in observations if _is_full_year_duration(o.get("start"), o.get("end"))]
+    if as_of is not None:
+        observations = [o for o in observations if o.get("filed") and o["filed"] <= as_of]
 
     rows: list[dict] = []
     seen_keys: set[tuple] = set()
@@ -111,15 +121,24 @@ def extract_metric(company_facts: dict, metric: str, tag_map: dict) -> pd.DataFr
     return pd.DataFrame(rows)
 
 
-def build_annual_table(company_facts: dict, tag_map: dict | None = None) -> pd.DataFrame:
-    """Tabla anual (10-K) con una columna por métrica y una fila por año fiscal real."""
+def build_annual_table(
+    company_facts: dict, tag_map: dict | None = None, as_of: str | None = None
+) -> pd.DataFrame:
+    """Tabla anual (10-K) con una columna por métrica y una fila por año fiscal real.
+
+    `as_of`: ver `extract_metric`. Con `as_of`, además se descartan filas de
+    `fiscal_year` cuyo `end` sea posterior a `as_of` (no se puede conocer el
+    resultado de un año fiscal que todavía no ha cerrado).
+    """
     tag_map = tag_map or load_tag_map()
 
     series: dict[str, pd.Series] = {}
     for metric in tag_map:
-        df = extract_metric(company_facts, metric, tag_map)
+        df = extract_metric(company_facts, metric, tag_map, as_of=as_of)
         if df.empty:
             continue
+        if as_of is not None:
+            df = df[df["end"] <= as_of]
         annual = df.sort_values("filed").drop_duplicates(subset=["fiscal_year"], keep="last")
         series[metric] = annual.set_index("fiscal_year")["val"]
 
@@ -137,6 +156,33 @@ def build_annual_table(company_facts: dict, tag_map: dict | None = None) -> pd.D
                 pass
 
     return table
+
+
+def get_original_filing_dates(
+    company_facts: dict, tag_map: dict | None = None, anchor_metric: str = "net_income"
+) -> pd.Series:
+    """Fecha del 10-K ORIGINAL (más temprana) por año fiscal, usando `anchor_metric`.
+
+    Necesaria para features de ML: representa el momento en que los datos de
+    ese año fiscal se volvieron públicos por primera vez (no la fecha de la
+    última reexpresión, que es lo que `extract_metric` normalmente devuelve).
+    """
+    tag_map = tag_map or load_tag_map()
+    observations = _raw_observations(company_facts, anchor_metric, tag_map)
+    observations = [o for o in observations if o.get("form") == "10-K"]
+    observations = [o for o in observations if _is_full_year_duration(o.get("start"), o.get("end"))]
+
+    earliest_by_fy: dict[int, str] = {}
+    for obs in observations:
+        end = obs.get("end")
+        filed = obs.get("filed")
+        if not end or not filed:
+            continue
+        fy = date.fromisoformat(end).year
+        if fy not in earliest_by_fy or filed < earliest_by_fy[fy]:
+            earliest_by_fy[fy] = filed
+
+    return pd.Series(earliest_by_fy, name="original_filed").sort_index()
 
 
 def compute_ttm(quarterly: pd.DataFrame, value_col: str = "val") -> pd.Series:

@@ -1,0 +1,16 @@
+{
+  "_comment": "Universo curado para depurar el pipeline de la Capa 2 (Target A). Banks/insurers excluidos per brief §1 (fuera de alcance). No es el universo final de producción: el brief (§12) deja pendiente ampliar a empresas deslistadas para corregir sesgo de supervivencia; este es solo para validar que el pipeline de CV/ML funciona.",
+  "tickers": [
+    "AAPL", "MSFT", "GOOGL", "META", "ORCL", "ADBE", "CRM", "INTC", "CSCO", "IBM",
+    "TXN", "QCOM", "AVGO", "NVDA", "AMD",
+    "KO", "PEP", "MCD", "SBUX", "NKE", "PG", "CL", "KMB", "EL", "YUM",
+    "WMT", "COST", "TGT", "HD", "LOW", "TJX", "ROST",
+    "JNJ", "PFE", "MRK", "ABT", "LLY", "ABBV",
+    "GE", "HON", "MMM", "CAT", "DE", "BA",
+    "VZ", "T", "TMUS",
+    "XOM", "CVX",
+    "DIS", "NFLX",
+    "MCO", "SPGI", "EFX", "TRU",
+    "MNST", "CELH", "DPZ", "ULTA", "FIVE"
+  ]
+}
