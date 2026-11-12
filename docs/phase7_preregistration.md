@@ -75,3 +75,12 @@ Each runs the identical pipeline, models, baselines, and bootstrap.
   number of non-overlapping windows (~159 at 60 months), not the row count.
 - **Quarterly cadence** uses the latest annual fundamentals known at entry,
   not trailing-twelve-month fundamentals.
+
+## Amendment 1 (made before any model was trained)
+
+A unit test showed the exit was measured from the *target* entry date
+(filing + 3 days) instead of the actual entry trading day. When the target
+fell on a weekend, the window came out 1–2 days short of the horizon.
+**Exit is now measured from the actual entry trading day**, so every return
+window lasts at least the full horizon. No other definition changed, and no
+Target B result had been computed when this change was made.
