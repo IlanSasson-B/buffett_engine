@@ -186,11 +186,35 @@ Por pedido explícito del usuario, se corrió el pipeline completo DOS VECES: un
 
 **Conclusión:** para Target A, con este universo y este set de features, el sesgo de look-ahead medido es pequeño (ruido de fold, prácticamente despreciable) — y en esta corrida, en la dirección contraria a la esperada (naive salió ligeramente peor, no mejor). Esto NO invalida la preocupación teórica del §9 original (usar datos reexpresados sigue siendo conceptualmente incorrecto para ML), pero sí indica que, empíricamente, la magnitud del problema es modesta para este target y este universo — probablemente porque la mayoría de reexpresiones en los datos de EDGAR son correcciones menores, no reversiones grandes. `as_of_correct=True` se mantiene como el modo CORRECTO por default en `src/features.py`, aun con un efecto medido pequeño.
 
+### Pruebas de la Capa 2 — Target B (retorno total en exceso del S&P 500)
+
+Plan pre-registrado y comprometido en git **antes** de entrenar (`docs/phase7_preregistration.md`). Resultado principal fijado de antemano: horizonte de 12 meses, una entrada por 10-K original (filing + 3 días, precio del primer día hábil en o después), label = tercil del retorno en exceso dentro de la cohorte del año de entrada. Las 5 especificaciones restantes se reportan completas como robustez. Detalle en `docs/phase7_validation.md`; todas las tablas en `docs/phase7_results_tables.md` (generadas del output, sin transcripción a mano).
+
+**Resultado principal (12 meses, entradas anuales, walk-forward con purga por fechas + embargo de 365 días; IC 95% por bootstrap agrupado empresa × año de entrada):**
+
+| Modelo | AUC [IC 95%] |
+|---|---|
+| **LightGBM + P/E (principal, calibración sigmoide)** | **0.508 [0.403, 0.623]** |
+| Baseline: solo P/E | 0.546 [0.417, 0.660] |
+| Baseline: score Buffett (sin ML) | 0.475 [0.352, 0.605] |
+| Baseline: aleatorio | 0.556 [0.437, 0.671] |
+
+- LightGBM vs. solo P/E: ΔAUC −0.038 [−0.201, +0.138]. Con vs. sin P/E: −0.004 [−0.044, +0.038].
+- Bootstrap por cohortes (sensibilidad): 0.508 [0.450, 0.582]. Holdout final (entradas 2024–2025): 0.400 [0.205, 0.593].
+- **Criterio de aceptación: NO se acepta.** No supera al baseline de solo P/E (3 de 7 folds).
+- **Ojo con la regla de folds del §6.3:** LightGBM "gana" en log-loss 7/7 contra el score Buffett y el aleatorio, pero solo porque está calibrado y predice cerca de 0.5, mientras esos baselines no son probabilidades. El AUC, que mide si ordena ganadoras arriba de perdedoras, no muestra diferencia. Para targets de retorno, la regla debería aplicarse sobre AUC o con todos los baselines calibrados.
+
+**Robustez (AUC del modelo principal):** en ninguna especificación una prueba ordenada en el tiempo (walk-forward u holdout) da un intervalo que excluya 0.5. A 36 y 60 meses, GroupKFold ("empresas nuevas") da 0.73–0.76, pero es casi seguro una fuga temporal: entrena con otras empresas de los **mismos años**, y con ventanas solapadas aprende qué tipo de empresa ganó en cada época. Saber solo la tasa de éxito de cada sector en la muestra ya alcanza 0.70–0.74 en GroupKFold, mientras que el modelo entrenado solo con años anteriores llega a 0.46–0.59 en el holdout. Para targets de retorno, solo cuenta la validación ordenada en el tiempo. A 60 meses no hay folds walk-forward válidos: la purga (60 meses + 365 días) deja la primera prueba posible dentro del holdout.
+
+**Precio de entrada para el P/E:** Yahoo entrega precios ya ajustados por splits posteriores; el EPS del 10-K está en la base de acciones de su fecha. Se des-ajusta el precio al realmente negociado (AAPL nov-2019: $255.82, no $64). Sin esta corrección el P/E habría salido errado por un factor de 4 (AAPL) a 40+ (NVDA).
+
+**Conclusión:** con este universo (59 empresas sobrevivientes) y estas features, el Target B no muestra señal predictiva medible a 12 meses, ni una ventaja robusta a 36 o 60 meses. Esto es más débil que la "señal modesta" que anticipaba el §11, y probablemente **todavía optimista**, por el sesgo de supervivencia del §9. La Capa 1 (el producto) no depende de esto: sigue siendo un filtro de calidad de negocio, no un predictor de retornos.
+
 ## 9. Observaciones clave, análisis de error y limitaciones
 
 **Limitaciones esperadas (de diseño):**
 - **Etiquetas XBRL inconsistentes:** la misma métrica puede venir con tags distintos según la empresa. Es la principal fuente de errores de la Capa 1.
-- **Sesgo de supervivencia:** si el universo de entrenamiento solo incluye empresas que existen hoy, el modelo ve solo ganadoras y sobreestima.
+- **Sesgo de supervivencia — LIMITACIÓN ABIERTA, no resuelta.** Las 60 empresas del universo de la Capa 2 (Target A y B) existen hoy; el modelo nunca ve una empresa que quebró, fue absorbida o salió de bolsa. Para Target B se intentó agregar empresas deslistadas (Monsanto, Whole Foods, Time Warner, RadioShack, Bed Bath & Beyond, Sears): EDGAR sí conserva sus 10-K completos (ej. Monsanto, CIK 1110783), pero `yfinance` devuelve **cero** historia de precios para todas, así que no se puede calcular su retorno ni su etiqueta. Consecuencia: los resultados de Target B probablemente **sobreestiman** qué tan bien cualquier regla distingue ganadoras de perdedoras en el universo histórico real, porque las peores salidas posibles (quiebras, ventas forzadas) no están en la muestra. Resolverlo requiere un proveedor de precios de pago con historia de empresas deslistadas (ver §12).
 - **Muestra pequeña y dependiente:** los datos de una misma empresa en años consecutivos están correlacionados. El tamaño efectivo de la muestra es menor al número de filas.
 - **Cambios de régimen:** tasas de interés, impuestos (35% a 21% en EE.UU.) y ciclos económicos alteran lo que significa "bueno". Los umbrales de Buffett son fijos y vienen de otra época.
 - **Industrias distintas:** un D/E o un margen bruto razonable en software no lo es en retail. De ahí la comparación por industria.
@@ -226,5 +250,7 @@ Por pedido explícito del usuario, se corrió el pipeline completo DOS VECES: un
 
 ## 12. Pendientes
 
-- Fuente de precios para el Target B (`yfinance` para la beta; proveedor de pago si se vuelve producto).
-- Definir el universo de entrenamiento incluyendo empresas que ya no existen, para mitigar el sesgo de supervivencia.
+- Fuente de precios: `yfinance` para la beta (decidido y en uso); proveedor de pago al lanzar el producto, detrás de la interfaz `PriceProvider` de `src/prices.py`.
+- **Sesgo de supervivencia (abierto):** universo de entrenamiento con empresas deslistadas. Bloqueado por precios: `yfinance` no tiene historia de tickers deslistados (probado con 6). Requiere el proveedor de pago.
+- **Target relativo al sector:** retorno en exceso frente al sector en vez de frente al S&P 500. Diferido a la fase siguiente; en la Fase 7 los resultados solo se **desglosan** por sector (descriptivo).
+- (Opcional) MLP de comparación (§7).

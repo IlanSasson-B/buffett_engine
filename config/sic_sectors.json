@@ -1,0 +1,14 @@
+{
+  "_comment": "Sector amplio por rango de código SIC (4 dígitos), evaluado en orden: la primera regla que contenga el SIC gana. Solo para desglosar resultados (descriptivo); el target relativo al sector queda para una fase siguiente.",
+  "rules": [
+    {"sector": "Technology", "ranges": [[3570, 3579], [3600, 3699], [7370, 7379]]},
+    {"sector": "Healthcare", "ranges": [[2830, 2836], [3840, 3851], [8000, 8099]]},
+    {"sector": "Consumer Staples", "ranges": [[2000, 2199], [2670, 2679], [2840, 2844]]},
+    {"sector": "Energy", "ranges": [[1300, 1399], [2900, 2999]]},
+    {"sector": "Communication & Media", "ranges": [[4800, 4899], [7800, 7999]]},
+    {"sector": "Consumer Discretionary & Retail", "ranges": [[2300, 2399], [3020, 3021], [5140, 5149], [5200, 5999], [7000, 7099]]},
+    {"sector": "Industrials", "ranges": [[1500, 1799], [3300, 3569], [3580, 3599], [3700, 3799], [3800, 3839]]},
+    {"sector": "Business Services & Data", "ranges": [[7300, 7369], [7380, 7399]]}
+  ],
+  "default": "Other"
+}

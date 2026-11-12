@@ -92,3 +92,52 @@ def test_final_holdout_split_falls_back_when_too_few_years():
     train, holdout = final_holdout_split(dataset, holdout_years=5)
     assert holdout.empty
     assert len(train) == len(dataset)
+
+
+# --- date-based purged walk-forward (Target B, overlapping windows) ----------
+
+from src.ml.cv import final_holdout_split_by_date, walk_forward_splits_by_date
+
+
+def _dated_dataset(horizon_months: int = 12, years=range(2010, 2022)) -> pd.DataFrame:
+    rows = []
+    for t in range(3):
+        for y in years:
+            entry = pd.Timestamp(f"{y}-03-01")
+            rows.append({"ticker": f"T{t}", "entry_year": y, "entry_date": entry,
+                         "exit_date": entry + pd.DateOffset(months=horizon_months)})
+    return pd.DataFrame(rows)
+
+
+def test_date_walk_forward_train_windows_close_before_test_plus_embargo():
+    dataset = _dated_dataset(horizon_months=36)
+    folds = walk_forward_splits_by_date(dataset, min_train_periods=3, embargo_days=365)
+    assert folds
+    for fold in folds:
+        first_test_entry = dataset.loc[fold.test_index, "entry_date"].min()
+        train_exits = dataset.loc[fold.train_index, "exit_date"]
+        assert (train_exits + pd.Timedelta(days=365) < first_test_entry).all()
+
+
+def test_date_walk_forward_longer_horizon_purges_more():
+    short = walk_forward_splits_by_date(_dated_dataset(12), min_train_periods=1)
+    long = walk_forward_splits_by_date(_dated_dataset(60), min_train_periods=1)
+    short_2020 = next(f for f in short if f.name == "walk_forward_2020")
+    long_2020 = next(f for f in long if f.name == "walk_forward_2020")
+    assert len(long_2020.train_index) < len(short_2020.train_index)
+
+
+def test_date_walk_forward_requires_min_train_periods():
+    folds = walk_forward_splits_by_date(_dated_dataset(60, years=range(2010, 2016)), min_train_periods=3)
+    assert folds == []
+
+
+def test_date_holdout_purges_train_pool():
+    dataset = _dated_dataset(horizon_months=36)
+    train_pool, holdout = final_holdout_split_by_date(dataset, holdout_periods=2, embargo_days=365)
+    assert set(holdout["entry_year"]) == {2020, 2021}
+    first_holdout_entry = holdout["entry_date"].min()
+    assert (train_pool["exit_date"] + pd.Timedelta(days=365) < first_holdout_entry).all()
+    # 2016-03-01 + 36m = 2019-03-01; + 365d = 2020-02-29 < 2020-03-01 → se queda.
+    # 2017-03-01 + 36m + 365d = 2021-03-01 → se purga.
+    assert train_pool["entry_year"].max() == 2016

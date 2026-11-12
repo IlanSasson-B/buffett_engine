@@ -62,3 +62,47 @@ def test_get_price_history_empty_when_no_data(provider):
     with patch.object(provider, "_ticker", return_value=_fake_ticker(history_df=pd.DataFrame())):
         series = provider.get_price_history("KO", date(2023, 1, 1), date(2023, 4, 1))
     assert series.empty
+
+
+# --- un-split prices and on-or-after lookup (Target B) -----------------------
+
+from src.prices import first_on_or_after, unsplit_close
+
+
+def test_unsplit_close_undoes_later_splits():
+    index = pd.to_datetime(["2020-08-28", "2020-08-31", "2020-09-01"])
+    close = pd.Series([125.0, 129.0, 134.0], index=index)  # ya ajustado por split 4:1
+    splits = pd.Series([4.0], index=pd.to_datetime(["2020-08-31"]))
+    raw = unsplit_close(close, splits)
+    assert raw.iloc[0] == 500.0  # antes del split: 125 × 4
+    assert raw.iloc[1] == 129.0  # el día del split ya cotiza en base nueva
+    assert raw.iloc[2] == 134.0
+
+
+def test_unsplit_close_compounds_multiple_splits():
+    index = pd.to_datetime(["2010-01-04", "2015-01-05", "2021-01-04"])
+    close = pd.Series([1.0, 1.0, 1.0], index=index)
+    splits = pd.Series([7.0, 4.0], index=pd.to_datetime(["2014-06-09", "2020-08-31"]))
+    raw = unsplit_close(close, splits)
+    assert list(raw) == [28.0, 4.0, 1.0]
+
+
+def test_unsplit_close_without_splits_is_unchanged():
+    close = pd.Series([10.0, 11.0], index=pd.to_datetime(["2020-01-02", "2020-01-03"]))
+    assert (unsplit_close(close, pd.Series(dtype=float)) == close).all()
+
+
+def test_first_on_or_after_skips_weekend():
+    series = pd.Series([1.0, 2.0], index=pd.to_datetime(["2023-03-03", "2023-03-06"]))
+    result = first_on_or_after(series, pd.Timestamp("2023-03-04"))
+    assert result == (pd.Timestamp("2023-03-06"), 2.0)
+
+
+def test_first_on_or_after_never_looks_backward():
+    series = pd.Series([1.0], index=pd.to_datetime(["2023-03-01"]))
+    assert first_on_or_after(series, pd.Timestamp("2023-03-02")) is None
+
+
+def test_first_on_or_after_respects_max_days():
+    series = pd.Series([1.0], index=pd.to_datetime(["2023-04-01"]))
+    assert first_on_or_after(series, pd.Timestamp("2023-03-01"), max_days=10) is None

@@ -89,6 +89,62 @@ def group_kfold_splits(
     return folds
 
 
+def walk_forward_splits_by_date(
+    dataset: pd.DataFrame,
+    period_col: str = "entry_year",
+    entry_col: str = "entry_date",
+    exit_col: str = "exit_date",
+    min_train_periods: int = 3,
+    embargo_days: int = 365,
+) -> list[Fold]:
+    """Walk-forward con purga por FECHAS reales, para ventanas solapadas (Target B).
+
+    Fold = un periodo de prueba (ej. un año de entrada). Una fila de train
+    solo se queda si su ventana de retorno cerró (`exit_date`) más
+    `embargo_days` antes de la primera entrada del periodo de prueba — así
+    ninguna ventana de train se solapa con, ni toca, el periodo validado.
+    """
+    embargo = pd.Timedelta(days=embargo_days)
+    folds: list[Fold] = []
+    for test_period in sorted(dataset[period_col].unique()):
+        test_mask = dataset[period_col] == test_period
+        first_test_entry = dataset.loc[test_mask, entry_col].min()
+        train_mask = (dataset[period_col] < test_period) & (dataset[exit_col] + embargo < first_test_entry)
+        if dataset.loc[train_mask, period_col].nunique() < min_train_periods:
+            continue
+        folds.append(
+            Fold(
+                name=f"walk_forward_{test_period}",
+                train_index=dataset.index[train_mask],
+                test_index=dataset.index[test_mask],
+            )
+        )
+    return folds
+
+
+def final_holdout_split_by_date(
+    dataset: pd.DataFrame,
+    holdout_periods: int = 2,
+    period_col: str = "entry_year",
+    entry_col: str = "entry_date",
+    exit_col: str = "exit_date",
+    embargo_days: int = 365,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Holdout final de los últimos `holdout_periods` periodos, con el pool de
+    entrenamiento purgado por fechas igual que en `walk_forward_splits_by_date`."""
+    periods = sorted(dataset[period_col].unique())
+    if len(periods) <= holdout_periods:
+        return dataset, dataset.iloc[0:0]
+    cutoff = periods[-holdout_periods]
+    holdout = dataset[dataset[period_col] >= cutoff]
+    first_holdout_entry = holdout[entry_col].min()
+    train_pool = dataset[
+        (dataset[period_col] < cutoff)
+        & (dataset[exit_col] + pd.Timedelta(days=embargo_days) < first_holdout_entry)
+    ]
+    return train_pool, holdout
+
+
 def final_holdout_split(
     dataset: pd.DataFrame, holdout_years: int = 2, year_col: str = "fiscal_year"
 ) -> tuple[pd.DataFrame, pd.DataFrame]:

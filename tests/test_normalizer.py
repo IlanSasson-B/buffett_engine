@@ -126,3 +126,40 @@ def test_compute_ttm_sums_last_four_quarters():
     assert ttm.iloc[-1] == 105
     # primeros 3 periodos no tienen suficientes trimestres previos
     assert ttm.iloc[:3].isna().all()
+
+
+# --- original filing events (Target B entry dates) ---------------------------
+
+from src.normalizer import get_original_filing_events
+
+
+def _facts_with(observations):
+    return {"facts": {"us-gaap": {"NetIncomeLoss": {"units": {"USD": observations}}}}}
+
+
+def test_filing_events_keep_earliest_filed_per_period():
+    facts = _facts_with([
+        {"form": "10-K", "start": "2022-01-01", "end": "2022-12-31", "filed": "2023-02-20", "val": 1},
+        {"form": "10-K", "start": "2022-01-01", "end": "2022-12-31", "filed": "2024-02-20", "val": 1},
+    ])
+    events = get_original_filing_events(facts, forms=("10-K",))
+    assert list(events["filed"]) == ["2023-02-20"]
+
+
+def test_filing_events_drop_untimely_first_appearances():
+    # periodo visto por primera vez como comparativo dos años después
+    facts = _facts_with([
+        {"form": "10-K", "start": "2008-01-01", "end": "2008-12-31", "filed": "2010-02-20", "val": 1},
+        {"form": "10-K", "start": "2009-01-01", "end": "2009-12-31", "filed": "2010-02-20", "val": 1},
+    ])
+    events = get_original_filing_events(facts, forms=("10-K",))
+    assert list(events["period_end"]) == ["2009-12-31"]
+
+
+def test_filing_events_respect_form_filter():
+    facts = _facts_with([
+        {"form": "10-Q", "start": "2023-01-01", "end": "2023-03-31", "filed": "2023-04-28", "val": 1},
+        {"form": "10-K", "start": "2023-01-01", "end": "2023-12-31", "filed": "2024-02-20", "val": 1},
+    ])
+    assert len(get_original_filing_events(facts, forms=("10-K",))) == 1
+    assert len(get_original_filing_events(facts, forms=("10-K", "10-Q"))) == 2

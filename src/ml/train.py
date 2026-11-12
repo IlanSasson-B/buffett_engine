@@ -115,6 +115,42 @@ def train_lightgbm(X_train: pd.DataFrame, y_train: pd.Series, params: dict | Non
     return pipeline
 
 
+def train_lightgbm_calibrated(
+    X_train: pd.DataFrame, y_train: pd.Series, params: dict | None = None, n_folds: int = 3
+):
+    """LightGBM con calibración SIGMOIDE (Platt) — pedida por el usuario sobre
+    la isotónica: con pocos cientos de filas por fold, la isotónica sobreajusta
+    la curva de calibración; la sigmoide solo estima 2 parámetros."""
+    from sklearn.calibration import CalibratedClassifierCV
+
+    params = params or _lightgbm_params(None)
+    base = Pipeline(
+        [
+            ("impute", SimpleImputer(strategy="median")),
+            ("model", LGBMClassifier(objective="binary", random_state=RANDOM_SEED, verbosity=-1, **params)),
+        ]
+    )
+    folds = max(2, min(n_folds, int(y_train.value_counts().min())))
+    calibrated = CalibratedClassifierCV(base, method="sigmoid", cv=folds)
+    calibrated.fit(X_train, y_train)
+    return calibrated
+
+
+def train_single_feature_logistic(X_train: pd.DataFrame, y_train: pd.Series, feature: str) -> Pipeline:
+    """Baseline de una sola feature (ej. solo P/E como earnings yield).
+
+    Se entrena y predice con `X[[feature]]`."""
+    pipeline = Pipeline(
+        [
+            ("impute", SimpleImputer(strategy="median")),
+            ("scale", StandardScaler()),
+            ("model", LogisticRegression(C=1.0, max_iter=2000, random_state=RANDOM_SEED)),
+        ]
+    )
+    pipeline.fit(X_train[[feature]], y_train)
+    return pipeline
+
+
 # --- Baselines obligatorios ---------------------------------------------------
 
 def predict_buffett_score_baseline(X: pd.DataFrame, benchmarks: dict | None = None) -> np.ndarray:

@@ -18,6 +18,37 @@ from src.db import EdgarCache
 PRICE_CACHE_TTL_SECONDS = 6 * 3600  # precios se refrescan más seguido que companyfacts
 
 
+def unsplit_close(close: pd.Series, splits: pd.Series) -> pd.Series:
+    """Precio realmente negociado en cada fecha, a partir de un `close`
+    ajustado por splits.
+
+    Yahoo entrega `Close` ya ajustado por todos los splits posteriores; el EPS
+    de un 10-K está en la base de acciones de su fecha de filing. Para un P/E
+    de entrada correcto hay que deshacer los splits posteriores a cada fecha:
+    raw(t) = close(t) × producto de los ratios de split con fecha > t.
+    """
+    splits = splits[splits > 0].sort_index()
+    if splits.empty:
+        return close.copy()
+    factor = pd.Series(1.0, index=close.index)
+    for split_date, ratio in splits.items():
+        factor[close.index < split_date] *= ratio
+    return close * factor
+
+
+def first_on_or_after(
+    series: pd.Series, when: pd.Timestamp, max_days: int = 10
+) -> tuple[pd.Timestamp, float] | None:
+    """Primer valor en o después de `when`, si cae dentro de `max_days`."""
+    after = series[series.index >= when].dropna()
+    if after.empty:
+        return None
+    first_date = after.index[0]
+    if (first_date - when).days > max_days:
+        return None
+    return first_date, float(after.iloc[0])
+
+
 class PriceProvider(ABC):
     """Interfaz que cualquier fuente de precios debe implementar."""
 
@@ -32,6 +63,11 @@ class PriceProvider(ABC):
     @abstractmethod
     def get_price_history(self, ticker: str, start: date, end: date) -> pd.Series:
         """Precios de cierre mensuales entre `start` y `end`, indexados por fecha."""
+
+    @abstractmethod
+    def get_daily_history(self, ticker: str) -> pd.DataFrame:
+        """Historia diaria completa con columnas `adj_close` (splits + dividendos,
+        para retornos totales) y `raw_close` (precio realmente negociado, para P/E)."""
 
     def get_price_near(self, ticker: str, target_date: date, window_days: int = 10) -> float | None:
         """Precio de cierre más cercano a `target_date` (± `window_days`)."""
@@ -96,3 +132,36 @@ class YFinancePriceProvider(PriceProvider):
             {"dates": dates, "closes": closes.tolist()},
         )
         return closes
+
+    def get_daily_history(self, ticker: str) -> pd.DataFrame:
+        cache_key = f"price:daily:{ticker.upper()}"
+        cached = self.cache.get(cache_key)
+        if cached is not None:
+            return pd.DataFrame(
+                {"adj_close": cached["adj_close"], "raw_close": cached["raw_close"]},
+                index=pd.to_datetime(cached["dates"]),
+            )
+
+        hist = self._ticker(ticker).history(period="max", auto_adjust=False, actions=True)
+        if hist.empty or "Close" not in hist.columns:
+            frame = pd.DataFrame(columns=["adj_close", "raw_close"], dtype=float)
+        else:
+            hist.index = pd.DatetimeIndex(hist.index).tz_localize(None).normalize()
+            splits = hist["Stock Splits"] if "Stock Splits" in hist.columns else pd.Series(dtype=float)
+            frame = pd.DataFrame(
+                {
+                    "adj_close": hist["Adj Close"],
+                    "raw_close": unsplit_close(hist["Close"], splits),
+                }
+            )
+
+        self.cache.set(
+            cache_key,
+            "yfinance_daily",
+            {
+                "dates": [d.isoformat() for d in frame.index],
+                "adj_close": frame["adj_close"].tolist(),
+                "raw_close": frame["raw_close"].tolist(),
+            },
+        )
+        return frame

@@ -185,6 +185,45 @@ def get_original_filing_dates(
     return pd.Series(earliest_by_fy, name="original_filed").sort_index()
 
 
+MAX_FILING_LAG_DAYS = {"10-K": 150, "10-Q": 90}
+
+
+def get_original_filing_events(
+    company_facts: dict,
+    forms: tuple[str, ...] = ("10-K",),
+    tag_map: dict | None = None,
+    anchor_metric: str = "net_income",
+) -> pd.DataFrame:
+    """Un evento por periodo reportado: fecha de cierre y fecha del filing ORIGINAL.
+
+    Solo cuenta filings oportunos (10-K ≤150 días tras el cierre, 10-Q ≤90):
+    si el periodo aparece por primera vez como columna comparativa de un
+    filing posterior (típico antes de ~2010, sin XBRL en el filing original),
+    su "primer filed" sería tardío y crearía una entrada con fecha falsa.
+    Devuelve columnas: period_end, form, filed (fechas ISO), ordenado por filed.
+    """
+    tag_map = tag_map or load_tag_map()
+    earliest: dict[str, dict] = {}
+    for obs in _raw_observations(company_facts, anchor_metric, tag_map):
+        form = obs.get("form")
+        end, filed = obs.get("end"), obs.get("filed")
+        if form not in forms or not end or not filed:
+            continue
+        current = earliest.get(end)
+        if current is None or filed < current["filed"]:
+            earliest[end] = {"period_end": end, "form": form, "filed": filed}
+
+    rows = []
+    for event in earliest.values():
+        lag = (date.fromisoformat(event["filed"]) - date.fromisoformat(event["period_end"])).days
+        if 0 <= lag <= MAX_FILING_LAG_DAYS.get(event["form"], 150):
+            rows.append(event)
+
+    if not rows:
+        return pd.DataFrame(columns=["period_end", "form", "filed"])
+    return pd.DataFrame(rows).sort_values("filed").reset_index(drop=True)
+
+
 def compute_ttm(quarterly: pd.DataFrame, value_col: str = "val") -> pd.Series:
     """TTM a partir de una serie trimestral derivada (Q1..Q4) ordenada por fecha de cierre `end`.
 
