@@ -13,7 +13,7 @@ import pandas as pd
 from sklearn.metrics import brier_score_loss, log_loss, roc_auc_score
 
 from src.ml import train as train_module
-from src.ml.cv import Fold
+from src.ml.cv import Fold, walk_forward_splits
 
 
 def precision_at_top_decile(y_true: np.ndarray, y_pred_proba: np.ndarray) -> float | None:
@@ -50,6 +50,7 @@ def compute_metrics(y_true: np.ndarray, y_pred_proba: np.ndarray) -> dict:
     return result
 
 
+N_INNER_FOLDS = 3
 REQUIRED_BASELINES = ["baseline_buffett_score", "baseline_last_known_label", "baseline_random"]
 EXTRA_BASELINES = ["baseline_meets_bar_now"]
 
@@ -79,11 +80,14 @@ def run_cv_evaluation(
             "baseline_buffett_score": train_module.predict_buffett_score_baseline(X_test),
             "baseline_last_known_label": train_module.predict_last_known_label_baseline(test_df),
             "baseline_meets_bar_now": train_module.predict_meets_bar_now_baseline(test_df),
-            "baseline_random": train_module.predict_random_baseline(len(X_test)),
+            "baseline_random": train_module.predict_random_baseline(len(X_test), train_module.fold_seed(fold.name)),
         }
         logistic = train_module.train_logistic_baseline(X_train, y_train)
         predictions["logistic_regression"] = logistic.predict_proba(X_test)[:, 1]
-        params = train_module.optuna_search_lightgbm(X_train, y_train, n_trials=n_trials) if use_optuna else None
+        params = None
+        if use_optuna:
+            inner = walk_forward_splits(train_df, min_train_years=3)[-N_INNER_FOLDS:]
+            params = train_module.optuna_search_lightgbm(X_train, y_train, inner, n_trials=n_trials)
         lgbm = train_module.train_lightgbm(X_train, y_train, params=params)
         predictions["lightgbm"] = lgbm.predict_proba(X_test)[:, 1]
         train_auc = roc_auc_score(y_train, lgbm.predict_proba(X_train)[:, 1])
@@ -92,7 +96,7 @@ def run_cv_evaluation(
         oof["fold"] = fold.name
         for name, preds in predictions.items():
             oof[name] = preds
-            rows.append({"fold": fold.name, "model": name, "n_train": len(train_df), "train_auc": train_auc,
+            rows.append({"fold": fold.name, "model": name, "n_train": len(train_df), "n_inner_folds": len(inner) if use_optuna else 0, "train_auc": train_auc,
                          **compute_metrics(y_test.values, preds)})
         oof_frames.append(oof)
 

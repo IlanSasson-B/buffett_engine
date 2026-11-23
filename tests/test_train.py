@@ -63,18 +63,33 @@ def test_lightgbm_handles_missing_values():
     assert not np.isnan(preds).any()
 
 
-def test_optuna_search_returns_valid_params_for_tiny_data():
+def test_optuna_without_usable_inner_folds_uses_defaults():
     X, y = _synthetic_Xy(n=8)
-    params = optuna_search_lightgbm(X, y, n_trials=2)
-    assert "max_depth" in params
+    assert optuna_search_lightgbm(X, y, [], n_trials=2)["max_depth"] == 4
 
 
-def test_optuna_search_runs_and_improves_or_matches_default():
+def test_optuna_only_uses_the_inner_folds_it_is_given(monkeypatch):
+    import src.ml.train as train_module
+    from src.ml.cv import Fold
+
     X, y = _synthetic_Xy(n=100)
-    params = optuna_search_lightgbm(X, y, n_trials=5)
-    model = train_lightgbm(X, y, params=params)
-    preds = model.predict_proba(X)[:, 1]
-    assert len(preds) == len(X)
+    seen = []
+    original = train_module.train_lightgbm
+
+    def spy(X_fold, y_fold, params=None):
+        seen.append(set(X_fold.index))
+        return original(X_fold, y_fold, params)
+
+    monkeypatch.setattr(train_module, "train_lightgbm", spy)
+    optuna_search_lightgbm(X, y, [Fold("inner", X.index[:60], X.index[70:])], n_trials=2)
+    assert seen == [set(range(60))] * 2  # nunca entrena con filas posteriores
+
+
+def test_fold_seeds_differ_by_fold_and_are_reproducible():
+    from src.ml.train import fold_seed
+
+    assert fold_seed("walk_forward_2015") != fold_seed("walk_forward_2016")
+    assert fold_seed("walk_forward_2015") == fold_seed("walk_forward_2015")
 
 
 def test_predict_buffett_score_baseline_scores_precomputed_ratios():

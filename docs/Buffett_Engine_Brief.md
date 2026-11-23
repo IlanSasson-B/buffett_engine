@@ -163,12 +163,52 @@ Generado por `python -m scripts.update_brief_results` desde `results/phase8a/`. 
 
 ### Capa 1 — motor contra los documentos 10-K
 
-DE, JNJ, KO, WMT, XOM, dos años cada una. **229 de 234 cifras comparables coinciden** al redondeo del 10-K (evidencia por cifra en `docs/phase8a_10k_verification.md`). Los mismos documentos sirvieron para encontrar y corregir errores, así que esto no estima la precisión en otras empresas. No coinciden:
+**La Capa 1 no se da por cumplida (decisión del usuario).** Dos años por empresa; coincidencia = igual al redondeo del 10-K.
+
+| Grupo | Empresas | Coinciden | Comparables | % |
+|---|---|---|---|---|
+| **Tercera tanda (sorteada), primera pasada, sin cambios después** | CSCO, CVX, ORCL, SPGI, TXN | 231 | 246 | 93.9% |
+| Segunda tanda, primera pasada (motor `1701564`, sin cambios) | CAT, HD, LLY, PEP, PG | 226 | 241 | 93.8% |
+| Segunda tanda, después de corregirla con ella misma (además, intereses de PEP y LLY leídos de las notas) | CAT, HD, LLY, PEP, PG | 239 | 246 | 97.2% |
+| Primera tanda, usada para corregir | DE, JNJ, KO, WMT, XOM | 231 | 234 | 98.7% |
+
+Solo las primeras pasadas estiman la precisión en empresas nuevas. Evidencia por cifra: `docs/phase8a_10k_verification_set3_firstpass.md`, `docs/phase8a_10k_verification_new_firstpass.md`, `docs/phase8a_10k_verification_new.md`, `docs/phase8a_10k_verification.md`. Sorteo: `results/phase8a/verification_draw_3.txt`.
+
+En la segunda tanda, 3 cifras no estaban en los datos de la SEC a la fecha del 10-K y hoy sí coinciden; no cuentan como coincidencia.
+
+Diferencias de la tercera tanda (sin corregir). Además, 2 cifras no se pudieron leer: SPGI FY2022 interest_expense (motor 304.0), SPGI FY2025 interest_expense (motor 287.0). ORCL FY2023 impuestos es diferencia de signo de presentación; en CVX la línea del 10-K es neta de ventas de acciones y el motor usa compras brutas.
 
 | Empresa | Año | Cifra | 10-K (M) | Motor (M) | Estado |
 |---|---|---|---|---|---|
-| WMT | FY2024 | interest_expense | 2,683.0 | 2,259.0 | MISMATCH |
-| WMT | FY2026 | interest_expense | 2,799.0 | 2,318.0 | MISMATCH |
+| TXN | FY2022 | depreciation_and_amortization | 979.0 | 925.0 | MISMATCH |
+| TXN | FY2025 | depreciation_and_amortization | 1,999.0 | 1,918.0 | MISMATCH |
+| ORCL | FY2023 | pretax_income | 9,126.0 | — | ENGINE MISSING |
+| ORCL | FY2023 | income_tax_expense | -623.0 | 623.0 | MISMATCH |
+| ORCL | FY2023 | long_term_debt | 86,420.0 | — | ENGINE MISSING |
+| ORCL | FY2023 | depreciation_and_amortization | 6,108.0 | 2,526.0 | MISMATCH |
+| ORCL | FY2026 | pretax_income | 19,554.0 | — | ENGINE MISSING |
+| ORCL | FY2026 | long_term_debt | 122,342.0 | — | ENGINE MISSING |
+| ORCL | FY2026 | depreciation_and_amortization | 9,294.0 | 7,623.0 | MISMATCH |
+| CSCO | FY2023 | depreciation_and_amortization | 1,726.0 | 700.0 | MISMATCH |
+| CSCO | FY2026 | depreciation_and_amortization | 2,540.0 | 700.0 | MISMATCH |
+| CVX | FY2022 | receivables_net | 20,456.0 | 18,200.0 | MISMATCH |
+| CVX | FY2022 | stock_repurchases | 5,417.0 | 11,255.0 | MISMATCH |
+| CVX | FY2025 | receivables_net | 18,075.0 | 15,986.0 | MISMATCH |
+| CVX | FY2025 | stock_repurchases | 11,855.0 | 12,079.0 | MISMATCH |
+
+Diferencias abiertas de la segunda tanda (el dato no está en companyfacts):
+
+| Empresa | Año | Cifra | 10-K (M) | Motor (M) | Estado |
+|---|---|---|---|---|---|
+| PEP | FY2022 | interest_expense | 1,119.0 | — | ENGINE MISSING |
+| PEP | FY2025 | interest_expense | 1,840.0 | — | ENGINE MISSING |
+| CAT | FY2022 | interest_expense | 1,008.0 | — | ENGINE MISSING |
+| CAT | FY2025 | interest_expense | 1,861.0 | — | ENGINE MISSING |
+
+Diferencias abiertas de la primera tanda (el dato no está en companyfacts):
+
+| Empresa | Año | Cifra | 10-K (M) | Motor (M) | Estado |
+|---|---|---|---|---|---|
 | DE | FY2016 | long_term_debt | 23,759.7 | — | ENGINE MISSING |
 | DE | FY2025 | cost_of_revenue | 28,159.0 | — | ENGINE MISSING |
 | DE | FY2025 | long_term_debt | 43,544.0 | — | ENGINE MISSING |
@@ -179,18 +219,18 @@ Etiquetas con dato faltante excluidas: 201 de 964 (137 de ellas tenían además 
 
 | Validación (as-of) | LightGBM AUC | Última etiqueta conocida | Score Buffett | Cumple hoy | Folds ganados por AUC: última etiqueta / Buffett / aleatorio / cumple hoy |
 |---|---|---|---|---|---|
-| Walk-forward, n=337 | 0.826 [0.717, 0.907] | 0.726 [0.612, 0.825] | 0.749 [0.630, 0.847] | 0.823 [0.732, 0.890] | 6/7 / 5/7 / 7/7 / 3/7 |
-| GroupKFold, n=564 | 0.821 [0.731, 0.890] | 0.769 [0.669, 0.852] | 0.772 [0.678, 0.851] | 0.846 [0.780, 0.903] | 3/5 / 2/5 / 5/5 / 2/5 |
-| Holdout (ya visto), n=66 | 0.876 [0.731, 1.000] | 0.893 [0.786, 1.000] | 0.838 [0.673, 1.000] | 0.848 [0.715, 1.000] | 0/1 / 1/1 / 1/1 / 1/1 |
+| Walk-forward, n=337 | 0.813 [0.709, 0.895] | 0.726 [0.612, 0.825] | 0.758 [0.643, 0.852] | 0.823 [0.732, 0.890] | 6/7 / 6/7 / 7/7 / 4/7 |
+| GroupKFold, n=564 | 0.831 [0.744, 0.898] | 0.767 [0.668, 0.851] | 0.775 [0.685, 0.852] | 0.846 [0.779, 0.903] | 3/5 / 3/5 / 5/5 / 2/5 |
+| Holdout (ya visto), n=66 | 0.890 [0.747, 1.000] | 0.893 [0.786, 1.000] | 0.842 [0.674, 1.000] | 0.848 [0.715, 1.000] | 0/1 / 1/1 / 1/1 / 1/1 |
 
-Regla de mayoría de folds contra los 3 baselines obligatorios: walk-forward **pasa**, GroupKFold **no pasa**. Diferencias de AUC en walk-forward: contra la última etiqueta conocida 0.100 [-0.030, 0.213]; contra el score Buffett 0.077 [-0.027, 0.182]; contra «cumple hoy» 0.003 [-0.080, 0.069]. La aceptación anunciada en la Fase 6 queda retirada.
+Regla de mayoría de folds contra los 3 baselines obligatorios: walk-forward **pasa**, GroupKFold **pasa**. Diferencias de AUC en walk-forward: contra la última etiqueta conocida 0.086 [-0.039, 0.206]; contra el score Buffett 0.055 [-0.048, 0.172]; contra «cumple hoy» -0.010 [-0.093, 0.069]. Los intervalos de todas esas diferencias y los cambios entre corridas (`results/phase8a/first_rerun`, `second_rerun`) muestran que el resultado es inestable; la aceptación anunciada en la Fase 6 queda retirada y la decisión es del usuario.
 
 ### Sesgo de look-ahead (naive − as-of, LightGBM, mismas filas y folds)
 
 | Validación | n | AUC naive | AUC as-of | ΔAUC (sesgo) | Δ log-loss |
 |---|---|---|---|---|---|
-| walk_forward | 337 | 0.867 | 0.826 | 0.041 [0.005, 0.099] | -0.056 [-0.123, -0.011] |
-| holdout | 66 | 0.888 | 0.876 | 0.012 [-0.043, 0.091] | -0.013 [-0.090, 0.075] |
+| walk_forward | 337 | 0.844 | 0.813 | 0.031 [-0.016, 0.085] | -0.053 [-0.155, 0.026] |
+| holdout | 66 | 0.903 | 0.890 | 0.013 [-0.024, 0.062] | 0.029 [-0.077, 0.156] |
 
 Reemplaza el valor de −0.0072, que venía de un holdout sin purgar y sin intervalo.
 
@@ -198,12 +238,12 @@ Reemplaza el valor de −0.0072, que venía de un holdout sin purgar y sin inter
 
 | Especificación | Walk-forward AUC | Folds | ΔAUC vs. solo P/E | Folds ganados a solo P/E | Holdout (ya visto) | GroupKFold |
 |---|---|---|---|---|---|---|
-| **annual_12m (principal)** | 0.553 [0.448, 0.645] | 9 | -0.001 [-0.130, 0.124] | 5/9 | 0.398 [0.234, 0.582] | 0.512 [0.432, 0.594] |
-| annual_36m | 0.619 [0.482, 0.757] | 5 | 0.120 [-0.059, 0.285] | 3/5 | 0.538 [0.353, 0.730] | 0.602 [0.479, 0.728] |
-| annual_60m | 0.492 [0.309, 0.685] | 1 | -0.060 [-0.262, 0.138] | 0/1 | 0.448 [0.264, 0.622] | 0.720 [0.584, 0.837] |
-| quarterly_12m | 0.528 [0.451, 0.596] | 10 | -0.070 [-0.140, 0.001] | 0/10 | 0.555 [0.399, 0.715] | 0.533 [0.455, 0.610] |
-| quarterly_36m | 0.594 [0.483, 0.709] | 6 | 0.066 [-0.046, 0.189] | 4/6 | 0.591 [0.397, 0.771] | 0.660 [0.551, 0.773] |
-| quarterly_60m | 0.595 [0.429, 0.764] | 1 | 0.024 [-0.163, 0.231] | 1/1 | 0.503 [0.344, 0.653] | 0.717 [0.581, 0.832] |
+| **annual_12m (principal)** | 0.532 [0.426, 0.635] | 9 | -0.021 [-0.160, 0.120] | 5/9 | 0.400 [0.201, 0.590] | 0.507 [0.419, 0.596] |
+| annual_36m | 0.602 [0.475, 0.730] | 5 | 0.104 [-0.077, 0.279] | 3/5 | 0.496 [0.311, 0.678] | 0.603 [0.485, 0.719] |
+| annual_60m | 0.485 [0.309, 0.678] | 1 | -0.068 [-0.273, 0.137] | 0/1 | 0.464 [0.270, 0.640] | 0.724 [0.584, 0.850] |
+| quarterly_12m | 0.511 [0.437, 0.590] | 10 | -0.085 [-0.161, 0.009] | 0/10 | 0.536 [0.367, 0.715] | 0.511 [0.428, 0.598] |
+| quarterly_36m | 0.575 [0.462, 0.696] | 6 | 0.045 [-0.076, 0.173] | 4/6 | 0.563 [0.350, 0.759] | 0.591 [0.485, 0.710] |
+| quarterly_60m | 0.508 [0.342, 0.683] | 1 | -0.063 [-0.258, 0.140] | 0/1 | 0.489 [0.330, 0.667] | 0.743 [0.619, 0.851] |
 
 Todas las tablas: `docs/phase8a_target_a_tables.md`, `docs/phase8a_target_b_tables.md`, `docs/phase8a_scorecards.md`.
 <!-- phase8a:end -->

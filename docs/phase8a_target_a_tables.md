@@ -19,7 +19,7 @@ CIs: two-way bootstrap (company × fiscal year), 1,000 resamples, 95%. The holdo
 | rows | 630 |
 | companies | 56 |
 | years | [2009, 2023] |
-| positive_rate | 0.35873015873015873 |
+| positive_rate | 0.3603174603174603 |
 | companies_without_rows | ['DIS', 'EFX', 'MCD', 'XOM'] |
 
 ## as_of — walk_forward
@@ -30,63 +30,63 @@ AUC fold by fold:
 
 | Fold | n (pos) | lightgbm | logistic_regression | baseline_buffett_score | baseline_last_known_label | baseline_random | baseline_meets_bar_now |
 |---|---|---|---|---|---|---|---|
-| walk_forward_2015 | 47 (13) | 0.731 | 0.796 | 0.713 | 0.688 | 0.452 | 0.731 |
-| walk_forward_2016 | 50 (13) | 0.778 | 0.788 | 0.780 | 0.712 | 0.407 | 0.824 |
-| walk_forward_2017 | 48 (19) | 0.832 | 0.686 | 0.653 | 0.770 | 0.445 | 0.841 |
-| walk_forward_2018 | 48 (22) | 0.921 | 0.767 | 0.724 | 0.724 | 0.434 | 0.865 |
-| walk_forward_2019 | 48 (20) | 0.889 | 0.830 | 0.804 | 0.654 | 0.359 | 0.843 |
-| walk_forward_2020 | 48 (21) | 0.869 | 0.767 | 0.772 | 0.741 | 0.383 | 0.823 |
-| walk_forward_2021 | 48 (19) | 0.788 | 0.851 | 0.818 | 0.818 | 0.363 | 0.810 |
+| walk_forward_2015 | 47 (13) | 0.762 | 0.794 | 0.709 | 0.688 | 0.491 | 0.731 |
+| walk_forward_2016 | 50 (13) | 0.778 | 0.854 | 0.769 | 0.712 | 0.599 | 0.824 |
+| walk_forward_2017 | 48 (19) | 0.811 | 0.653 | 0.662 | 0.770 | 0.593 | 0.841 |
+| walk_forward_2018 | 48 (22) | 0.918 | 0.788 | 0.740 | 0.724 | 0.444 | 0.865 |
+| walk_forward_2019 | 48 (20) | 0.898 | 0.843 | 0.825 | 0.654 | 0.537 | 0.843 |
+| walk_forward_2020 | 48 (21) | 0.851 | 0.771 | 0.779 | 0.741 | 0.492 | 0.823 |
+| walk_forward_2021 | 48 (19) | 0.804 | 0.860 | 0.831 | 0.818 | 0.548 | 0.810 |
 
 | Model | Pooled AUC | ΔAUC LightGBM − model | Log-loss |
 |---|---|---|---|
-| lightgbm | 0.826 [0.717, 0.907] | — | 0.501 |
-| logistic_regression | 0.782 [0.672, 0.863] | 0.045 [-0.052, 0.147] | 0.671 |
-| baseline_buffett_score | 0.749 [0.630, 0.847] | 0.077 [-0.027, 0.182] | 0.809 |
-| baseline_last_known_label | 0.726 [0.612, 0.825] | 0.100 [-0.030, 0.213] | 3.058 |
-| baseline_random | 0.407 [0.278, 0.538] | 0.419 [0.251, 0.589] | 1.091 |
-| baseline_meets_bar_now | 0.823 [0.732, 0.890] | 0.003 [-0.080, 0.069] | 2.442 |
+| lightgbm | 0.813 [0.709, 0.895] | — | 0.543 |
+| logistic_regression | 0.793 [0.680, 0.879] | 0.020 [-0.082, 0.128] | 0.607 |
+| baseline_buffett_score | 0.758 [0.643, 0.852] | 0.055 [-0.048, 0.172] | 0.786 |
+| baseline_last_known_label | 0.726 [0.612, 0.825] | 0.086 [-0.039, 0.206] | 3.058 |
+| baseline_random | 0.530 [0.430, 0.624] | 0.283 [0.136, 0.426] | 0.912 |
+| baseline_meets_bar_now | 0.823 [0.732, 0.890] | -0.010 [-0.093, 0.069] | 2.442 |
 
 | Baseline | LightGBM AUC wins | ties | folds | majority |
 |---|---|---|---|---|
-| baseline_buffett_score | 5 | 0 | 7 | yes |
+| baseline_buffett_score | 6 | 0 | 7 | yes |
 | baseline_last_known_label | 6 | 0 | 7 | yes |
 | baseline_random | 7 | 0 | 7 | yes |
-| baseline_meets_bar_now | 3 | 1 | 7 | no |
+| baseline_meets_bar_now | 4 | 0 | 7 | yes |
 
-Accepted vs. the three required baselines: **True**; also vs. meets-bar-now: **False**
+Accepted vs. the three required baselines: **True**; also vs. meets-bar-now: **True**
 
 ## as_of — group_kfold
 
-n = 564, folds = 5, companies = 56, positive rate = 0.353, last known label available for 93% of rows
+n = 564, folds = 5, companies = 56, positive rate = 0.355, last known label available for 93% of rows
 
 AUC fold by fold:
 
 | Fold | n (pos) | lightgbm | logistic_regression | baseline_buffett_score | baseline_last_known_label | baseline_random | baseline_meets_bar_now |
 |---|---|---|---|---|---|---|---|
-| group_kfold_0 | 113 (53) | 0.866 | 0.891 | 0.879 | 0.887 | 0.452 | 0.896 |
-| group_kfold_1 | 112 (52) | 0.786 | 0.644 | 0.548 | 0.638 | 0.556 | 0.750 |
-| group_kfold_2 | 113 (24) | 0.833 | 0.838 | 0.625 | 0.498 | 0.412 | 0.712 |
-| group_kfold_3 | 113 (36) | 0.814 | 0.684 | 0.837 | 0.805 | 0.441 | 0.865 |
-| group_kfold_4 | 113 (34) | 0.819 | 0.831 | 0.887 | 0.897 | 0.490 | 0.950 |
+| group_kfold_0 | 113 (53) | 0.859 | 0.879 | 0.880 | 0.887 | 0.576 | 0.896 |
+| group_kfold_1 | 112 (52) | 0.812 | 0.642 | 0.577 | 0.638 | 0.517 | 0.750 |
+| group_kfold_2 | 113 (24) | 0.820 | 0.884 | 0.632 | 0.498 | 0.469 | 0.712 |
+| group_kfold_3 | 113 (37) | 0.828 | 0.678 | 0.804 | 0.794 | 0.494 | 0.866 |
+| group_kfold_4 | 113 (34) | 0.816 | 0.834 | 0.890 | 0.897 | 0.458 | 0.950 |
 
 | Model | Pooled AUC | ΔAUC LightGBM − model | Log-loss |
 |---|---|---|---|
-| lightgbm | 0.821 [0.731, 0.890] | — | 0.489 |
-| logistic_regression | 0.788 [0.698, 0.861] | 0.033 [-0.032, 0.105] | 0.598 |
-| baseline_buffett_score | 0.772 [0.678, 0.851] | 0.048 [-0.035, 0.146] | 0.854 |
-| baseline_last_known_label | 0.769 [0.669, 0.852] | 0.051 [-0.062, 0.163] | 2.599 |
-| baseline_random | 0.476 [0.386, 0.559] | 0.345 [0.221, 0.459] | 0.971 |
-| baseline_meets_bar_now | 0.846 [0.780, 0.903] | -0.025 [-0.106, 0.042] | 2.221 |
+| lightgbm | 0.831 [0.744, 0.898] | — | 0.485 |
+| logistic_regression | 0.791 [0.702, 0.865] | 0.040 [-0.025, 0.116] | 0.596 |
+| baseline_buffett_score | 0.775 [0.685, 0.852] | 0.056 [-0.027, 0.152] | 0.832 |
+| baseline_last_known_label | 0.767 [0.668, 0.851] | 0.064 [-0.042, 0.173] | 2.624 |
+| baseline_random | 0.507 [0.423, 0.590] | 0.324 [0.202, 0.436] | 1.007 |
+| baseline_meets_bar_now | 0.846 [0.779, 0.903] | -0.015 [-0.087, 0.048] | 2.221 |
 
 | Baseline | LightGBM AUC wins | ties | folds | majority |
 |---|---|---|---|---|
-| baseline_buffett_score | 2 | 0 | 5 | no |
+| baseline_buffett_score | 3 | 0 | 5 | yes |
 | baseline_last_known_label | 3 | 0 | 5 | yes |
 | baseline_random | 5 | 0 | 5 | yes |
 | baseline_meets_bar_now | 2 | 0 | 5 | no |
 
-Accepted vs. the three required baselines: **False**; also vs. meets-bar-now: **False**
+Accepted vs. the three required baselines: **True**; also vs. meets-bar-now: **False**
 
 ## as_of — holdout
 
@@ -96,16 +96,16 @@ AUC fold by fold:
 
 | Fold | n (pos) | lightgbm | logistic_regression | baseline_buffett_score | baseline_last_known_label | baseline_random | baseline_meets_bar_now |
 |---|---|---|---|---|---|---|---|
-| holdout | 66 (27) | 0.876 | 0.793 | 0.838 | 0.893 | 0.386 | 0.848 |
+| holdout | 66 (27) | 0.890 | 0.789 | 0.842 | 0.893 | 0.522 | 0.848 |
 
 | Model | Pooled AUC | ΔAUC LightGBM − model | Log-loss |
 |---|---|---|---|
-| lightgbm | 0.876 [0.731, 1.000] | — | 0.432 |
-| logistic_regression | 0.793 [0.633, 0.942] | 0.083 [-0.009, 0.278] | 0.549 |
-| baseline_buffett_score | 0.838 [0.673, 1.000] | 0.038 [-0.083, 0.146] | 0.798 |
-| baseline_last_known_label | 0.893 [0.786, 1.000] | -0.018 [-0.120, 0.083] | 1.465 |
-| baseline_random | 0.386 [0.204, 0.706] | 0.490 [0.260, 0.692] | 1.116 |
-| baseline_meets_bar_now | 0.848 [0.715, 1.000] | 0.028 [-0.050, 0.096] | 2.303 |
+| lightgbm | 0.890 [0.747, 1.000] | — | 0.395 |
+| logistic_regression | 0.789 [0.625, 0.936] | 0.101 [-0.004, 0.354] | 0.546 |
+| baseline_buffett_score | 0.842 [0.674, 1.000] | 0.048 [-0.045, 0.165] | 0.771 |
+| baseline_last_known_label | 0.893 [0.786, 1.000] | -0.003 [-0.097, 0.100] | 1.465 |
+| baseline_random | 0.522 [0.312, 0.762] | 0.368 [0.141, 0.667] | 1.008 |
+| baseline_meets_bar_now | 0.848 [0.715, 1.000] | 0.042 [-0.019, 0.113] | 2.303 |
 
 | Baseline | LightGBM AUC wins | ties | folds | majority |
 |---|---|---|---|---|
@@ -124,27 +124,27 @@ AUC fold by fold:
 
 | Fold | n (pos) | lightgbm | logistic_regression | baseline_buffett_score | baseline_last_known_label | baseline_random | baseline_meets_bar_now |
 |---|---|---|---|---|---|---|---|
-| walk_forward_2015 | 47 (13) | 0.819 | 0.758 | 0.702 | 0.688 | 0.452 | 0.731 |
-| walk_forward_2016 | 50 (13) | 0.869 | 0.811 | 0.786 | 0.712 | 0.407 | 0.793 |
-| walk_forward_2017 | 48 (19) | 0.895 | 0.701 | 0.670 | 0.770 | 0.445 | 0.764 |
-| walk_forward_2018 | 48 (22) | 0.944 | 0.776 | 0.731 | 0.724 | 0.434 | 0.874 |
-| walk_forward_2019 | 48 (20) | 0.909 | 0.841 | 0.804 | 0.654 | 0.359 | 0.843 |
-| walk_forward_2020 | 48 (21) | 0.869 | 0.787 | 0.776 | 0.741 | 0.383 | 0.841 |
-| walk_forward_2021 | 48 (19) | 0.811 | 0.880 | 0.823 | 0.818 | 0.363 | 0.810 |
+| walk_forward_2015 | 47 (13) | 0.855 | 0.762 | 0.705 | 0.688 | 0.491 | 0.731 |
+| walk_forward_2016 | 50 (13) | 0.854 | 0.886 | 0.783 | 0.712 | 0.599 | 0.793 |
+| walk_forward_2017 | 48 (19) | 0.898 | 0.699 | 0.688 | 0.770 | 0.593 | 0.764 |
+| walk_forward_2018 | 48 (22) | 0.925 | 0.801 | 0.738 | 0.724 | 0.444 | 0.874 |
+| walk_forward_2019 | 48 (20) | 0.904 | 0.843 | 0.822 | 0.654 | 0.537 | 0.843 |
+| walk_forward_2020 | 48 (21) | 0.855 | 0.794 | 0.782 | 0.741 | 0.492 | 0.841 |
+| walk_forward_2021 | 48 (19) | 0.848 | 0.891 | 0.835 | 0.818 | 0.548 | 0.810 |
 
 | Model | Pooled AUC | ΔAUC LightGBM − model | Log-loss |
 |---|---|---|---|
-| lightgbm | 0.867 [0.787, 0.931] | — | 0.446 |
-| logistic_regression | 0.787 [0.677, 0.873] | 0.080 [-0.002, 0.174] | 0.647 |
-| baseline_buffett_score | 0.754 [0.636, 0.848] | 0.113 [0.024, 0.215] | 0.808 |
-| baseline_last_known_label | 0.726 [0.612, 0.825] | 0.141 [0.034, 0.243] | 3.058 |
-| baseline_random | 0.407 [0.278, 0.538] | 0.460 [0.301, 0.617] | 1.091 |
-| baseline_meets_bar_now | 0.811 [0.717, 0.880] | 0.056 [-0.003, 0.125] | 2.687 |
+| lightgbm | 0.844 [0.759, 0.916] | — | 0.490 |
+| logistic_regression | 0.801 [0.694, 0.890] | 0.042 [-0.043, 0.141] | 0.587 |
+| baseline_buffett_score | 0.762 [0.645, 0.856] | 0.081 [-0.010, 0.183] | 0.786 |
+| baseline_last_known_label | 0.726 [0.612, 0.825] | 0.117 [0.019, 0.221] | 3.058 |
+| baseline_random | 0.530 [0.430, 0.624] | 0.313 [0.188, 0.448] | 0.912 |
+| baseline_meets_bar_now | 0.811 [0.717, 0.880] | 0.033 [-0.024, 0.109] | 2.687 |
 
 | Baseline | LightGBM AUC wins | ties | folds | majority |
 |---|---|---|---|---|
-| baseline_buffett_score | 6 | 0 | 7 | yes |
-| baseline_last_known_label | 6 | 0 | 7 | yes |
+| baseline_buffett_score | 7 | 0 | 7 | yes |
+| baseline_last_known_label | 7 | 0 | 7 | yes |
 | baseline_random | 7 | 0 | 7 | yes |
 | baseline_meets_bar_now | 7 | 0 | 7 | yes |
 
@@ -152,26 +152,26 @@ Accepted vs. the three required baselines: **True**; also vs. meets-bar-now: **T
 
 ## naive — group_kfold
 
-n = 564, folds = 5, companies = 56, positive rate = 0.353, last known label available for 93% of rows
+n = 564, folds = 5, companies = 56, positive rate = 0.355, last known label available for 93% of rows
 
 AUC fold by fold:
 
 | Fold | n (pos) | lightgbm | logistic_regression | baseline_buffett_score | baseline_last_known_label | baseline_random | baseline_meets_bar_now |
 |---|---|---|---|---|---|---|---|
-| group_kfold_0 | 113 (53) | 0.891 | 0.898 | 0.892 | 0.887 | 0.452 | 0.864 |
-| group_kfold_1 | 112 (52) | 0.777 | 0.660 | 0.537 | 0.638 | 0.556 | 0.738 |
-| group_kfold_2 | 113 (24) | 0.866 | 0.851 | 0.626 | 0.498 | 0.412 | 0.715 |
-| group_kfold_3 | 113 (36) | 0.797 | 0.686 | 0.839 | 0.805 | 0.441 | 0.862 |
-| group_kfold_4 | 113 (34) | 0.832 | 0.869 | 0.882 | 0.897 | 0.490 | 0.931 |
+| group_kfold_0 | 113 (53) | 0.881 | 0.888 | 0.893 | 0.887 | 0.576 | 0.864 |
+| group_kfold_1 | 112 (52) | 0.797 | 0.665 | 0.566 | 0.638 | 0.517 | 0.738 |
+| group_kfold_2 | 113 (24) | 0.859 | 0.895 | 0.631 | 0.498 | 0.469 | 0.715 |
+| group_kfold_3 | 113 (37) | 0.805 | 0.684 | 0.807 | 0.794 | 0.494 | 0.863 |
+| group_kfold_4 | 113 (34) | 0.829 | 0.869 | 0.884 | 0.897 | 0.458 | 0.931 |
 
 | Model | Pooled AUC | ΔAUC LightGBM − model | Log-loss |
 |---|---|---|---|
-| lightgbm | 0.838 [0.756, 0.905] | — | 0.476 |
-| logistic_regression | 0.799 [0.705, 0.873] | 0.040 [-0.022, 0.115] | 0.579 |
-| baseline_buffett_score | 0.773 [0.682, 0.853] | 0.065 [-0.019, 0.158] | 0.857 |
-| baseline_last_known_label | 0.769 [0.669, 0.852] | 0.069 [-0.032, 0.184] | 2.599 |
-| baseline_random | 0.476 [0.386, 0.559] | 0.362 [0.247, 0.470] | 0.971 |
-| baseline_meets_bar_now | 0.836 [0.768, 0.893] | 0.002 [-0.068, 0.073] | 2.390 |
+| lightgbm | 0.833 [0.752, 0.902] | — | 0.489 |
+| logistic_regression | 0.804 [0.714, 0.876] | 0.029 [-0.036, 0.105] | 0.574 |
+| baseline_buffett_score | 0.775 [0.683, 0.855] | 0.058 [-0.024, 0.153] | 0.838 |
+| baseline_last_known_label | 0.767 [0.668, 0.851] | 0.066 [-0.038, 0.176] | 2.624 |
+| baseline_random | 0.507 [0.423, 0.590] | 0.326 [0.203, 0.440] | 1.007 |
+| baseline_meets_bar_now | 0.836 [0.768, 0.894] | -0.003 [-0.072, 0.069] | 2.390 |
 
 | Baseline | LightGBM AUC wins | ties | folds | majority |
 |---|---|---|---|---|
@@ -190,29 +190,29 @@ AUC fold by fold:
 
 | Fold | n (pos) | lightgbm | logistic_regression | baseline_buffett_score | baseline_last_known_label | baseline_random | baseline_meets_bar_now |
 |---|---|---|---|---|---|---|---|
-| holdout | 66 (27) | 0.888 | 0.806 | 0.840 | 0.893 | 0.386 | 0.860 |
+| holdout | 66 (27) | 0.903 | 0.803 | 0.843 | 0.893 | 0.522 | 0.860 |
 
 | Model | Pooled AUC | ΔAUC LightGBM − model | Log-loss |
 |---|---|---|---|
-| lightgbm | 0.888 [0.750, 1.000] | — | 0.419 |
-| logistic_regression | 0.806 [0.654, 0.962] | 0.082 [-0.011, 0.268] | 0.535 |
-| baseline_buffett_score | 0.840 [0.679, 1.000] | 0.048 [-0.046, 0.166] | 0.797 |
-| baseline_last_known_label | 0.893 [0.786, 1.000] | -0.005 [-0.082, 0.100] | 1.465 |
-| baseline_random | 0.386 [0.204, 0.706] | 0.502 [0.260, 0.728] | 1.116 |
-| baseline_meets_bar_now | 0.860 [0.740, 1.000] | 0.028 [-0.048, 0.111] | 2.093 |
+| lightgbm | 0.903 [0.773, 1.000] | — | 0.424 |
+| logistic_regression | 0.803 [0.650, 0.952] | 0.099 [0.001, 0.292] | 0.533 |
+| baseline_buffett_score | 0.843 [0.675, 1.000] | 0.060 [-0.030, 0.187] | 0.769 |
+| baseline_last_known_label | 0.893 [0.786, 1.000] | 0.009 [-0.070, 0.100] | 1.465 |
+| baseline_random | 0.522 [0.312, 0.762] | 0.380 [0.153, 0.653] | 1.008 |
+| baseline_meets_bar_now | 0.860 [0.740, 1.000] | 0.042 [-0.025, 0.125] | 2.093 |
 
 | Baseline | LightGBM AUC wins | ties | folds | majority |
 |---|---|---|---|---|
 | baseline_buffett_score | 1 | 0 | 1 | yes |
-| baseline_last_known_label | 0 | 0 | 1 | no |
+| baseline_last_known_label | 1 | 0 | 1 | yes |
 | baseline_random | 1 | 0 | 1 | yes |
 | baseline_meets_bar_now | 1 | 0 | 1 | yes |
 
-Accepted vs. the three required baselines: **False**; also vs. meets-bar-now: **False**
+Accepted vs. the three required baselines: **True**; also vs. meets-bar-now: **True**
 
 ## Look-ahead bias (LightGBM, naive − as-of, same rows and folds)
 
 | Validation | n | Naive AUC | As-of AUC | ΔAUC | Δ log-loss |
 |---|---|---|---|---|---|
-| walk_forward | 337 | 0.867 [0.787, 0.931] | 0.826 [0.717, 0.907] | 0.041 [0.005, 0.099] | -0.056 [-0.123, -0.011] |
-| holdout | 66 | 0.888 [0.750, 1.000] | 0.876 [0.731, 1.000] | 0.012 [-0.043, 0.091] | -0.013 [-0.090, 0.075] |
+| walk_forward | 337 | 0.844 [0.759, 0.916] | 0.813 [0.709, 0.895] | 0.031 [-0.016, 0.085] | -0.053 [-0.155, 0.026] |
+| holdout | 66 | 0.903 [0.773, 1.000] | 0.890 [0.747, 1.000] | 0.013 [-0.024, 0.062] | 0.029 [-0.077, 0.156] |

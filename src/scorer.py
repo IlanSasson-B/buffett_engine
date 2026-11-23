@@ -73,7 +73,7 @@ def _classify_relative(value: float, peer_average: float, spec: dict) -> str:
 
 
 def _classify_preferred_stock(value: float, peer_average: float | None) -> str:
-    if value == 0 or _value_is_missing(value):
+    if value == 0:
         return "green"
     if peer_average is None or peer_average <= 0:
         # sin referencia de industria: cualquier preferred stock existente es al menos amarillo
@@ -90,12 +90,6 @@ def _classify_binary_positive(value: float) -> str:
 def score_metric(metric_key: str, value, spec: dict, peer_average: float | None = None) -> tuple[str, int]:
     """Clasifica un valor en verde/amarillo/rojo/desconocido y sus puntos."""
     if _value_is_missing(value):
-        if spec.get("zero_is_optimal") and spec.get("special") != "preferred_stock":
-            # "la empresa no reporta R&D" se trata igual que "R&D = 0%" (ver guía).
-            return "green", POINTS["green"]
-        if spec.get("special") == "preferred_stock":
-            # sin tag de Preferred Stock -> la empresa no tiene -> verde.
-            return "green", POINTS["green"]
         return "unknown", 0
 
     special = spec.get("special")
@@ -155,11 +149,6 @@ def score_company(
         value = get_metric_value(row, metric_key)
         peer_average = peer_averages.get(metric_key)
         rating, points = score_metric(metric_key, value, spec, peer_average)
-        # hay R&D reportado pero falta el denominador: no es "sin R&D", es desconocido
-        if metric_key == "rnd_pct_of_gross_profit" and _value_is_missing(value) and not _value_is_missing(
-            row.get("research_and_development")
-        ):
-            rating, points = "unknown", 0
 
         results[metric_key] = {
             "value": value,
@@ -173,6 +162,7 @@ def score_company(
             max_points += 2
 
     pct = (total_points / max_points) if max_points > 0 else None
+    missing = [key for key, r in results.items() if r["rating"] == "unknown"]
 
     return {
         "metrics": results,
@@ -180,6 +170,8 @@ def score_company(
         "max_points": max_points,
         "pct": pct,
         "verdict": overall_verdict(pct),
+        "missing_metrics": missing,
+        "n_metrics": len(results),
     }
 
 

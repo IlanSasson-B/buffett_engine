@@ -17,7 +17,7 @@ from src.db import ReportHistory
 from src.edgar_client import EdgarClient
 from src.normalizer import build_annual_table
 from src.prices import YFinancePriceProvider
-from src.report import build_company_report, get_metric_series, to_excel, to_html, to_json
+from src.report import build_company_report, get_metric_series, missing_data_text, to_excel, to_html, to_json
 
 st.set_page_config(page_title="Buffett Engine", page_icon="📊", layout="wide")
 
@@ -68,6 +68,9 @@ def render_report(report: dict, annual_table) -> None:
                    f"{report['score']['pct']:.1%}")
     with header_cols[2]:
         st.metric("Verdict", _rating_badge(report["verdict"]))
+
+    if "missing_data" in report:
+        st.caption(f"{missing_data_text(report)}. Unknown metrics are left out of the score.")
 
     if report["context_warnings"]:
         for warning in report["context_warnings"]:

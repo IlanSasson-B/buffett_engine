@@ -188,11 +188,22 @@ def build_company_report(
             "max_points": score_result["max_points"],
             "pct": score_result["pct"],
         },
+        "missing_data": {
+            "count": len(score_result["missing_metrics"]),
+            "total": score_result["n_metrics"],
+            "metrics": [explanations.get(k, {}).get("label", k) for k in score_result["missing_metrics"]],
+        },
         "metrics": metric_blocks,
         "red_flags": red_flag_scan["flags"],
         "checks_not_run": red_flag_scan["not_run"],
         "context_warnings": context_warnings,
     }
+
+
+def missing_data_text(report: dict) -> str:
+    missing = report["missing_data"]
+    text = f"{missing['count']} of {missing['total']} metrics without data"
+    return f"{text}: {', '.join(missing['metrics'])}" if missing["count"] else text
 
 
 # --- Export formats ------------------------------------------------------------
@@ -211,6 +222,7 @@ def to_excel(report: dict, path: Path | str) -> None:
     summary.append(["Score", f"{report['score']['points']} / {report['score']['max_points']}"])
     summary.append(["Verdict", report["verdict"].upper()])
     summary.append(["Generated At", report["generated_at"]])
+    summary.append(["Missing data", missing_data_text(report)])
     for row_cells in summary.iter_rows(min_row=1, max_row=4, min_col=1, max_col=1):
         row_cells[0].font = Font(bold=True)
 
@@ -289,6 +301,7 @@ def to_html(report: dict) -> str:
 <h1>{html.escape(report['ticker'])} — FY{report['fiscal_year']}</h1>
 <p>Score: {report['score']['points']} / {report['score']['max_points']}
 ({report['score']['pct']:.1%}) — Verdict: {_rating_badge_html(report['verdict'])}</p>
+<p>{html.escape(missing_data_text(report))}. They are rated unknown and left out of the score.</p>
 <table border="1" cellpadding="6">
 <tr><th>Metric</th><th>Value</th><th>Rating</th><th>Points</th><th>Why Buffett cares</th></tr>
 {''.join(rows)}

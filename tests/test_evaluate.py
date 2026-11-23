@@ -124,3 +124,25 @@ def test_ties_and_undefined_folds_do_not_count_as_wins():
 
 def test_missing_baseline_is_not_accepted():
     assert summarize_acceptance(_results({"lightgbm": [0.9]}))["accepted"] is False
+
+
+def test_inner_tuning_folds_are_time_ordered_and_random_baseline_varies(monkeypatch):
+    from src.ml import train as train_module
+
+    dataset = _synthetic_dataset(years=range(2005, 2024))
+    captured = []
+
+    def fake_search(X, y, inner, n_trials):
+        years = dataset["fiscal_year"]
+        for fold in inner:
+            assert set(fold.train_index) | set(fold.test_index) <= set(X.index)
+            assert years.loc[fold.train_index].max() + 3 < years.loc[fold.test_index].min()
+        captured.append(len(inner))
+        return train_module._lightgbm_params(None)
+
+    monkeypatch.setattr(train_module, "optuna_search_lightgbm", fake_search)
+    folds = walk_forward_splits(dataset, min_train_years=10)
+    _, oof = run_cv_evaluation(dataset, ["gross_profit_margin", "return_on_equity"], folds, use_optuna=True, n_trials=1)
+    assert max(captured) > 0
+    draws = [tuple(g["baseline_random"]) for _, g in oof.groupby("fold")]
+    assert len(set(draws)) == len(draws)

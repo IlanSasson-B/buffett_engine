@@ -13,17 +13,26 @@ from __future__ import annotations
 
 import json
 from datetime import date
+from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
 
 TAG_MAP_PATH = Path(__file__).resolve().parent.parent / "config" / "xbrl_tag_map.json"
 
+ADJUSTMENTS_PATH = Path(__file__).resolve().parent.parent / "config" / "company_adjustments.json"
+
 UNITS_TO_TRY = ("USD", "USD/shares", "shares", "pure")
 
 
 def load_tag_map(path: Path | str = TAG_MAP_PATH) -> dict:
     with open(path, "r", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+@lru_cache(maxsize=1)
+def load_adjustments() -> dict:
+    with open(ADJUSTMENTS_PATH, encoding="utf-8") as fh:
         return json.load(fh)
 
 
@@ -78,15 +87,30 @@ def _dedupe_best_by_period(observations: list[dict]) -> list[dict]:
     return list(best.values())
 
 
+def _add_component(observations: list[dict], component: dict, filed_from: str) -> list[dict]:
+    """Suma a cada observación el componente del MISMO filing y periodo."""
+    extra = {(o.get("start"), o.get("end"), o.get("filed")): o["val"] for o in _unit_values(component)}
+    out = []
+    for obs in observations:
+        key = (obs.get("start"), obs.get("end"), obs.get("filed"))
+        add = extra.get(key, 0) if obs.get("filed", "") >= filed_from else 0
+        out.append({**obs, "val": obs["val"] + add})
+    return out
+
+
 def _raw_observations(company_facts: dict, metric: str, tag_map: dict) -> list[dict]:
     """Observaciones crudas (todas las unidades/tags candidatos) de un metric, con `tag` anotado."""
     us_gaap = company_facts.get("facts", {}).get("us-gaap", {})
     spec = tag_map[metric]
     rows: list[dict] = []
+    adjustment = load_adjustments().get(str(company_facts.get("cik", "")), {}).get(metric, {})
     for priority, tag in enumerate(spec.get("tags", [])):
-        if tag not in us_gaap:
+        if tag not in us_gaap or tag in adjustment.get("exclude_tags", []):
             continue
-        for obs in _unit_values(us_gaap[tag]):
+        observations = _unit_values(us_gaap[tag])
+        if adjustment.get("to_tag") == tag:
+            observations = _add_component(observations, us_gaap.get(adjustment["add_tag"], {}), adjustment["filed_from"])
+        for obs in observations:
             rows.append({**obs, "tag": tag, "priority": priority})
     return rows
 
@@ -106,8 +130,14 @@ def extract_metric(
     `fiscal_year` se deriva del año de `end`, no del campo `fy` de la SEC.
     """
     observations = _raw_observations(company_facts, metric, tag_map)
-    observations = [o for o in observations if o.get("form") == "10-K"]
-    observations = [o for o in observations if _is_full_year_duration(o.get("start"), o.get("end"))]
+    annual = [o for o in observations if o.get("form") == "10-K"]
+    if _metric_kind(tag_map, metric) == "instant":
+        # saldos que el 10-K no etiquetó y el 10-Q siguiente sí trae como comparativo
+        # del cierre fiscal (ej. acciones preferentes de PG)
+        covered = {o.get("end") for o in annual}
+        year_ends = {o["end"] for o in _raw_observations(company_facts, "total_assets", tag_map) if o.get("form") == "10-K"}
+        annual += [o for o in observations if o.get("form") == "10-Q" and o.get("end") in year_ends - covered]
+    observations = [o for o in annual if _is_full_year_duration(o.get("start"), o.get("end"))]
     if as_of is not None:
         observations = [o for o in observations if o.get("filed") and o["filed"] <= as_of]
 
@@ -175,15 +205,14 @@ def build_annual_table(
     table.index.name = "fiscal_year"
 
     for metric, spec in tag_map.items():
-        expression = spec.get("derive_if_missing")
-        if not expression:
-            continue
-        derived = _derive(table, expression)
-        if derived is None:
-            continue
-        # por fila, no por columna: un tag que existe solo en algunos años
-        # no debe impedir derivar los demás
-        table[metric] = table[metric].fillna(derived) if metric in table.columns else derived
+        expressions = spec.get("derive_if_missing") or []
+        for expression in [expressions] if isinstance(expressions, str) else expressions:
+            derived = _derive(table, expression)
+            if derived is None:
+                continue
+            # por fila, no por columna: un tag que existe solo en algunos años
+            # no debe impedir derivar los demás
+            table[metric] = table[metric].fillna(derived) if metric in table.columns else derived
 
     return table
 
@@ -214,7 +243,7 @@ def get_original_filing_events(
     company_facts: dict,
     forms: tuple[str, ...] = ("10-K",),
     tag_map: dict | None = None,
-    anchor_metric: str = "net_income",
+    anchor_metrics: tuple[str, ...] = ("net_income", "profit_loss", "net_income_available_to_common"),
 ) -> pd.DataFrame:
     """Un evento por periodo reportado: fecha de cierre y fecha del filing ORIGINAL.
 
@@ -226,7 +255,8 @@ def get_original_filing_events(
     """
     tag_map = tag_map or load_tag_map()
     earliest: dict[str, dict] = {}
-    for obs in _raw_observations(company_facts, anchor_metric, tag_map):
+    anchors = [o for metric in anchor_metrics for o in _raw_observations(company_facts, metric, tag_map)]
+    for obs in anchors:
         form = obs.get("form")
         end, filed = obs.get("end"), obs.get("filed")
         if form not in forms or not end or not filed:

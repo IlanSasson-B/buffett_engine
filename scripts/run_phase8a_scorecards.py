@@ -13,7 +13,7 @@ warnings.filterwarnings("ignore")
 
 from src.edgar_client import EdgarClient
 from src.prices import YFinancePriceProvider
-from src.report import build_company_report
+from src.report import build_company_report, missing_data_text
 
 OUT = Path(__file__).resolve().parent.parent / "docs" / "phase8a_scorecards.md"
 TICKERS = ["KO", "MSFT", "AAPL", "MCO", "WMT", "JNJ", "DE", "XOM"]
@@ -29,6 +29,7 @@ def main() -> None:
         cells = [next(m for m in r["metrics"] if m["key"] == k) for r in reports.values()]
         o.append(f"| {k} | " + " | ".join(f"{c['formatted_value']} {c['rating']}" for c in cells) + " |")
     o.append("| **Score** | " + " | ".join(f"{r['score']['points']}/{r['score']['max_points']} ({r['score']['pct']:.0%}) {r['verdict']}" for r in reports.values()) + " |")
+    o.append("| **Metrics without data** | " + " | ".join(missing_data_text(r) for r in reports.values()) + " |")
     o += ["", "## Red flags", ""]
     for t, r in reports.items():
         o += [f"**{t}**", ""] + ([f"- {f['flag']} ({f['severity']}): {f['detail']}" for f in r["red_flags"]] or ["- none"])

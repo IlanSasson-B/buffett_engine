@@ -1,0 +1,17 @@
+{
+  "_comment": "Correcciones por empresa (CIK), solo con evidencia en un 10-K (docs/phase8a_10k_verification_new.md). exclude_tags: la empresa usa el tag para otra cosa. add_tag: componente separado del total.",
+  "77476": {
+    "interest_expense": {
+      "exclude_tags": ["InterestExpense"],
+      "reason": "PEP etiqueta como InterestExpense el interés NETO (10-K FY2025: neto 1,121; bruto 1,840). El bruto no está en companyfacts."
+    }
+  },
+  "354950": {
+    "depreciation_and_amortization": {
+      "to_tag": "DepreciationDepletionAndAmortization",
+      "add_tag": "AmortizationOfIntangibleAssets",
+      "filed_from": "2025-03-01",
+      "reason": "HD presenta aparte la amortización de intangibles (10-K FY2025: 3,514 + 607)."
+    }
+  }
+}

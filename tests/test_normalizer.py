@@ -187,7 +187,7 @@ def test_tag_priority_beats_later_filing():
 def test_lower_priority_tag_still_fills_missing_periods():
     facts = _facts(NetIncomeLoss=[_obs(100, "2024-02-01")],
                    ProfitLoss=[_obs(90, "2023-02-01", "2022-01-01", "2022-12-31")])
-    assert annual_rows(facts, "net_income", load_tag_map()).set_index("fiscal_year")["val"].to_dict() == {2022: 90, 2023: 100}
+    assert build_annual_table(facts)["net_income"].to_dict() == {2022: 90, 2023: 100}
 
 
 def test_q4_never_mixes_tags():
@@ -243,3 +243,63 @@ def test_sga_is_unknown_when_only_one_half_is_reported():
     facts = _facts(GeneralAndAdministrativeExpense=[_obs(3000, "2024-02-01")])
     table = build_annual_table(facts)
     assert "sga_expense" not in table.columns or table["sga_expense"].isna().all()
+
+
+def test_gross_interest_is_derived_from_net_before_falling_back_to_debt_only():
+    # WMT FY2024 (10-K): deuda 2,259 + arrendamientos 424 = 2,683; ingreso 546; neto -2,137
+    facts = _facts(InterestExpenseDebt=[_obs(2259, "2024-03-15")], InvestmentIncomeInterest=[_obs(546, "2024-03-15")],
+                   InterestIncomeExpenseNonoperatingNet=[_obs(-2137, "2024-03-15")])
+    assert build_annual_table(facts).loc[2023, "interest_expense"] == 2683
+    assert build_annual_table(_facts(InterestExpenseDebt=[_obs(2259, "2024-03-15")])).loc[2023, "interest_expense"] == 2259
+
+
+def test_net_income_excludes_noncontrolling_interest_when_derived():
+    # CAT FY2025: consolidada 8,882, minoritarios -2, utilidad 8,884
+    facts = _facts(ProfitLoss=[_obs(8882, "2024-02-01")], NetIncomeLossAttributableToNoncontrollingInterest=[_obs(-2, "2024-02-01")])
+    assert build_annual_table(facts).loc[2023, "net_income"] == 8884
+
+
+def test_equity_excludes_noncontrolling_interest_when_derived():
+    # PG FY2026: total 54,311, minoritarios 230
+    incl = "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"
+    facts = _facts(Assets=[_instant(126521)], MinorityInterest=[_instant(230)], **{incl: [_instant(54311)]})
+    assert build_annual_table(facts).loc[2023, "stockholders_equity"] == 54081
+    facts = _facts(Assets=[_instant(126521)], **{incl: [_instant(54311)]})
+    assert build_annual_table(facts).loc[2023, "stockholders_equity"] == 54311
+
+
+def test_balance_seen_only_in_the_next_10q_fills_the_fiscal_close():
+    q = {"form": "10-Q", "end": "2023-12-31", "filed": "2024-04-20", "val": 756}
+    other = {"form": "10-Q", "end": "2024-03-31", "filed": "2024-04-20", "val": 750}
+    facts = _facts(Assets=[_instant(100)], PreferredStockValue=[q, other])
+    assert build_annual_table(facts)["preferred_stock_value"].to_dict() == {2023: 756}
+    assert "preferred_stock_value" not in build_annual_table(facts, as_of="2024-02-15").columns  # aún no era público
+
+
+def test_pep_net_interest_is_not_taken_as_gross():
+    facts = _facts(InterestExpense=[_obs(1121, "2024-02-01")])
+    assert "interest_expense" in build_annual_table(facts).columns
+    assert "interest_expense" not in build_annual_table({**facts, "cik": 77476}).columns
+
+
+def test_hd_amortization_is_added_only_from_the_filing_that_splits_it():
+    facts = _facts(
+        DepreciationDepletionAndAmortization=[_obs(3514, "2026-03-18"), _obs(2975, "2023-03-15", "2022-01-01", "2022-12-31")],
+        AmortizationOfIntangibleAssets=[_obs(607, "2026-03-18"), _obs(179, "2023-03-15", "2022-01-01", "2022-12-31")],
+    )
+    table = build_annual_table({**facts, "cik": 354950})["depreciation_and_amortization"]
+    assert table.to_dict() == {2022: 2975, 2023: 4121}
+
+
+def test_filing_events_accept_companies_without_net_income_tag():
+    facts = _facts(ProfitLoss=[_obs(1, "2024-02-20")])
+    assert get_original_filing_events(facts)["filed"].tolist() == ["2024-02-20"]
+
+
+def test_net_income_available_to_common_is_the_last_resort():
+    # TGT y ABBV en años en que solo existe esta etiqueta
+    only = _facts(NetIncomeLossAvailableToCommonStockholdersBasic=[_obs(2488, "2024-02-01")])
+    assert build_annual_table(only).loc[2023, "net_income"] == 2488
+    # AVGO: descuenta dividendos preferentes; la utilidad consolidada tiene prioridad
+    both = _facts(NetIncomeLossAvailableToCommonStockholdersBasic=[_obs(2663, "2024-02-01")], ProfitLoss=[_obs(2960, "2024-02-01")])
+    assert build_annual_table(both).loc[2023, "net_income"] == 2960

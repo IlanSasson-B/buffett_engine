@@ -16,7 +16,7 @@
     "label": "R&D % of Gross Profit",
     "formula": "R&D Expense / Gross Profit",
     "what_it_means": "How much the company must spend inventing its next product, relative to what it has available.",
-    "why_buffett_cares": "High R&D sounds like innovation, but to Buffett it's a warning: if an edge depends on R&D to survive, that edge isn't durable — it expires the day a competitor invents something better. 0% (or not reported) is treated as optimal."
+    "why_buffett_cares": "High R&D sounds like innovation, but to Buffett it's a warning: if an edge depends on R&D to survive, that edge isn't durable — it expires the day a competitor invents something better. 0% is treated as optimal; missing data is rated unknown."
   },
   "depreciation_pct_of_gross_profit": {
     "label": "Depreciation % of Gross Profit",

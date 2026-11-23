@@ -46,7 +46,7 @@ def test_ko_fy2023_full_scorecard(ko_row, benchmarks):
     expected_ratings = {
         "gross_profit_margin": "green",
         "sga_pct_of_gross_profit": "yellow",
-        "rnd_pct_of_gross_profit": "green",  # no reporta R&D -> tratado como 0%
+        "rnd_pct_of_gross_profit": "unknown",  # sin dato
         "depreciation_pct_of_gross_profit": "green",
         "interest_expense_pct_of_operating_income": "green",
         "net_profit_margin": "green",
@@ -54,7 +54,7 @@ def test_ko_fy2023_full_scorecard(ko_row, benchmarks):
         "total_debt_to_equity": "red",  # equity reducido por recompras (ver flag_buyback_distortion)
         "return_on_equity": "green",
         "return_on_assets": "green",
-        "preferred_stock_value": "green",  # no tiene preferred stock
+        "preferred_stock_value": "unknown",  # sin dato
         "capex_pct_of_net_earnings": "green",
         "free_cash_flow": "green",
         "operating_cf_to_net_income": "green",
@@ -62,9 +62,10 @@ def test_ko_fy2023_full_scorecard(ko_row, benchmarks):
     for metric, expected in expected_ratings.items():
         assert result["metrics"][metric]["rating"] == expected, metric
 
-    assert result["max_points"] == 28  # ninguna métrica quedó "unknown"
-    assert result["total_points"] == 24
-    assert result["pct"] == pytest.approx(24 / 28)
+    assert result["missing_metrics"] == ["rnd_pct_of_gross_profit", "preferred_stock_value"]
+    assert result["max_points"] == 24
+    assert result["total_points"] == 20
+    assert result["pct"] == pytest.approx(20 / 24)
     assert result["verdict"] == "green"
 
 
@@ -110,10 +111,10 @@ def test_binary_positive_free_cash_flow(benchmarks):
 
 # --- Preferred stock ----------------------------------------------------------
 
-def test_preferred_stock_zero_or_missing_is_green(benchmarks):
+def test_preferred_stock_zero_is_green_and_missing_is_unknown(benchmarks):
     spec = benchmarks["preferred_stock_value"]
     assert score_metric("preferred_stock_value", 0, spec)[0] == "green"
-    assert score_metric("preferred_stock_value", None, spec)[0] == "green"
+    assert score_metric("preferred_stock_value", None, spec)[0] == "unknown"
 
 
 def test_preferred_stock_nonzero_without_peer_data_is_yellow(benchmarks):
@@ -173,7 +174,13 @@ def test_score_company_uses_peer_averages():
     assert result["metrics"]["rnd_pct_of_gross_profit"]["used_peer_average"] == 0.50
 
 
-def test_reported_rnd_without_denominator_is_unknown_not_green():
-    result = score_company(pd.Series({"research_and_development": 2311.0}), load_benchmarks())
-    assert result["metrics"]["rnd_pct_of_gross_profit"]["rating"] == "unknown"
-    assert score_company(pd.Series({"revenue": 1.0}), load_benchmarks())["metrics"]["rnd_pct_of_gross_profit"]["rating"] == "green"
+def test_missing_data_is_unknown_for_every_metric(benchmarks):
+    result = score_company(pd.Series(dtype=float), benchmarks)
+    assert {m["rating"] for m in result["metrics"].values()} == {"unknown"}
+    assert len(result["missing_metrics"]) == result["n_metrics"] == 14
+    assert (result["pct"], result["verdict"]) == (None, "unknown")
+
+
+def test_reported_zero_rnd_is_still_green(benchmarks):
+    row = pd.Series({"research_and_development": 0.0, "gross_profit": 10.0})
+    assert score_company(row, benchmarks)["metrics"]["rnd_pct_of_gross_profit"]["rating"] == "green"

@@ -1,0 +1,1 @@
+seed 20261123 pool 45 drawn ['SPGI', 'TXN', 'ORCL', 'CSCO', 'CVX']

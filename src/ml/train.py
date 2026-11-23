@@ -7,12 +7,15 @@ en la mayoría de los folds, no se usa (ver evaluate.py).
 """
 from __future__ import annotations
 
+import zlib
+
 import numpy as np
 import optuna
 import pandas as pd
 from lightgbm import LGBMClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import log_loss
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -68,39 +71,40 @@ def _lightgbm_params(trial: optuna.Trial | None = None) -> dict:
 
 
 def optuna_search_lightgbm(
-    X_train: pd.DataFrame, y_train: pd.Series, n_trials: int = 15, n_inner_splits: int = 3
+    X_train: pd.DataFrame, y_train: pd.Series, inner_folds: list, n_trials: int = 15
 ) -> dict:
-    """Búsqueda de hiperparámetros (bucle INTERNO) con CV simple sobre el
-    propio train del fold externo — así el rendimiento reportado en el
-    bucle externo no se contamina con la búsqueda (brief §6.2, validación
-    anidada). `n_trials` deliberadamente bajo para mantener el tiempo de
-    ejecución razonable; ver docs/phase6_validation.md para el alcance.
-    """
-    from sklearn.model_selection import StratifiedKFold
+    """Hiperparámetros (bucle INTERNO) con folds ORDENADOS EN EL TIEMPO.
 
-    if y_train.nunique() < 2 or len(y_train) < n_inner_splits * 2:
+    `inner_folds` son `Fold` construidos solo con filas de train: cada uno
+    entrena con el pasado (purgado) y valida en un periodo posterior. Sin folds
+    internos utilizables se usan los valores por defecto. La imputación se
+    ajusta dentro de cada fold interno.
+    """
+    usable = [
+        f for f in inner_folds
+        if y_train.loc[f.train_index].nunique() == 2 and len(f.test_index) > 0
+    ]
+    if not usable:
         return _lightgbm_params(None)
 
     def objective(trial: optuna.Trial) -> float:
         params = _lightgbm_params(trial)
-        skf = StratifiedKFold(n_splits=min(n_inner_splits, y_train.value_counts().min()), shuffle=False)
         scores = []
-        imputer = SimpleImputer(strategy="median")
-        X_imputed = pd.DataFrame(imputer.fit_transform(X_train), columns=X_train.columns, index=X_train.index)
-        for train_pos, val_pos in skf.split(X_imputed, y_train):
-            model = LGBMClassifier(
-                objective="binary", random_state=RANDOM_SEED, verbosity=-1, **params
-            )
-            model.fit(X_imputed.iloc[train_pos], y_train.iloc[train_pos])
-            preds = model.predict_proba(X_imputed.iloc[val_pos])[:, 1]
-            from sklearn.metrics import log_loss
-
-            scores.append(log_loss(y_train.iloc[val_pos], preds, labels=[0, 1]))
+        for fold in usable:
+            model = train_lightgbm(X_train.loc[fold.train_index], y_train.loc[fold.train_index], params)
+            preds = model.predict_proba(X_train.loc[fold.test_index])[:, 1]
+            scores.append(log_loss(y_train.loc[fold.test_index], preds, labels=[0, 1]))
         return float(np.mean(scores))
 
     study = optuna.create_study(direction="minimize", sampler=optuna.samplers.TPESampler(seed=RANDOM_SEED))
     study.optimize(objective, n_trials=n_trials, show_progress_bar=False)
     return study.best_params
+
+
+def fold_seed(fold_name: str) -> int:
+    """Semilla reproducible y distinta por fold (el baseline aleatorio usaba la
+    misma secuencia en todos)."""
+    return zlib.crc32(fold_name.encode()) % (2**32)
 
 
 def train_lightgbm(X_train: pd.DataFrame, y_train: pd.Series, params: dict | None = None) -> Pipeline:
@@ -193,6 +197,6 @@ def predict_meets_bar_now_baseline(test_df: pd.DataFrame) -> np.ndarray:
     return meets.where(roe.notna() & margin.notna(), 0.5).to_numpy()
 
 
-def predict_random_baseline(n: int, seed: int = RANDOM_SEED) -> np.ndarray:
+def predict_random_baseline(n: int, seed: int) -> np.ndarray:
     rng = np.random.default_rng(seed)
     return rng.uniform(0.0, 1.0, size=n)

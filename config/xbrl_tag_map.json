@@ -60,13 +60,35 @@
       "Depreciation"
     ]
   },
+  "interest_income": {
+    "kind": "flow",
+    "tags": [
+      "InvestmentIncomeInterest"
+    ]
+  },
+  "interest_net": {
+    "kind": "flow",
+    "tags": [
+      "InterestIncomeExpenseNonoperatingNet",
+      "InterestIncomeExpenseNet"
+    ]
+  },
+  "interest_expense_debt": {
+    "kind": "flow",
+    "tags": [
+      "InterestExpenseDebt",
+      "InterestAndDebtExpense"
+    ]
+  },
   "interest_expense": {
     "kind": "flow",
     "tags": [
       "InterestExpense",
-      "InterestExpenseNonoperating",
-      "InterestExpenseDebt",
-      "InterestAndDebtExpense"
+      "InterestExpenseNonoperating"
+    ],
+    "derive_if_missing": [
+      "interest_income - interest_net",
+      "interest_expense_debt"
     ]
   },
   "operating_income": {
@@ -88,12 +110,33 @@
       "IncomeTaxExpenseBenefit"
     ]
   },
+  "profit_loss": {
+    "kind": "flow",
+    "tags": [
+      "ProfitLoss"
+    ]
+  },
+  "nci_income": {
+    "kind": "flow",
+    "tags": [
+      "NetIncomeLossAttributableToNoncontrollingInterest"
+    ]
+  },
+  "net_income_available_to_common": {
+    "kind": "flow",
+    "tags": [
+      "NetIncomeLossAvailableToCommonStockholdersBasic"
+    ]
+  },
   "net_income": {
     "kind": "flow",
     "tags": [
-      "NetIncomeLoss",
-      "ProfitLoss",
-      "NetIncomeLossAvailableToCommonStockholdersBasic"
+      "NetIncomeLoss"
+    ],
+    "derive_if_missing": [
+      "profit_loss - nci_income",
+      "profit_loss",
+      "net_income_available_to_common"
     ]
   },
   "net_income_continuing": {
@@ -134,7 +177,8 @@
       "ReceivablesNetCurrent",
       "AccountsReceivableNetCurrent",
       "AccountsAndNotesReceivableNet",
-      "AccountsReceivableNet"
+      "AccountsReceivableNet",
+      "AccountsNotesAndLoansReceivableNetCurrent"
     ]
   },
   "current_assets": {
@@ -203,12 +247,18 @@
       "PreferredStockValue"
     ]
   },
+  "minority_interest": {
+    "kind": "instant",
+    "tags": [
+      "MinorityInterest"
+    ]
+  },
   "stockholders_equity": {
     "kind": "instant",
     "tags": [
-      "StockholdersEquity",
-      "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"
-    ]
+      "StockholdersEquity"
+    ],
+    "derive_if_missing": "total_equity_incl_nci - minority_interest?"
   },
   "total_equity_incl_nci": {
     "kind": "instant",
@@ -269,7 +319,8 @@
     "tags": [
       "PaymentsToAcquirePropertyPlantAndEquipment",
       "PaymentsForCapitalImprovements",
-      "PaymentsToAcquireProductiveAssets"
+      "PaymentsToAcquireProductiveAssets",
+      "PaymentsToAcquireOtherPropertyPlantAndEquipment"
     ]
   },
   "stock_repurchases": {

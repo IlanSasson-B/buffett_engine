@@ -147,3 +147,10 @@ def test_format_metric_value_none_or_nan():
 
 def test_format_metric_value_unformatted_metric_passthrough():
     assert format_metric_value("preferred_stock_value", 0.0) == "$0"
+
+
+def test_report_states_how_many_metrics_lack_data(report):
+    missing = report["missing_data"]
+    unknown = [m["label"] for m in report["metrics"] if m["rating"] == "unknown"]
+    assert (missing["count"], missing["total"], missing["metrics"]) == (len(unknown), 14, unknown)
+    assert f"{len(unknown)} of 14 metrics without data" in to_html(report)
