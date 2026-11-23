@@ -11,13 +11,18 @@ from __future__ import annotations
 
 import pandas as pd
 
-from src.prices import PriceProvider
+from src.eps import split_adjusted_eps
+from src.prices import PriceProvider, first_on_or_after
 
 RECENT_YEARS_LOOKBACK = 5
 
 
-def _recent(series: pd.Series, n: int) -> pd.Series:
-    return series.dropna().tail(n)
+def _recent(data, n: int):
+    """Los últimos `n` AÑOS FISCALES de la tabla. Se recorta antes de descartar
+    vacíos: si no, "últimos 3 años" podía traer datos de hace una década."""
+    if len(data) == 0:
+        return data.dropna()
+    return data[data.index > data.index.max() - n].dropna()
 
 
 def check_eps_consistency(eps: pd.Series, window: int = 10, max_down_fraction: float = 0.3) -> dict | None:
@@ -70,7 +75,7 @@ def check_ocf_less_than_net_income(table: pd.DataFrame, lookback: int = RECENT_Y
     convierte en efectivo real (ventas a crédito no cobradas, inventario que no se mueve)."""
     if "operating_cash_flow" not in table.columns or "net_income" not in table.columns:
         return None
-    recent = table[["operating_cash_flow", "net_income"]].dropna().tail(lookback)
+    recent = _recent(table[["operating_cash_flow", "net_income"]], lookback)
     if recent.empty:
         return None
     shortfall_years = (recent["operating_cash_flow"] < recent["net_income"]).sum()
@@ -90,7 +95,7 @@ def check_investing_cf_positive(table: pd.DataFrame, lookback: int = RECENT_YEAR
     """Cash Flow from Investing positivo de forma recurrente: liquidación lenta disfrazada."""
     if "investing_cash_flow" not in table.columns:
         return None
-    recent = table["investing_cash_flow"].dropna().tail(lookback)
+    recent = _recent(table["investing_cash_flow"], lookback)
     if recent.empty:
         return None
     positive_years = (recent > 0).sum()
@@ -119,7 +124,7 @@ def check_recurring_stock_issuance(table: pd.DataFrame, lookback: int = RECENT_Y
         return None
     issuance = table["stock_issuance_proceeds"].fillna(0)
     repurchases = table.get("stock_repurchases", pd.Series(0, index=table.index)).fillna(0)
-    net_issuance = (issuance - repurchases).tail(lookback)
+    net_issuance = _recent(issuance - repurchases, lookback)
     if net_issuance.empty:
         return None
     net_issuance_years = (net_issuance > 0).sum()
@@ -147,7 +152,7 @@ def check_goodwill_impairment(
     """
     if "goodwill_impairment" not in table.columns:
         return None
-    recent = table[["goodwill_impairment", "net_income"]].dropna().tail(lookback)
+    recent = _recent(table[["goodwill_impairment", "net_income"]], lookback)
     if recent.empty:
         return None
     material = recent[
@@ -187,46 +192,45 @@ def check_gain_on_sale_inflation(row: pd.Series, threshold: float = 0.10) -> dic
 
 def check_pe_ratio(
     ticker: str,
-    table: pd.DataFrame,
+    eps: pd.DataFrame,
+    daily: pd.DataFrame,
     price_provider: PriceProvider,
     pe_threshold: float = 40.0,
     vs_average_threshold: float = 1.5,
 ) -> dict | None:
-    """P/E por encima de 40, o muy por encima de su propio promedio de 10 años."""
-    if "eps_diluted" not in table.columns or table.empty:
-        return None
+    """P/E por encima de 40, o muy por encima de su propio promedio de 10 años.
 
+    `eps` viene de `split_adjusted_eps`; el precio histórico es `close` (ajustado
+    solo por splits) en el CIERRE FISCAL real de cada año, en la misma base.
+    """
+    values = eps["eps"].dropna()
     current_price = price_provider.get_current_price(ticker)
-    latest_eps = table["eps_diluted"].dropna()
-    if current_price is None or latest_eps.empty or latest_eps.iloc[-1] <= 0:
+    if current_price is None or values.empty or values.iloc[-1] <= 0:
         return None
+    current_pe = current_price / values.iloc[-1]
 
-    current_pe = current_price / latest_eps.iloc[-1]
-
-    historical_pe = []
-    for fiscal_year, eps_value in latest_eps.tail(10).items():
-        if eps_value <= 0:
+    historical = []
+    for _, row in eps.tail(10).iterrows():
+        if pd.isna(row["eps"]) or row["eps"] <= 0:
             continue
-        year_end = pd.Timestamp(year=int(fiscal_year), month=12, day=31)
-        price_then = price_provider.get_price_near(ticker, year_end.date(), window_days=20)
-        if price_then is not None:
-            historical_pe.append(price_then / eps_value)
-
-    average_pe = sum(historical_pe) / len(historical_pe) if historical_pe else None
+        found = first_on_or_after(daily["close"], pd.Timestamp(row["end"]))
+        if found is not None:
+            historical.append(found[1] / row["eps"])
+    average_pe = sum(historical) / len(historical) if historical else None
 
     if current_pe > pe_threshold:
-        detail = f"Current P/E ({current_pe:.1f}) is above the guide's sell-side-caution threshold of 40."
+        detail = f"Current P/E ({current_pe:.1f}) is above the guide's caution threshold of 40."
         if average_pe:
-            detail += f" 10-year average P/E is {average_pe:.1f}."
+            detail += f" {len(historical)}-year average P/E is {average_pe:.1f}."
         return {"flag": "pe_above_40", "severity": "red", "detail": detail}
 
     if average_pe and current_pe > average_pe * vs_average_threshold:
         return {
-            "flag": "pe_above_own_10y_average",
+            "flag": "pe_above_own_average",
             "severity": "yellow",
             "detail": (
                 f"Current P/E ({current_pe:.1f}) is {current_pe / average_pe:.1f}x the company's "
-                f"own 10-year average P/E ({average_pe:.1f})."
+                f"own {len(historical)}-year average P/E ({average_pe:.1f})."
             ),
         }
     return None
@@ -236,29 +240,37 @@ def scan_red_flags(
     ticker: str,
     table: pd.DataFrame,
     price_provider: PriceProvider | None = None,
-) -> list[dict]:
-    """Corre todos los red flags disponibles y devuelve solo los que se activaron."""
+    company_facts: dict | None = None,
+) -> dict:
+    """Corre los red flags. Devuelve {"flags": activados, "not_run": checks que no
+    se pudieron evaluar y por qué} — un check sin datos no es un check limpio."""
     flags: list[dict] = []
+    not_run: list[dict] = []
     if table.empty:
-        return flags
-
-    latest_row = table.iloc[-1]
+        return {"flags": flags, "not_run": not_run}
 
     checks = []
-    if "eps_diluted" in table.columns:
-        checks.append(check_eps_consistency(table["eps_diluted"]))
     if "retained_earnings" in table.columns:
         checks.append(check_retained_earnings_trend(table["retained_earnings"]))
     checks.append(check_ocf_less_than_net_income(table))
     checks.append(check_investing_cf_positive(table))
     checks.append(check_recurring_stock_issuance(table))
     checks.append(check_goodwill_impairment(table))
-    checks.append(check_gain_on_sale_inflation(latest_row))
+    checks.append(check_gain_on_sale_inflation(table.iloc[-1]))
 
-    if price_provider is not None:
+    if price_provider is None or company_facts is None:
+        reason = "needs price data (stock splits) to put EPS on one share basis"
+        not_run += [{"check": c, "reason": reason} for c in ("eps_no_clear_pattern", "pe_ratio")]
+    else:
         try:
-            checks.append(check_pe_ratio(ticker, table, price_provider))
-        except Exception:
-            pass
+            daily = price_provider.get_daily_history(ticker)
+            eps = split_adjusted_eps(company_facts, daily)
+            if eps.empty:
+                raise ValueError("no annual diluted EPS or no price history")
+            checks.append(check_eps_consistency(eps["eps"]))
+            checks.append(check_pe_ratio(ticker, eps, daily, price_provider))
+        except Exception as exc:
+            not_run += [{"check": c, "reason": str(exc)} for c in ("eps_no_clear_pattern", "pe_ratio")]
 
-    return [c for c in checks if c is not None]
+    flags = [c for c in checks if c is not None]
+    return {"flags": flags, "not_run": not_run}

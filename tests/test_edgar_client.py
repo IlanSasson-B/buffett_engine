@@ -117,3 +117,21 @@ def test_gives_up_after_max_attempts(client):
         with patch("time.sleep"):
             with pytest.raises(SecRequestError):
                 client.resolve_cik("AAPL")
+
+
+# --- CIK predecesores (XOM) ---------------------------------------------------
+
+from src.edgar_client import load_predecessors, merge_company_facts
+
+
+def test_merge_keeps_observations_from_both_ciks():
+    def facts(val):
+        return {"cik": val, "facts": {"us-gaap": {"Assets": {"units": {"USD": [{"val": val}]}}}}}
+
+    merged = merge_company_facts(facts(2), [facts(1)])
+    assert merged["cik"] == 2
+    assert [o["val"] for o in merged["facts"]["us-gaap"]["Assets"]["units"]["USD"]] == [2, 1]
+
+
+def test_xom_predecessor_is_configured():
+    assert load_predecessors()["2115436"] == ["34088"]

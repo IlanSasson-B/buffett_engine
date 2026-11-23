@@ -1,8 +1,7 @@
 """Tests de src/normalizer.py contra companyfacts REALES (tests/fixtures/*.json).
 
-Los valores esperados fueron verificados a mano contra el 10-K real de cada
-empresa (ver docs/phase1_validation.md). Si SEC restates un año o cambia de
-tag, estos tests fallan a propósito para que se revise el mapa de tags.
+La evidencia contra los documentos 10-K está en docs/phase8a_10k_verification.md.
+Si la SEC reexpresa un año o cambia de tag, estos tests fallan a propósito.
 """
 from __future__ import annotations
 
@@ -36,7 +35,9 @@ def company_table(request, tag_map):
     return request.param, build_annual_table(facts, tag_map)
 
 
-# Cifras verificadas a mano contra el 10-K real (en USD, ver docs/phase1_validation.md)
+# Valores de regresión. KO 2021-2023 y WMT 2023 están en los 10-K leídos por
+# scripts/verify_10k.py (docs/phase8a_10k_verification.md); los demás NO están
+# verificados contra el documento.
 EXPECTED_REVENUE = {
     ("KO", 2019): 37_266_000_000,
     ("KO", 2020): 33_014_000_000,
@@ -47,7 +48,7 @@ EXPECTED_REVENUE = {
     ("MSFT", 2023): 211_915_000_000,
     ("MSFT", 2024): 245_122_000_000,
     ("MCO", 2022): 5_468_000_000,
-    ("WMT", 2023): 605_881_000_000,
+    ("WMT", 2023): 611_289_000_000,
 }
 
 EXPECTED_EPS_DILUTED = {
@@ -163,3 +164,82 @@ def test_filing_events_respect_form_filter():
     ])
     assert len(get_original_filing_events(facts, forms=("10-K",))) == 1
     assert len(get_original_filing_events(facts, forms=("10-K", "10-Q"))) == 2
+
+
+# --- regresiones Fase 8a ------------------------------------------------------
+
+from src.normalizer import annual_rows, extract_quarterly_metric, fiscal_year_of
+
+
+def _obs(val, filed, start="2023-01-01", end="2023-12-31", form="10-K"):
+    return {"form": form, "start": start, "end": end, "filed": filed, "val": val}
+
+
+def _facts(**tags):
+    return {"facts": {"us-gaap": {t: {"units": {"USD": o}} for t, o in tags.items()}}}
+
+
+def test_tag_priority_beats_later_filing():
+    facts = _facts(NetIncomeLoss=[_obs(100, "2024-02-01")], ProfitLoss=[_obs(110, "2026-02-01")])
+    assert annual_rows(facts, "net_income", load_tag_map())["val"].tolist() == [100]
+
+
+def test_lower_priority_tag_still_fills_missing_periods():
+    facts = _facts(NetIncomeLoss=[_obs(100, "2024-02-01")],
+                   ProfitLoss=[_obs(90, "2023-02-01", "2022-01-01", "2022-12-31")])
+    assert annual_rows(facts, "net_income", load_tag_map()).set_index("fiscal_year")["val"].to_dict() == {2022: 90, 2023: 100}
+
+
+def test_q4_never_mixes_tags():
+    facts = _facts(
+        NetIncomeLoss=[_obs(100, "2024-02-01")],
+        ProfitLoss=[_obs(80, "2023-11-01", "2023-01-01", "2023-09-30", "10-Q")],
+    )
+    assert extract_quarterly_metric(facts, "net_income", load_tag_map()).empty
+
+
+def test_wmt_quarters_exclude_noncontrolling_interest():
+    q = extract_quarterly_metric(_load_fixture("WMT"), "net_income", load_tag_map()).set_index("end")["val"]
+    assert q["2023-04-30"] == 1_673_000_000  # no 1,896 (consolidado con minoritarios)
+
+
+def test_january_close_belongs_to_previous_year_without_collision():
+    assert fiscal_year_of("2023-01-01") == 2022
+    assert fiscal_year_of("2023-12-31") == 2023
+    assert fiscal_year_of("2024-01-31") == 2024
+    facts = _facts(NetIncomeLoss=[_obs(1, "2023-02-01", "2022-01-03", "2023-01-01"), _obs(2, "2024-02-01", "2023-01-02")])
+    assert annual_rows(facts, "net_income", load_tag_map())["fiscal_year"].tolist() == [2022, 2023]
+
+
+def test_quarter_with_shifted_close_is_not_counted_twice():
+    facts = _facts(NetIncomeLoss=[
+        _obs(5, "2015-06-01", "2015-02-01", "2015-05-02", "10-Q"), _obs(5, "2016-06-01", "2015-02-02", "2015-05-03", "10-Q")])
+    assert len(extract_quarterly_metric(facts, "net_income", load_tag_map())) == 1
+
+
+def _instant(val, end="2023-12-31", filed="2024-02-01"):
+    return {"form": "10-K", "end": end, "filed": filed, "val": val}
+
+
+def test_derived_liabilities_subtract_all_noncontrolling_interests():
+    facts = _facts(Assets=[_instant(252399)], StockholdersEquity=[_instant(83861)],
+                   StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest=[_instant(90349)],
+                   RedeemableNoncontrollingInterestEquityCarryingAmount=[_instant(222)])
+    assert build_annual_table(facts).loc[2023, "total_liabilities"] == 161828
+
+
+def test_derivation_is_per_row_not_per_column():
+    facts = _facts(Assets=[_instant(100), _instant(90, "2022-12-31")], Liabilities=[_instant(60)],
+                   StockholdersEquity=[_instant(40), _instant(35, "2022-12-31")])
+    assert build_annual_table(facts)["total_liabilities"].to_dict() == {2022: 55, 2023: 60}
+
+
+def test_sga_is_the_sum_when_reported_in_two_lines():
+    facts = _facts(GeneralAndAdministrativeExpense=[_obs(3000, "2024-02-01")], SellingAndMarketingExpense=[_obs(14345, "2024-02-01")])
+    assert build_annual_table(facts).loc[2023, "sga_expense"] == 17345
+
+
+def test_sga_is_unknown_when_only_one_half_is_reported():
+    facts = _facts(GeneralAndAdministrativeExpense=[_obs(3000, "2024-02-01")])
+    table = build_annual_table(facts)
+    assert "sga_expense" not in table.columns or table["sga_expense"].isna().all()

@@ -10,8 +10,9 @@ import pytest
 from src.ml.train import (
     optuna_search_lightgbm,
     predict_buffett_score_baseline,
+    predict_last_known_label_baseline,
+    predict_meets_bar_now_baseline,
     predict_random_baseline,
-    predict_same_as_last_year_baseline,
     train_lightgbm,
     train_logistic_baseline,
 )
@@ -102,23 +103,14 @@ def test_predict_buffett_score_baseline_missing_metric_is_unknown_not_crash():
     assert preds[0] == 1.0  # la única métrica presente es verde
 
 
-def test_predict_same_as_last_year_uses_prior_year_true_label():
-    dataset = pd.DataFrame(
-        {
-            "ticker": ["A", "A", "A", "B"],
-            "fiscal_year": [2020, 2021, 2022, 2021],
-            "target_a": [1.0, 0.0, 1.0, 0.0],
-        }
-    )
-    test_index = dataset.index[dataset["fiscal_year"] == 2022]
-    preds = predict_same_as_last_year_baseline(dataset, test_index)
-    assert preds[0] == 0.0  # A en 2021 fue 0.0
+def test_last_known_label_baseline_fills_unknown_with_half():
+    df = pd.DataFrame({"last_known_label": [1.0, 0.0, np.nan]})
+    assert predict_last_known_label_baseline(df).tolist() == [1.0, 0.0, 0.5]
 
 
-def test_predict_same_as_last_year_defaults_when_no_prior_year():
-    dataset = pd.DataFrame({"ticker": ["A"], "fiscal_year": [2020], "target_a": [1.0]})
-    preds = predict_same_as_last_year_baseline(dataset, dataset.index)
-    assert preds[0] == 0.5
+def test_meets_bar_now_baseline():
+    df = pd.DataFrame({"return_on_equity": [0.2, 0.2, np.nan], "gross_profit_margin": [0.5, 0.1, 0.5]})
+    assert predict_meets_bar_now_baseline(df).tolist() == [1.0, 0.0, 0.5]
 
 
 def test_predict_random_baseline_is_reproducible_with_seed():

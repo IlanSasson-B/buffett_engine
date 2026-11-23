@@ -2,8 +2,8 @@
   "revenue": {
     "kind": "flow",
     "tags": [
-      "RevenueFromContractWithCustomerExcludingAssessedTax",
       "Revenues",
+      "RevenueFromContractWithCustomerExcludingAssessedTax",
       "SalesRevenueNet",
       "RevenueFromContractWithCustomerIncludingAssessedTax"
     ]
@@ -19,41 +19,61 @@
   },
   "gross_profit": {
     "kind": "flow",
-    "tags": ["GrossProfit"],
+    "tags": [
+      "GrossProfit"
+    ],
     "derive_if_missing": "revenue - cost_of_revenue"
+  },
+  "selling_and_marketing": {
+    "kind": "flow",
+    "tags": [
+      "SellingAndMarketingExpense"
+    ]
+  },
+  "general_and_administrative": {
+    "kind": "flow",
+    "tags": [
+      "GeneralAndAdministrativeExpense"
+    ]
   },
   "sga_expense": {
     "kind": "flow",
     "tags": [
-      "SellingGeneralAndAdministrativeExpense",
-      "GeneralAndAdministrativeExpense",
-      "SellingAndMarketingExpense"
-    ]
+      "SellingGeneralAndAdministrativeExpense"
+    ],
+    "derive_if_missing": "selling_and_marketing + general_and_administrative"
   },
   "research_and_development": {
     "kind": "flow",
-    "tags": ["ResearchAndDevelopmentExpense"]
+    "tags": [
+      "ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost",
+      "ResearchAndDevelopmentExpense",
+      "ResearchAndDevelopmentExpenseSoftwareExcludingAcquiredInProcessCost"
+    ]
   },
   "depreciation_and_amortization": {
     "kind": "flow",
     "tags": [
       "DepreciationDepletionAndAmortization",
       "DepreciationAmortizationAndAccretionNet",
-      "Depreciation",
-      "DepreciationAndAmortization"
+      "DepreciationAndAmortization",
+      "Depreciation"
     ]
   },
   "interest_expense": {
     "kind": "flow",
     "tags": [
       "InterestExpense",
+      "InterestExpenseNonoperating",
       "InterestExpenseDebt",
       "InterestAndDebtExpense"
     ]
   },
   "operating_income": {
     "kind": "flow",
-    "tags": ["OperatingIncomeLoss"]
+    "tags": [
+      "OperatingIncomeLoss"
+    ]
   },
   "pretax_income": {
     "kind": "flow",
@@ -64,7 +84,9 @@
   },
   "income_tax_expense": {
     "kind": "flow",
-    "tags": ["IncomeTaxExpenseBenefit"]
+    "tags": [
+      "IncomeTaxExpenseBenefit"
+    ]
   },
   "net_income": {
     "kind": "flow",
@@ -76,16 +98,22 @@
   },
   "net_income_continuing": {
     "kind": "flow",
-    "tags": ["IncomeLossFromContinuingOperationsIncludingPortionAttributableToNoncontrollingInterest",
-      "IncomeLossFromContinuingOperations"]
+    "tags": [
+      "IncomeLossFromContinuingOperationsIncludingPortionAttributableToNoncontrollingInterest",
+      "IncomeLossFromContinuingOperations"
+    ]
   },
   "eps_diluted": {
     "kind": "flow",
-    "tags": ["EarningsPerShareDiluted"]
+    "tags": [
+      "EarningsPerShareDiluted"
+    ]
   },
   "eps_basic": {
     "kind": "flow",
-    "tags": ["EarningsPerShareBasic"]
+    "tags": [
+      "EarningsPerShareBasic"
+    ]
   },
   "cash_and_equivalents": {
     "kind": "instant",
@@ -96,30 +124,42 @@
   },
   "inventory": {
     "kind": "instant",
-    "tags": ["InventoryNet"]
+    "tags": [
+      "InventoryNet"
+    ]
   },
   "receivables_net": {
     "kind": "instant",
     "tags": [
+      "ReceivablesNetCurrent",
       "AccountsReceivableNetCurrent",
-      "ReceivablesNetCurrent"
+      "AccountsAndNotesReceivableNet",
+      "AccountsReceivableNet"
     ]
   },
   "current_assets": {
     "kind": "instant",
-    "tags": ["AssetsCurrent"]
+    "tags": [
+      "AssetsCurrent"
+    ]
   },
   "total_assets": {
     "kind": "instant",
-    "tags": ["Assets"]
+    "tags": [
+      "Assets"
+    ]
   },
   "ppe_net": {
     "kind": "instant",
-    "tags": ["PropertyPlantAndEquipmentNet"]
+    "tags": [
+      "PropertyPlantAndEquipmentNet"
+    ]
   },
   "goodwill": {
     "kind": "instant",
-    "tags": ["Goodwill"]
+    "tags": [
+      "Goodwill"
+    ]
   },
   "intangible_assets_net": {
     "kind": "instant",
@@ -130,7 +170,9 @@
   },
   "current_liabilities": {
     "kind": "instant",
-    "tags": ["LiabilitiesCurrent"]
+    "tags": [
+      "LiabilitiesCurrent"
+    ]
   },
   "short_term_debt": {
     "kind": "instant",
@@ -144,17 +186,22 @@
     "kind": "instant",
     "tags": [
       "LongTermDebtNoncurrent",
+      "LongTermDebtAndCapitalLeaseObligations",
       "LongTermDebt"
     ]
   },
   "total_liabilities": {
     "kind": "instant",
-    "tags": ["Liabilities"],
-    "derive_if_missing": "total_assets - stockholders_equity"
+    "tags": [
+      "Liabilities"
+    ],
+    "derive_if_missing": "total_assets - total_equity_incl_nci - redeemable_nci?"
   },
   "preferred_stock_value": {
     "kind": "instant",
-    "tags": ["PreferredStockValue"]
+    "tags": [
+      "PreferredStockValue"
+    ]
   },
   "stockholders_equity": {
     "kind": "instant",
@@ -163,32 +210,59 @@
       "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"
     ]
   },
+  "total_equity_incl_nci": {
+    "kind": "instant",
+    "tags": [
+      "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
+      "StockholdersEquity"
+    ]
+  },
+  "redeemable_nci": {
+    "kind": "instant",
+    "tags": [
+      "RedeemableNoncontrollingInterestEquityCarryingAmount",
+      "TemporaryEquityCarryingAmountIncludingPortionAttributableToNoncontrollingInterests"
+    ]
+  },
   "retained_earnings": {
     "kind": "instant",
-    "tags": ["RetainedEarningsAccumulatedDeficit"]
+    "tags": [
+      "RetainedEarningsAccumulatedDeficit"
+    ]
   },
   "treasury_stock_value": {
     "kind": "instant",
-    "tags": ["TreasuryStockValue", "TreasuryStockCommonValue"]
+    "tags": [
+      "TreasuryStockValue",
+      "TreasuryStockCommonValue"
+    ]
   },
   "shares_outstanding_diluted": {
     "kind": "instant",
-    "tags": ["WeightedAverageNumberOfDilutedSharesOutstanding"]
+    "tags": [
+      "WeightedAverageNumberOfDilutedSharesOutstanding"
+    ]
   },
   "operating_cash_flow": {
     "kind": "flow",
-    "tags": ["NetCashProvidedByUsedInOperatingActivities",
-      "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"]
+    "tags": [
+      "NetCashProvidedByUsedInOperatingActivities",
+      "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"
+    ]
   },
   "investing_cash_flow": {
     "kind": "flow",
-    "tags": ["NetCashProvidedByUsedInInvestingActivities",
-      "NetCashProvidedByUsedInInvestingActivitiesContinuingOperations"]
+    "tags": [
+      "NetCashProvidedByUsedInInvestingActivities",
+      "NetCashProvidedByUsedInInvestingActivitiesContinuingOperations"
+    ]
   },
   "financing_cash_flow": {
     "kind": "flow",
-    "tags": ["NetCashProvidedByUsedInFinancingActivities",
-      "NetCashProvidedByUsedInFinancingActivitiesContinuingOperations"]
+    "tags": [
+      "NetCashProvidedByUsedInFinancingActivities",
+      "NetCashProvidedByUsedInFinancingActivitiesContinuingOperations"
+    ]
   },
   "capex": {
     "kind": "flow",
@@ -207,7 +281,10 @@
   },
   "goodwill_impairment": {
     "kind": "flow",
-    "tags": ["GoodwillImpairmentLoss", "GoodwillAndIntangibleAssetImpairment"]
+    "tags": [
+      "GoodwillImpairmentLoss",
+      "GoodwillAndIntangibleAssetImpairment"
+    ]
   },
   "gain_on_sale_of_assets": {
     "kind": "flow",

@@ -146,13 +146,18 @@ def final_holdout_split_by_date(
 
 
 def final_holdout_split(
-    dataset: pd.DataFrame, holdout_years: int = 2, year_col: str = "fiscal_year"
+    dataset: pd.DataFrame,
+    holdout_years: int = 2,
+    year_col: str = "fiscal_year",
+    label_horizon: int = YEARS_AHEAD,
+    embargo_years: int = DEFAULT_EMBARGO_YEARS,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Separa los últimos `holdout_years` años como holdout final intocable."""
     years = sorted(dataset[year_col].unique())
     if len(years) <= holdout_years:
         return dataset, dataset.iloc[0:0]
     cutoff_year = years[-holdout_years]
-    train = dataset[dataset[year_col] < cutoff_year]
+    # purga: la etiqueta de un año de train no puede mirar dentro del holdout
+    train = dataset[dataset[year_col] <= cutoff_year - label_horizon - embargo_years]
     holdout = dataset[dataset[year_col] >= cutoff_year]
     return train, holdout

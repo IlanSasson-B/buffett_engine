@@ -1,3 +1,14 @@
+> ## Correction (Phase 8a)
+>
+> The text below is kept as originally written. These points in it are wrong or unsupported:
+>
+> - **Target A should not have been marked accepted.** AUC was never compared fold by fold. It lost to "same as last year" in 8 of 10 walk-forward folds, and that baseline itself leaked future years.
+> - Labels with missing data were counted as 0.
+> - The bias figure used a holdout that was not purged against training, with no interval. The holdout was looked at more than once.
+> - `as_of_correct=True` was never a default; it is a required argument. "13–42%" of rows in the text contradicts the table (47%).
+> - Early stopping was not implemented, and the inner Optuna split is not time-ordered.
+> - Corrected rerun: `phase8a_target_a_tables.md`.
+
 # Capa 2 Validation — Phase 6 (Target A: features, temporal CV, baselines, LightGBM)
 
 Gate check (`CLAUDE.md`): Capa 1 was already hand-verified against real

@@ -50,17 +50,30 @@ def _is_full_year_duration(start: str | None, end: str | None) -> bool:
     return 300 <= days <= 400
 
 
-def _dedupe_latest_filed_by_period(observations: list[dict]) -> list[dict]:
-    """Por cada periodo real (start, end) se queda con la observación de `filed` más reciente.
+def fiscal_year_of(end: str) -> int:
+    """Año fiscal de un cierre. Los años de 52/53 semanas que cierran el 1-7 de
+    enero pertenecen al año anterior (JNJ FY2022 cerró el 2023-01-01)."""
+    d = date.fromisoformat(end)
+    return d.year - 1 if d.month == 1 and d.day <= 7 else d.year
 
-    Deliberadamente NO se usa `fy`/`fp` de la SEC como clave: ese par identifica el
-    año fiscal del filing, no el periodo que cubre el dato (ver docstring del módulo).
+
+def _dedupe_best_by_period(observations: list[dict]) -> list[dict]:
+    """Por periodo real (start, end): primero el tag de mayor prioridad, y dentro
+    de ese tag el `filed` más reciente.
+
+    La prioridad va antes que `filed`: si no, un filing posterior con un tag
+    alterno (ej. ProfitLoss, que incluye minoritarios) reemplaza al correcto.
+    No se usa `fy`/`fp` de la SEC: identifican el filing, no el periodo.
     """
     best: dict[tuple, dict] = {}
     for obs in observations:
         key = (obs.get("start"), obs.get("end"))
         current = best.get(key)
-        if current is None or obs.get("filed", "") > current.get("filed", ""):
+        if current is None:
+            best[key] = obs
+            continue
+        rank, current_rank = obs.get("priority", 0), current.get("priority", 0)
+        if rank < current_rank or (rank == current_rank and obs.get("filed", "") > current.get("filed", "")):
             best[key] = obs
     return list(best.values())
 
@@ -70,11 +83,11 @@ def _raw_observations(company_facts: dict, metric: str, tag_map: dict) -> list[d
     us_gaap = company_facts.get("facts", {}).get("us-gaap", {})
     spec = tag_map[metric]
     rows: list[dict] = []
-    for tag in spec.get("tags", []):
+    for priority, tag in enumerate(spec.get("tags", [])):
         if tag not in us_gaap:
             continue
         for obs in _unit_values(us_gaap[tag]):
-            rows.append({**obs, "tag": tag})
+            rows.append({**obs, "tag": tag, "priority": priority})
     return rows
 
 
@@ -100,7 +113,7 @@ def extract_metric(
 
     rows: list[dict] = []
     seen_keys: set[tuple] = set()
-    for obs in _dedupe_latest_filed_by_period(observations):
+    for obs in _dedupe_best_by_period(observations):
         end = obs.get("end")
         key = (obs.get("start"), end)
         if key in seen_keys or not end:
@@ -108,17 +121,36 @@ def extract_metric(
         seen_keys.add(key)
         rows.append(
             {
-                "fiscal_year": date.fromisoformat(end).year,
+                "fiscal_year": fiscal_year_of(end),
                 "form": obs.get("form"),
                 "start": obs.get("start"),
                 "end": end,
                 "filed": obs.get("filed"),
                 "val": obs.get("val"),
                 "tag": obs.get("tag"),
+                "priority": obs.get("priority", 0),
             }
         )
 
     return pd.DataFrame(rows)
+
+
+def annual_rows(
+    company_facts: dict, metric: str, tag_map: dict, as_of: str | None = None
+) -> pd.DataFrame:
+    """Una fila por año fiscal de un metric (con end, filed, val y tag elegidos)."""
+    df = extract_metric(company_facts, metric, tag_map, as_of=as_of)
+    if df.empty:
+        return df
+    if as_of is not None:
+        df = df[df["end"] <= as_of]
+    # dos cierres casi iguales del mismo año (ej. DE 2015-10-31 y 2015-11-01,
+    # según el filing): manda la prioridad del tag y luego el filing más reciente
+    return (
+        df.sort_values(["priority", "filed"], ascending=[False, True])
+        .drop_duplicates(subset=["fiscal_year"], keep="last")
+        .sort_values("fiscal_year")
+    )
 
 
 def build_annual_table(
@@ -134,55 +166,45 @@ def build_annual_table(
 
     series: dict[str, pd.Series] = {}
     for metric in tag_map:
-        df = extract_metric(company_facts, metric, tag_map, as_of=as_of)
-        if df.empty:
+        annual = annual_rows(company_facts, metric, tag_map, as_of=as_of)
+        if annual.empty:
             continue
-        if as_of is not None:
-            df = df[df["end"] <= as_of]
-        annual = df.sort_values("filed").drop_duplicates(subset=["fiscal_year"], keep="last")
         series[metric] = annual.set_index("fiscal_year")["val"]
 
     table = pd.DataFrame(series).sort_index()
     table.index.name = "fiscal_year"
 
     for metric, spec in tag_map.items():
-        derive_expr = spec.get("derive_if_missing")
-        if derive_expr and metric not in table.columns:
-            try:
-                left, _, right = derive_expr.partition(" - ")
-                if left in table.columns and right in table.columns:
-                    table[metric] = table[left] - table[right]
-            except Exception:
-                pass
+        expression = spec.get("derive_if_missing")
+        if not expression:
+            continue
+        derived = _derive(table, expression)
+        if derived is None:
+            continue
+        # por fila, no por columna: un tag que existe solo en algunos años
+        # no debe impedir derivar los demás
+        table[metric] = table[metric].fillna(derived) if metric in table.columns else derived
 
     return table
 
 
-def get_original_filing_dates(
-    company_facts: dict, tag_map: dict | None = None, anchor_metric: str = "net_income"
-) -> pd.Series:
-    """Fecha del 10-K ORIGINAL (más temprana) por año fiscal, usando `anchor_metric`.
-
-    Necesaria para features de ML: representa el momento en que los datos de
-    ese año fiscal se volvieron públicos por primera vez (no la fecha de la
-    última reexpresión, que es lo que `extract_metric` normalmente devuelve).
-    """
-    tag_map = tag_map or load_tag_map()
-    observations = _raw_observations(company_facts, anchor_metric, tag_map)
-    observations = [o for o in observations if o.get("form") == "10-K"]
-    observations = [o for o in observations if _is_full_year_duration(o.get("start"), o.get("end"))]
-
-    earliest_by_fy: dict[int, str] = {}
-    for obs in observations:
-        end = obs.get("end")
-        filed = obs.get("filed")
-        if not end or not filed:
+def _derive(table: pd.DataFrame, expression: str) -> pd.Series | None:
+    """Evalúa "a - b - c?" o "a + b" ("?" = opcional: si falta, cuenta como 0)."""
+    tokens = expression.split()
+    result, sign = None, 1
+    for token in tokens:
+        if token in ("+", "-"):
+            sign = 1 if token == "+" else -1
             continue
-        fy = date.fromisoformat(end).year
-        if fy not in earliest_by_fy or filed < earliest_by_fy[fy]:
-            earliest_by_fy[fy] = filed
-
-    return pd.Series(earliest_by_fy, name="original_filed").sort_index()
+        optional = token.endswith("?")
+        name = token.rstrip("?")
+        if name not in table.columns:
+            if optional:
+                continue
+            return None
+        values = table[name].fillna(0) if optional else table[name]
+        result = values if result is None else result + sign * values
+    return result
 
 
 MAX_FILING_LAG_DAYS = {"10-K": 150, "10-Q": 90}
@@ -265,10 +287,10 @@ def extract_quarterly_metric(company_facts: dict, metric: str, tag_map: dict) ->
     if kind == "instant":
         instants = [o for o in observations if not o.get("start")]
         rows = []
-        for obs in _dedupe_latest_filed_by_period(instants):
+        for obs in _dedupe_best_by_period(instants):
             rows.append(
                 {
-                    "fiscal_year": date.fromisoformat(obs["end"]).year,
+                    "fiscal_year": fiscal_year_of(obs["end"]),
                     "quarter": None,
                     "start": None,
                     "end": obs["end"],
@@ -291,10 +313,10 @@ def extract_quarterly_metric(company_facts: dict, metric: str, tag_map: dict) ->
     annual_totals = [o for o, days in durations if o.get("form") == "10-K" and 300 <= days <= 400]
 
     rows: list[dict] = []
-    for obs in _dedupe_latest_filed_by_period(discrete_quarters):
+    for obs in _dedupe_best_by_period(discrete_quarters):
         rows.append(
             {
-                "fiscal_year": date.fromisoformat(obs["end"]).year,
+                "fiscal_year": fiscal_year_of(obs["end"]),
                 "quarter": None,
                 "start": obs["start"],
                 "end": obs["end"],
@@ -304,27 +326,27 @@ def extract_quarterly_metric(company_facts: dict, metric: str, tag_map: dict) ->
             }
         )
 
-    # Q4 derivado: empareja cada total anual con el acumulado de 9M que comparte el mismo `start`.
-    best_cumulative_by_start: dict[str, dict] = {}
-    for obs in _dedupe_latest_filed_by_period(nine_month_cumulative):
-        key = obs["start"]
-        current = best_cumulative_by_start.get(key)
+    # Q4 derivado: total anual y acumulado de 9M deben compartir `start` Y tag;
+    # mezclar tags (NetIncomeLoss con ProfitLoss) metería minoritarios en Q4.
+    cumulative_by_key: dict[tuple, dict] = {}
+    for obs in nine_month_cumulative:
+        key = (obs["start"], obs["tag"])
+        current = cumulative_by_key.get(key)
         if current is None or obs.get("filed", "") > current.get("filed", ""):
-            best_cumulative_by_start[key] = obs
+            cumulative_by_key[key] = obs
 
-    for annual in _dedupe_latest_filed_by_period(annual_totals):
-        cumulative = best_cumulative_by_start.get(annual["start"])
+    for annual in _dedupe_best_by_period(annual_totals):
+        cumulative = cumulative_by_key.get((annual["start"], annual["tag"]))
         if cumulative is None:
             continue
-        q4_val = derive_quarterly_from_cumulative(annual["val"], cumulative["val"])
         rows.append(
             {
-                "fiscal_year": date.fromisoformat(annual["end"]).year,
+                "fiscal_year": fiscal_year_of(annual["end"]),
                 "quarter": 4,
                 "start": cumulative["end"],
                 "end": annual["end"],
                 "filed": annual.get("filed"),
-                "val": q4_val,
+                "val": derive_quarterly_from_cumulative(annual["val"], cumulative["val"]),
                 "source": "10-K derived (FY - 9M)",
             }
         )
@@ -333,6 +355,12 @@ def extract_quarterly_metric(company_facts: dict, metric: str, tag_map: dict) ->
     if table.empty:
         return table
     table = table.drop_duplicates(subset=["end"], keep="last").sort_values("end").reset_index(drop=True)
+    # mismo trimestre con cierre corrido unos días según el filing (DE, YUM):
+    # sin colapsarlo, el TTM lo sumaría dos veces
+    gap = pd.to_datetime(table["end"]).diff().dt.days
+    group = (gap.isna() | (gap > 7)).cumsum()
+    keep = table.groupby(group)["filed"].transform("max") == table["filed"]
+    table = table[keep].groupby(group[keep]).tail(1).reset_index(drop=True)
     return table
 
 

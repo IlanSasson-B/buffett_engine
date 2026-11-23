@@ -4,10 +4,8 @@ companyfacts REALES (tests/fixtures/*.json).
 Invariante principal: para una métrica de flujo (ej. net_income), el TTM
 calculado en la fecha exacta de cierre del año fiscal debe coincidir con el
 valor anual del 10-K (la suma de los 4 trimestres debe dar el total anual).
-Pequeñas diferencias (<3%) pueden venir de reexpresiones donde los trimestres
-y el total anual se tomaron de columnas comparativas de distintos filings
-(ver docs/phase2_validation.md, caso WMT FY2023/FY2024, hasta ~2.5% de
-diferencia).
+Tolerancia 1%: la diferencia de WMT que motivó subirla a 3% era una mezcla de
+tags (ProfitLoss incluye minoritarios), no reexpresiones.
 """
 from __future__ import annotations
 
@@ -67,7 +65,7 @@ def test_ttm_at_fiscal_year_end_matches_annual_total(ticker, tag_map):
             continue
         checked += 1
         relative_diff = abs(ttm_val - row["val"]) / abs(row["val"])
-        assert relative_diff < 0.03, (
+        assert relative_diff < 0.01, (
             f"{ticker} FY{row['fiscal_year']}: TTM {ttm_val} vs annual {row['val']} "
             f"differ by {relative_diff:.2%}"
         )

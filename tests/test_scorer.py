@@ -171,3 +171,9 @@ def test_score_company_uses_peer_averages():
     # aunque en términos absolutos (0.1667, entre 0.15 y 0.30) hubiera sido amarillo.
     assert result["metrics"]["rnd_pct_of_gross_profit"]["rating"] == "green"
     assert result["metrics"]["rnd_pct_of_gross_profit"]["used_peer_average"] == 0.50
+
+
+def test_reported_rnd_without_denominator_is_unknown_not_green():
+    result = score_company(pd.Series({"research_and_development": 2311.0}), load_benchmarks())
+    assert result["metrics"]["rnd_pct_of_gross_profit"]["rating"] == "unknown"
+    assert score_company(pd.Series({"revenue": 1.0}), load_benchmarks())["metrics"]["rnd_pct_of_gross_profit"]["rating"] == "green"

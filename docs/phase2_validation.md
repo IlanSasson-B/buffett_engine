@@ -1,3 +1,12 @@
+> ## Correction (Phase 8a)
+>
+> The text below is kept as originally written. These points in it are wrong or unsupported:
+>
+> - The KO "hand check" recomputed the engine's own numbers; it was not a check against the 10-K.
+> - **The WMT difference is not a restatement effect.** It came from mixing tags (`ProfitLoss`, which includes minority interests, with `NetIncomeLoss`). The test tolerance was raised from 1% to 3% to make it pass; it is back at 1% and passes.
+> - "Total Debt / Equity = None" and ratios that used equity, SG&A or D&A are affected by the Phase 8a fixes.
+> - Evidence against the actual 10-K documents is in `phase8a_10k_verification.md`.
+
 # Layer 1 Validation — Phase 2 (metrics + windows, TTM)
 
 ## 1. Metrics hand-checked against the KO FY2023 10-K

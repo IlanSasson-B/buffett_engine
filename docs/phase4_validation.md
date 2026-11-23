@@ -1,3 +1,11 @@
+> ## Correction (Phase 8a)
+>
+> The text below is kept as originally written. These points in it are wrong or unsupported:
+>
+> - EPS mixed pre- and post-split values, so the AAPL and WMT EPS flags and every 10-year average P/E here are unreliable.
+> - "Last N years" looked at the last N non-empty values, which could be a decade old, and P/E dates assumed December year-ends.
+> - Price errors were swallowed; failed checks are now listed as not run. Corrected flags: `phase8a_scorecards.md`.
+
 # Layer 1 Validation — Phase 4 (report + templates)
 
 ## 1. Report structure

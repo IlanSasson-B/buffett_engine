@@ -1,3 +1,15 @@
+> ## Correction (Phase 8a)
+>
+> The text below is kept as originally written. These points in it are wrong or unsupported:
+>
+> - The inputs had the Phase 8a data bugs, XOM was silently dropped, and GE and MMM were in the wrong sector.
+> - Walk-forward was purged against the holdout without need (36m ran 1 fold instead of 5; 60m ran 0 instead of 1), and the explanation given for 60m was wrong.
+> - "Almost certainly leakage" was too strong: the sector check was fitted on the labels it predicted. It is an untested hypothesis.
+> - P/E-only time-ordered AUCs ranged 0.42–0.64 (not 0.61); adding P/E moved AUC by up to 0.033 (not under 0.03).
+> - That survivorship bias makes the results "more optimistic" was not established; its direction here is unknown.
+> - Non-overlapping windows overstate the effective sample: companies share years, and there are only 16 annual cohorts.
+> - Original tables: `superseded/phase7_results_tables.md`. Corrected rerun: `phase8a_target_b_tables.md`.
+
 # Capa 2 Validation — Phase 7 (Target B: forward returns vs. the S&P 500)
 
 Pre-registration: `docs/phase7_preregistration.md` (committed before any

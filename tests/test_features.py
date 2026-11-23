@@ -125,10 +125,45 @@ def test_build_dataset_multiple_tickers():
     assert set(FEATURE_METRICS).issubset(df.columns)
 
 
-def test_build_dataset_skips_failed_tickers_gracefully():
+def test_build_dataset_does_not_hide_failed_tickers():
     from unittest.mock import MagicMock
 
     client = MagicMock()
-    client.get_company_facts.side_effect = Exception("not found")
-    df = build_dataset(["NOPE"], client, as_of_correct=False)
-    assert df.empty
+    client.get_company_facts.side_effect = RuntimeError("not found")
+    with pytest.raises(RuntimeError):
+        build_dataset(["NOPE"], client, as_of_correct=False)
+
+
+# --- regresiones Fase 8a ------------------------------------------------------
+
+import numpy as np
+
+from src.features import LAST_KNOWN_LABEL
+
+
+def _bar_table(roe, margin, start=2015):
+    n = len(roe)
+    return pd.DataFrame(
+        {"net_income": np.array(roe, dtype=float) * 100, "stockholders_equity": [100.0] * n,
+         "gross_profit": np.array(margin, dtype=float) * 100, "revenue": [100.0] * n},
+        index=range(start, start + n),
+    )
+
+
+def test_missing_future_data_excludes_the_label_instead_of_zero():
+    labels = build_target_a_labels(_bar_table([0.2] * 4, [0.5, 0.5, np.nan, 0.5]))
+    assert pd.isna(labels[2015])
+
+
+def test_missing_data_excludes_even_when_another_year_fails():
+    labels = build_target_a_labels(_bar_table([0.2, 0.01, 0.2, 0.2], [0.5, 0.5, np.nan, 0.5]))
+    assert pd.isna(labels[2015])
+
+
+def test_last_known_label_only_covers_years_already_closed():
+    df = build_company_dataset("MSFT", _load_fixture("MSFT"), as_of_correct=False)
+    labels = build_target_a_labels(build_annual_table(_load_fixture("MSFT")))
+    for row in df.itertuples():
+        expected = labels.get(row.fiscal_year - 3, np.nan)  # cubre fy-2, fy-1 y fy
+        got = getattr(row, LAST_KNOWN_LABEL)
+        assert (pd.isna(got) and pd.isna(expected)) or got == expected

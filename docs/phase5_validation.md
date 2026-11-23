@@ -1,3 +1,10 @@
+> ## Correction (Phase 8a)
+>
+> The text below is kept as originally written. These points in it are wrong or unsupported:
+>
+> - A percentile "among 1 peer" carries no information; the MCO example does not show that industry comparison works.
+> - The Excel download was clicked without error; the downloaded file was not opened.
+
 # Layer 1 Validation — Phase 5 (industry percentile + Streamlit app)
 
 ## 1. Scope

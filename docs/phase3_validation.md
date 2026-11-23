@@ -1,3 +1,13 @@
+> ## Correction (Phase 8a)
+>
+> The text below is kept as originally written. These points in it are wrong or unsupported:
+>
+> - Derived total liabilities ignored minority interests. KO FY2023 is 70,223 (10-K: 97,703 − 27,480), not 71,762, so D/E is 2.71, not 2.77.
+> - The "Max is 26" note was wrong for KO: the unknown metric was long-term debt, not interest expense. Both were missing tags, now mapped.
+> - SG&A counted only general and administrative expense for companies that report selling separately (MSFT, GOOGL, META, ORCL, ADBE, CRM, CSCO, NFLX).
+> - Missing R&D is scored green. For JNJ it was a missing tag (10-K FY2022: 14,603), so it was a false green.
+> - The claim that KO has no real peers rests on one `Assets` frame scan; it was not established.
+
 # Layer 1 Validation — Phase 3 (scorer + benchmarks.json)
 
 ## 1. Full 14-metric scorecard, KO FY2023 (hand-checked)

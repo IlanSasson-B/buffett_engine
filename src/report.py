@@ -175,7 +175,7 @@ def build_company_report(
             }
         )
 
-    red_flags = scan_red_flags(ticker, table, price_provider)
+    red_flag_scan = scan_red_flags(ticker, table, price_provider, facts)
     context_warnings = flag_buyback_distortion(row)
 
     return {
@@ -189,7 +189,8 @@ def build_company_report(
             "pct": score_result["pct"],
         },
         "metrics": metric_blocks,
-        "red_flags": red_flags,
+        "red_flags": red_flag_scan["flags"],
+        "checks_not_run": red_flag_scan["not_run"],
         "context_warnings": context_warnings,
     }
 
@@ -247,6 +248,8 @@ def to_excel(report: dict, path: Path | str) -> None:
             start_color=RATING_COLORS.get(flag["severity"], "FFFFFF"), fill_type="solid"
         )
         flags_sheet.cell(row=flags_sheet.max_row, column=2).fill = severity_fill
+    for check in report["checks_not_run"]:
+        flags_sheet.append([check["check"], "NOT RUN", check["reason"]])
     flags_sheet.column_dimensions["C"].width = 80
 
     wb.save(path)
@@ -274,6 +277,9 @@ def to_html(report: dict) -> str:
         f"<li><b>{html.escape(f['flag'])}</b> ({html.escape(f['severity'])}): {html.escape(f['detail'])}</li>"
         for f in report["red_flags"]
     )
+    not_run_items = "".join(
+        f"<li>{html.escape(c['check'])}: {html.escape(c['reason'])}</li>" for c in report["checks_not_run"]
+    )
     warning_items = "".join(f"<li>{html.escape(w)}</li>" for w in report["context_warnings"])
 
     return f"""<!doctype html>
@@ -289,6 +295,8 @@ def to_html(report: dict) -> str:
 </table>
 <h2>Red Flags</h2>
 <ul>{flag_items or '<li>None detected.</li>'}</ul>
+<h2>Checks not run</h2>
+<ul>{not_run_items or '<li>None.</li>'}</ul>
 <h2>Context Warnings</h2>
 <ul>{warning_items or '<li>None.</li>'}</ul>
 <p><small>Generated {html.escape(report['generated_at'])}. This is a business-quality filter, not a buy/sell recommendation.</small></p>

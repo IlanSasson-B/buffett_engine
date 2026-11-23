@@ -21,7 +21,7 @@ from src import metrics
 from src.features import FEATURE_METRICS
 from src.normalizer import build_annual_table, get_original_filing_events, load_tag_map
 from src.prices import PriceProvider, first_on_or_after
-from src.sectors import sector_for_sic
+from src.sectors import sector_for
 
 PE_FEATURE = "earnings_yield"
 HORIZONS_MONTHS = (12, 36, 60)
@@ -183,17 +183,15 @@ def build_panel(
 
     rows: list[dict] = []
     for ticker in tickers:
-        try:
-            facts = edgar_client.get_company_facts(ticker)
-            prices = price_provider.get_daily_history(ticker)
-            sector = sector_for_sic(edgar_client.get_sic(ticker))
-        except Exception:
-            continue
-        rows.extend(
-            build_company_entries(
-                ticker, facts, prices, benchmark, cadence, horizons, sector, tag_map, as_of_cache
-            )
+        facts = edgar_client.get_company_facts(ticker)
+        prices = price_provider.get_daily_history(ticker)
+        sector = sector_for(ticker, edgar_client.get_sic(ticker))
+        entries = build_company_entries(
+            ticker, facts, prices, benchmark, cadence, horizons, sector, tag_map, as_of_cache
         )
+        if not entries:
+            raise ValueError(f"{ticker}: no {cadence} entries — refusing to drop it silently")
+        rows.extend(entries)
     return pd.DataFrame(rows)
 
 

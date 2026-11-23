@@ -2,7 +2,7 @@
 
 Proyecto: motor que recibe un ticker de EE.UU. (NYSE/NASDAQ), descarga 10 años de datos de la SEC, calcula las métricas del libro *Warren Buffett and the Interpretation of Financial Statements*, las compara contra los benchmarks de Buffett y contra la industria, y entrega un veredicto 🟢🟡🔴 con su evolución a 10 años, 5 años, 1 año y 6 meses.
 
-Estado: **diseño. Todavía no hay código ni resultados.** La sección 8 es una plantilla que se llena al ejecutar.
+Estado: Capas 1 y 2 construidas y corregidas en la Fase 8a. Resultados en la sección 8, generados por script.
 
 ---
 
@@ -156,65 +156,63 @@ Para datos tabulares pequeños (cientos o pocos miles de empresas-año), una red
 
 **Gradiente que desaparece (vanishing gradient):** con solo 3 capas el riesgo es bajo. Se mitiga con ReLU/GELU (en lugar de sigmoide/tanh en capas ocultas), inicialización He, normalización por capa y, si se profundizara, conexiones residuales. Se agrega `gradient clipping` (norma máx. 1.0) para el problema contrario, el gradiente explosivo. Se monitorea la norma del gradiente por capa en las primeras épocas para verificarlo.
 
+<!-- phase8a:start -->
 ## 8. Implementation Results & Evaluation
 
-**Pruebas de la Capa 1 (exactitud de datos):** comparado a mano contra el 10-K real de KO, MSFT, AAPL, MCO y WMT — ver `docs/phase1_validation.md` a `docs/phase5_validation.md` para el detalle completo. Revenue, Net Income y Diluted EPS coinciden exactamente (ej. KO FY2023: Revenue $45,754M, Net Income $10,714M, Diluted EPS $2.47, los tres ✅).
+Generado por `python -m scripts.update_brief_results` desde `results/phase8a/`. No editar a mano. La versión anterior de esta sección contenía afirmaciones incorrectas; está en `docs/superseded/brief_section8_original.md` y sus errores en las notas de corrección de `docs/phase1_validation.md` a `phase7_validation.md`.
 
-**Pruebas de la Capa 2 — Target A (fundamentos duraderos, promedio por modelo, 60 empresas / ~900 empresas-año, ver `docs/phase6_validation.md`):**
+### Capa 1 — motor contra los documentos 10-K
 
-| Esquema de validación | Modelo | AUC | Log-loss | Precision@top-decil |
-|---|---|---|---|---|
-| Walk-forward (años nuevos) | Baseline aleatorio | ~0.50 | 0.947 | — |
-| Walk-forward (años nuevos) | Baseline "igual que el año pasado" | — | 1.013 | — |
-| Walk-forward (años nuevos) | Baseline score Buffett (sin ML) | — | 1.096 | — |
-| Walk-forward (años nuevos) | Regresión logística | — | 0.593 | — |
-| Walk-forward (años nuevos) | **LightGBM** | **0.839** | **0.460** | **0.65** |
-| Group K-Fold (empresas nuevas) | **LightGBM** | **0.853** | **0.434** | **0.72** |
+DE, JNJ, KO, WMT, XOM, dos años cada una. **229 de 234 cifras comparables coinciden** al redondeo del 10-K (evidencia por cifra en `docs/phase8a_10k_verification.md`). Los mismos documentos sirvieron para encontrar y corregir errores, así que esto no estima la precisión en otras empresas. No coinciden:
 
-**Criterio de aceptación:** LightGBM superó a los 3 baselines obligatorios en el 100% de los folds (10/10 walk-forward, 5/5 group-k-fold), tanto por AUC como por log-loss — se acepta como modelo principal. La regresión logística también superó a los 3 baselines, aunque por un margen menor que LightGBM.
+| Empresa | Año | Cifra | 10-K (M) | Motor (M) | Estado |
+|---|---|---|---|---|---|
+| WMT | FY2024 | interest_expense | 2,683.0 | 2,259.0 | MISMATCH |
+| WMT | FY2026 | interest_expense | 2,799.0 | 2,318.0 | MISMATCH |
+| DE | FY2016 | long_term_debt | 23,759.7 | — | ENGINE MISSING |
+| DE | FY2025 | cost_of_revenue | 28,159.0 | — | ENGINE MISSING |
+| DE | FY2025 | long_term_debt | 43,544.0 | — | ENGINE MISSING |
 
-### Sesgo de look-ahead (reexpresiones) — medido, no solo teórico
+### Capa 2 — Target A (corrida corregida)
 
-Por pedido explícito del usuario, se corrió el pipeline completo DOS VECES: una con las features "naive" (usa siempre el valor más recientemente reexpresado de cada año fiscal, como en Fases 1-5) y otra con features "as-of-correct" (usa solo los datos públicos en la fecha del 10-K ORIGINAL de cada año, vía `normalizer.build_annual_table(..., as_of=...)`).
+Etiquetas con dato faltante excluidas: 201 de 964 (137 de ellas tenían además un fallo observado en otro año; se excluyen igual, lo que sube la proporción de positivos). Dataset: 630 empresas-año, 56 empresas (sin filas: DIS, EFX, MCD, XOM).
 
-**Valor del sesgo medido** (mismo split train/holdout, mismas 865 empresas-año en ambas variantes, LightGBM):
+| Validación (as-of) | LightGBM AUC | Última etiqueta conocida | Score Buffett | Cumple hoy | Folds ganados por AUC: última etiqueta / Buffett / aleatorio / cumple hoy |
+|---|---|---|---|---|---|
+| Walk-forward, n=337 | 0.826 [0.717, 0.907] | 0.726 [0.612, 0.825] | 0.749 [0.630, 0.847] | 0.823 [0.732, 0.890] | 6/7 / 5/7 / 7/7 / 3/7 |
+| GroupKFold, n=564 | 0.821 [0.731, 0.890] | 0.769 [0.669, 0.852] | 0.772 [0.678, 0.851] | 0.846 [0.780, 0.903] | 3/5 / 2/5 / 5/5 / 2/5 |
+| Holdout (ya visto), n=66 | 0.876 [0.731, 1.000] | 0.893 [0.786, 1.000] | 0.838 [0.673, 1.000] | 0.848 [0.715, 1.000] | 0/1 / 1/1 / 1/1 / 1/1 |
 
-| Métrica (holdout final) | Naive | As-of-correct | Sesgo (naive − as_of) |
-|---|---|---|---|
-| AUC | 0.9271 | 0.9343 | **−0.0072** |
-| Log-loss | 0.2759 | 0.2755 | **+0.0003** |
+Regla de mayoría de folds contra los 3 baselines obligatorios: walk-forward **pasa**, GroupKFold **no pasa**. Diferencias de AUC en walk-forward: contra la última etiqueta conocida 0.100 [-0.030, 0.213]; contra el score Buffett 0.077 [-0.027, 0.182]; contra «cumple hoy» 0.003 [-0.080, 0.069]. La aceptación anunciada en la Fase 6 queda retirada.
 
-**Conclusión:** para Target A, con este universo y este set de features, el sesgo de look-ahead medido es pequeño (ruido de fold, prácticamente despreciable) — y en esta corrida, en la dirección contraria a la esperada (naive salió ligeramente peor, no mejor). Esto NO invalida la preocupación teórica del §9 original (usar datos reexpresados sigue siendo conceptualmente incorrecto para ML), pero sí indica que, empíricamente, la magnitud del problema es modesta para este target y este universo — probablemente porque la mayoría de reexpresiones en los datos de EDGAR son correcciones menores, no reversiones grandes. `as_of_correct=True` se mantiene como el modo CORRECTO por default en `src/features.py`, aun con un efecto medido pequeño.
+### Sesgo de look-ahead (naive − as-of, LightGBM, mismas filas y folds)
 
-### Pruebas de la Capa 2 — Target B (retorno total en exceso del S&P 500)
+| Validación | n | AUC naive | AUC as-of | ΔAUC (sesgo) | Δ log-loss |
+|---|---|---|---|---|---|
+| walk_forward | 337 | 0.867 | 0.826 | 0.041 [0.005, 0.099] | -0.056 [-0.123, -0.011] |
+| holdout | 66 | 0.888 | 0.876 | 0.012 [-0.043, 0.091] | -0.013 [-0.090, 0.075] |
 
-Plan pre-registrado y comprometido en git **antes** de entrenar (`docs/phase7_preregistration.md`). Resultado principal fijado de antemano: horizonte de 12 meses, una entrada por 10-K original (filing + 3 días, precio del primer día hábil en o después), label = tercil del retorno en exceso dentro de la cohorte del año de entrada. Las 5 especificaciones restantes se reportan completas como robustez. Detalle en `docs/phase7_validation.md`; todas las tablas en `docs/phase7_results_tables.md` (generadas del output, sin transcripción a mano).
+Reemplaza el valor de −0.0072, que venía de un holdout sin purgar y sin intervalo.
 
-**Resultado principal (12 meses, entradas anuales, walk-forward con purga por fechas + embargo de 365 días; IC 95% por bootstrap agrupado empresa × año de entrada):**
+### Capa 2 — Target B (corrida corregida, retorno en exceso del S&P 500)
 
-| Modelo | AUC [IC 95%] |
-|---|---|
-| **LightGBM + P/E (principal, calibración sigmoide)** | **0.508 [0.403, 0.623]** |
-| Baseline: solo P/E | 0.546 [0.417, 0.660] |
-| Baseline: score Buffett (sin ML) | 0.475 [0.352, 0.605] |
-| Baseline: aleatorio | 0.556 [0.437, 0.671] |
+| Especificación | Walk-forward AUC | Folds | ΔAUC vs. solo P/E | Folds ganados a solo P/E | Holdout (ya visto) | GroupKFold |
+|---|---|---|---|---|---|---|
+| **annual_12m (principal)** | 0.553 [0.448, 0.645] | 9 | -0.001 [-0.130, 0.124] | 5/9 | 0.398 [0.234, 0.582] | 0.512 [0.432, 0.594] |
+| annual_36m | 0.619 [0.482, 0.757] | 5 | 0.120 [-0.059, 0.285] | 3/5 | 0.538 [0.353, 0.730] | 0.602 [0.479, 0.728] |
+| annual_60m | 0.492 [0.309, 0.685] | 1 | -0.060 [-0.262, 0.138] | 0/1 | 0.448 [0.264, 0.622] | 0.720 [0.584, 0.837] |
+| quarterly_12m | 0.528 [0.451, 0.596] | 10 | -0.070 [-0.140, 0.001] | 0/10 | 0.555 [0.399, 0.715] | 0.533 [0.455, 0.610] |
+| quarterly_36m | 0.594 [0.483, 0.709] | 6 | 0.066 [-0.046, 0.189] | 4/6 | 0.591 [0.397, 0.771] | 0.660 [0.551, 0.773] |
+| quarterly_60m | 0.595 [0.429, 0.764] | 1 | 0.024 [-0.163, 0.231] | 1/1 | 0.503 [0.344, 0.653] | 0.717 [0.581, 0.832] |
 
-- LightGBM vs. solo P/E: ΔAUC −0.038 [−0.201, +0.138]. Con vs. sin P/E: −0.004 [−0.044, +0.038].
-- Bootstrap por cohortes (sensibilidad): 0.508 [0.450, 0.582]. Holdout final (entradas 2024–2025): 0.400 [0.205, 0.593].
-- **Criterio de aceptación: NO se acepta.** No supera al baseline de solo P/E (3 de 7 folds).
-- **Ojo con la regla de folds del §6.3:** LightGBM "gana" en log-loss 7/7 contra el score Buffett y el aleatorio, pero solo porque está calibrado y predice cerca de 0.5, mientras esos baselines no son probabilidades. El AUC, que mide si ordena ganadoras arriba de perdedoras, no muestra diferencia. Para targets de retorno, la regla debería aplicarse sobre AUC o con todos los baselines calibrados.
-
-**Robustez (AUC del modelo principal):** en ninguna especificación una prueba ordenada en el tiempo (walk-forward u holdout) da un intervalo que excluya 0.5. A 36 y 60 meses, GroupKFold ("empresas nuevas") da 0.73–0.76, pero es casi seguro una fuga temporal: entrena con otras empresas de los **mismos años**, y con ventanas solapadas aprende qué tipo de empresa ganó en cada época. Saber solo la tasa de éxito de cada sector en la muestra ya alcanza 0.70–0.74 en GroupKFold, mientras que el modelo entrenado solo con años anteriores llega a 0.46–0.59 en el holdout. Para targets de retorno, solo cuenta la validación ordenada en el tiempo. A 60 meses no hay folds walk-forward válidos: la purga (60 meses + 365 días) deja la primera prueba posible dentro del holdout.
-
-**Precio de entrada para el P/E:** Yahoo entrega precios ya ajustados por splits posteriores; el EPS del 10-K está en la base de acciones de su fecha. Se des-ajusta el precio al realmente negociado (AAPL nov-2019: $255.82, no $64). Sin esta corrección el P/E habría salido errado por un factor de 4 (AAPL) a 40+ (NVDA).
-
-**Conclusión:** con este universo (59 empresas sobrevivientes) y estas features, el Target B no muestra señal predictiva medible a 12 meses, ni una ventaja robusta a 36 o 60 meses. Esto es más débil que la "señal modesta" que anticipaba el §11, y probablemente **todavía optimista**, por el sesgo de supervivencia del §9. La Capa 1 (el producto) no depende de esto: sigue siendo un filtro de calidad de negocio, no un predictor de retornos.
+Todas las tablas: `docs/phase8a_target_a_tables.md`, `docs/phase8a_target_b_tables.md`, `docs/phase8a_scorecards.md`.
+<!-- phase8a:end -->
 
 ## 9. Observaciones clave, análisis de error y limitaciones
 
 **Limitaciones esperadas (de diseño):**
 - **Etiquetas XBRL inconsistentes:** la misma métrica puede venir con tags distintos según la empresa. Es la principal fuente de errores de la Capa 1.
-- **Sesgo de supervivencia — LIMITACIÓN ABIERTA, no resuelta.** Las 60 empresas del universo de la Capa 2 (Target A y B) existen hoy; el modelo nunca ve una empresa que quebró, fue absorbida o salió de bolsa. Para Target B se intentó agregar empresas deslistadas (Monsanto, Whole Foods, Time Warner, RadioShack, Bed Bath & Beyond, Sears): EDGAR sí conserva sus 10-K completos (ej. Monsanto, CIK 1110783), pero `yfinance` devuelve **cero** historia de precios para todas, así que no se puede calcular su retorno ni su etiqueta. Consecuencia: los resultados de Target B probablemente **sobreestiman** qué tan bien cualquier regla distingue ganadoras de perdedoras en el universo histórico real, porque las peores salidas posibles (quiebras, ventas forzadas) no están en la muestra. Resolverlo requiere un proveedor de precios de pago con historia de empresas deslistadas (ver §12).
+- **Sesgo de supervivencia — LIMITACIÓN ABIERTA, no resuelta.** Las 60 empresas del universo de la Capa 2 (Target A y B) existen hoy; el modelo nunca ve una empresa que quebró, fue absorbida o salió de bolsa. Para Target B se intentó agregar empresas deslistadas (Monsanto, Whole Foods, Time Warner, RadioShack, Bed Bath & Beyond, Sears): EDGAR conserva el registro del emisor (comprobado solo para Monsanto, CIK 1110783), pero `yfinance` no devolvió historia de precios para ninguno de los 6 símbolos probados, así que no se puede calcular su retorno ni su etiqueta. El sentido y el tamaño del efecto sobre los resultados no se han medido. Resolverlo requiere un proveedor de precios de pago con historia de empresas deslistadas (ver §12).
 - **Muestra pequeña y dependiente:** los datos de una misma empresa en años consecutivos están correlacionados. El tamaño efectivo de la muestra es menor al número de filas.
 - **Cambios de régimen:** tasas de interés, impuestos (35% a 21% en EE.UU.) y ciclos económicos alteran lo que significa "bueno". Los umbrales de Buffett son fijos y vienen de otra época.
 - **Industrias distintas:** un D/E o un margen bruto razonable en software no lo es en retail. De ahí la comparación por industria.

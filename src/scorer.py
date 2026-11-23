@@ -155,6 +155,11 @@ def score_company(
         value = get_metric_value(row, metric_key)
         peer_average = peer_averages.get(metric_key)
         rating, points = score_metric(metric_key, value, spec, peer_average)
+        # hay R&D reportado pero falta el denominador: no es "sin R&D", es desconocido
+        if metric_key == "rnd_pct_of_gross_profit" and _value_is_missing(value) and not _value_is_missing(
+            row.get("research_and_development")
+        ):
+            rating, points = "unknown", 0
 
         results[metric_key] = {
             "value": value,

@@ -68,6 +68,7 @@ def _synthetic_dataset(n_tickers: int = 6, years: range = range(2010, 2024)) -> 
                     "net_profit_margin": rng.uniform(-0.1, 0.4),
                     "return_on_equity": rng.uniform(-0.2, 0.6),
                     "target_a": float(margin > 0.4),
+                    "last_known_label": float(rng.integers(0, 2)),
                 }
             )
     return pd.DataFrame(rows)
@@ -76,16 +77,17 @@ def _synthetic_dataset(n_tickers: int = 6, years: range = range(2010, 2024)) -> 
 def test_run_cv_evaluation_produces_rows_for_every_model():
     dataset = _synthetic_dataset()
     folds = walk_forward_splits(dataset, min_train_years=5, label_horizon=0, embargo_years=0)
-    results = run_cv_evaluation(
+    results, oof = run_cv_evaluation(
         dataset,
         ["gross_profit_margin", "net_profit_margin", "return_on_equity"],
         folds,
         use_optuna=False,
     )
     assert not results.empty
+    assert len(oof) == sum(len(f.test_index) for f in folds)
     expected_models = {
         "baseline_buffett_score",
-        "baseline_same_as_last_year",
+        "baseline_last_known_label",
         "baseline_random",
         "logistic_regression",
         "lightgbm",
@@ -93,37 +95,32 @@ def test_run_cv_evaluation_produces_rows_for_every_model():
     assert expected_models.issubset(set(results["model"]))
 
 
-def test_summarize_acceptance_true_when_candidate_always_wins():
-    results = pd.DataFrame(
-        [
-            {"fold": "f1", "model": "lightgbm", "log_loss": 0.1},
-            {"fold": "f1", "model": "baseline_random", "log_loss": 0.7},
-            {"fold": "f1", "model": "baseline_buffett_score", "log_loss": 0.5},
-            {"fold": "f1", "model": "baseline_same_as_last_year", "log_loss": 0.6},
-            {"fold": "f2", "model": "lightgbm", "log_loss": 0.2},
-            {"fold": "f2", "model": "baseline_random", "log_loss": 0.7},
-            {"fold": "f2", "model": "baseline_buffett_score", "log_loss": 0.5},
-            {"fold": "f2", "model": "baseline_same_as_last_year", "log_loss": 0.6},
-        ]
+def _results(values: dict[str, list]) -> pd.DataFrame:
+    return pd.DataFrame(
+        [{"fold": f"f{i}", "model": m, "auc": v, "log_loss": 1 - (v or 0)} for m, vs in values.items() for i, v in enumerate(vs)]
     )
-    summary = summarize_acceptance(results)
+
+
+BASE = {"baseline_random": [0.5, 0.5, 0.5], "baseline_buffett_score": [0.6, 0.6, 0.6]}
+
+
+def test_acceptance_compares_auc_fold_by_fold():
+    summary = summarize_acceptance(_results({**BASE, "baseline_last_known_label": [0.7, 0.7, 0.7], "lightgbm": [0.8, 0.8, 0.6]}))
+    assert summary["metric"] == "auc"
+    assert summary["comparisons"]["baseline_last_known_label"] == {"wins": 2, "ties": 0, "folds": 3, "majority": True}
     assert summary["accepted"] is True
 
 
-def test_summarize_acceptance_false_when_candidate_loses_majority():
-    results = pd.DataFrame(
-        [
-            {"fold": "f1", "model": "lightgbm", "log_loss": 0.8},
-            {"fold": "f1", "model": "baseline_random", "log_loss": 0.2},
-            {"fold": "f2", "model": "lightgbm", "log_loss": 0.8},
-            {"fold": "f2", "model": "baseline_random", "log_loss": 0.2},
-        ]
-    )
-    summary = summarize_acceptance(results)
+def test_acceptance_fails_if_any_single_baseline_wins():
+    summary = summarize_acceptance(_results({**BASE, "baseline_last_known_label": [0.9, 0.9, 0.9], "lightgbm": [0.8, 0.8, 0.8]}))
+    assert summary["comparisons"]["baseline_random"]["majority"] is True
     assert summary["accepted"] is False
 
 
-def test_summarize_acceptance_missing_candidate_model():
-    results = pd.DataFrame([{"fold": "f1", "model": "baseline_random", "log_loss": 0.5}])
-    summary = summarize_acceptance(results)
-    assert summary["accepted"] is False
+def test_ties_and_undefined_folds_do_not_count_as_wins():
+    summary = summarize_acceptance(_results({**BASE, "baseline_last_known_label": [0.8, 0.8, None], "lightgbm": [0.8, 0.9, 0.9]}))
+    assert summary["comparisons"]["baseline_last_known_label"] == {"wins": 1, "ties": 1, "folds": 2, "majority": False}
+
+
+def test_missing_baseline_is_not_accepted():
+    assert summarize_acceptance(_results({"lightgbm": [0.9]}))["accepted"] is False

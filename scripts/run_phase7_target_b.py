@@ -1,5 +1,9 @@
 """Corre Target B completo según docs/phase7_preregistration.md.
 
+Corrida CORREGIDA de la Fase 8a: datos corregidos, y walk-forward / GroupKFold
+sobre todo lo anterior al holdout (antes se purgaban contra el holdout sin
+necesidad). El holdout ya se había visto en la Fase 7: no es intocado.
+
 Las 6 especificaciones pasan por el MISMO pipeline; la principal (12 meses,
 entradas anuales) está fijada de antemano y las demás se reportan como
 robustez, completas. Resultados en .cache/phase7/.
@@ -29,7 +33,8 @@ from src.prices import YFinancePriceProvider
 from src.target_b import HORIZONS_MONTHS, build_panel, prepare_spec
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT_DIR = ROOT / ".cache" / "phase7"
+OUT_DIR = ROOT / ".cache" / "phase8a_target_b"
+RESULTS_PATH = ROOT / "results" / "phase8a" / "target_b_results.json"
 UNIVERSE_PATH = ROOT / "config" / "ml_universe.json"
 
 SPECS = [
@@ -103,13 +108,16 @@ def run_spec(spec_df: pd.DataFrame, spec: dict) -> dict:
 
     train_pool, holdout = final_holdout_split_by_date(spec_df, holdout_periods=2)
 
-    wf_folds = walk_forward_splits_by_date(train_pool, min_train_periods=3, embargo_days=365)
-    log(f"{name}: {len(wf_folds)} walk-forward folds")
-    oof_wf, fm_wf = run_folds(train_pool, wf_folds, n_trials=N_TRIALS)
+    # la purga contra el holdout solo aplica al modelo que se evalúa en el holdout
+    before = spec_df[spec_df["entry_year"] < holdout["entry_year"].min()]
 
-    gk_folds = group_kfold_splits(train_pool, n_splits=5)
+    wf_folds = walk_forward_splits_by_date(before, min_train_periods=3, embargo_days=365)
+    log(f"{name}: {len(wf_folds)} walk-forward folds")
+    oof_wf, fm_wf = run_folds(before, wf_folds, n_trials=N_TRIALS)
+
+    gk_folds = group_kfold_splits(before, n_splits=5)
     log(f"{name}: {len(gk_folds)} group-k-fold folds")
-    oof_gk, fm_gk = run_folds(train_pool, gk_folds, n_trials=N_TRIALS)
+    oof_gk, fm_gk = run_folds(before, gk_folds, n_trials=N_TRIALS)
 
     holdout_fold = Fold(name="holdout", train_index=train_pool.index, test_index=holdout.index)
     oof_ho, fm_ho = run_folds(spec_df, [holdout_fold], n_trials=N_TRIALS)
@@ -141,6 +149,7 @@ def run_spec(spec_df: pd.DataFrame, spec: dict) -> dict:
 
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
     tickers = json.loads(UNIVERSE_PATH.read_text(encoding="utf-8"))["tickers"]
     client = EdgarClient()
     prices = YFinancePriceProvider()
@@ -158,7 +167,7 @@ def main() -> None:
         spec_df = prepare_spec(panels[spec["cadence"]], spec["horizon"])
         result = run_spec(spec_df, spec)
         all_results.append(result)
-        (OUT_DIR / "results.json").write_text(json.dumps(all_results, indent=2, default=float), encoding="utf-8")
+        RESULTS_PATH.write_text(json.dumps(all_results, indent=2, default=float), encoding="utf-8")
         log(f"{result['spec']} saved")
 
     log("done")

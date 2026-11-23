@@ -126,33 +126,83 @@ def test_gain_on_sale_inflation_clean_for_small_gain():
     assert check_gain_on_sale_inflation(row, threshold=0.10) is None
 
 
+def _eps(values, ends):
+    return pd.DataFrame({"end": ends, "eps": values}, index=[int(e[:4]) for e in ends])
+
+
+def _daily(close_by_date):
+    index = pd.to_datetime(list(close_by_date))
+    close = pd.Series(list(close_by_date.values()), index=index, dtype=float)
+    return pd.DataFrame({"close": close, "raw_close": close, "adj_close": close})
+
+
+ENDS = ["2021-06-30", "2022-06-30", "2023-06-30"]
+
+
 def test_pe_ratio_flags_above_40():
-    table = pd.DataFrame({"eps_diluted": [1.0, 1.0, 1.0]}, index=[2021, 2022, 2023])
     prices = MagicMock()
-    prices.get_current_price.return_value = 50.0  # P/E = 50
-    prices.get_price_near.return_value = 20.0  # historical P/E = 20
-    result = check_pe_ratio("TEST", table, prices)
-    assert result is not None
+    prices.get_current_price.return_value = 50.0
+    result = check_pe_ratio("TEST", _eps([1.0, 1.0, 1.0], ENDS), _daily(dict.fromkeys(ENDS, 20.0)), prices)
     assert result["flag"] == "pe_above_40"
+    assert "3-year average P/E is 20.0" in result["detail"]
 
 
 def test_pe_ratio_clean_when_reasonable():
-    table = pd.DataFrame({"eps_diluted": [1.0, 1.0, 1.0]}, index=[2021, 2022, 2023])
     prices = MagicMock()
     prices.get_current_price.return_value = 15.0
-    prices.get_price_near.return_value = 15.0
-    assert check_pe_ratio("TEST", table, prices) is None
+    assert check_pe_ratio("TEST", _eps([1.0] * 3, ENDS), _daily(dict.fromkeys(ENDS, 15.0)), prices) is None
 
 
 def test_pe_ratio_none_when_no_price_available():
-    table = pd.DataFrame({"eps_diluted": [1.0]}, index=[2023])
     prices = MagicMock()
     prices.get_current_price.return_value = None
-    assert check_pe_ratio("TEST", table, prices) is None
+    assert check_pe_ratio("TEST", _eps([1.0], ENDS[:1]), _daily({ENDS[0]: 1.0}), prices) is None
+
+
+def test_pe_history_uses_the_fiscal_close_not_december():
+    # cierre en junio a 10; el 31 de diciembre vale 100: no debe usarse
+    prices = MagicMock()
+    prices.get_current_price.return_value = 16.0
+    daily = _daily({"2023-06-30": 10.0, "2023-12-29": 100.0})
+    result = check_pe_ratio("TEST", _eps([1.0], ["2023-06-30"]), daily, prices)
+    assert result["flag"] == "pe_above_own_average"
+
+
+def test_lookback_counts_fiscal_years_not_available_rows():
+    table = pd.DataFrame(
+        {"goodwill_impairment": [500.0, None, None, None, None], "net_income": [1000.0] * 5}, index=range(2019, 2024)
+    )
+    assert check_goodwill_impairment(table, lookback=3) is None  # el castigo fue en 2019
+
+
+def test_split_adjusted_eps_uses_one_share_basis():
+    from src.eps import split_adjusted_eps
+
+    facts = {"facts": {"us-gaap": {"EarningsPerShareDiluted": {"units": {"USD/shares": [
+        {"form": "10-K", "start": "2022-01-01", "end": "2022-12-31", "filed": "2023-02-01", "val": 4.5},
+        {"form": "10-K", "start": "2023-01-01", "end": "2023-12-31", "filed": "2024-03-15", "val": 1.6},
+    ]}}}}}
+    index = pd.to_datetime(["2023-02-01", "2024-02-26", "2024-03-15"])
+    daily = pd.DataFrame({"close": [50.0, 60.0, 61.0], "raw_close": [150.0, 60.0, 61.0]}, index=index)
+    eps = split_adjusted_eps(facts, daily)
+    assert eps["eps"].round(3).to_dict() == {2022: 1.5, 2023: 1.6}  # sube; no cae de 4.5 a 1.6
+
+
+def test_checks_without_data_are_reported_as_not_run():
+    table = pd.DataFrame({"net_income": [1.0], "eps_diluted": [1.0]}, index=[2023])
+    result = scan_red_flags("TEST", table, price_provider=None)
+    assert {c["check"] for c in result["not_run"]} == {"eps_no_clear_pattern", "pe_ratio"}
+
+
+def test_price_errors_are_reported_not_swallowed():
+    prices = MagicMock()
+    prices.get_daily_history.side_effect = RuntimeError("network down")
+    result = scan_red_flags("TEST", pd.DataFrame({"net_income": [1.0]}, index=[2023]), prices, {"facts": {}})
+    assert all("network down" in c["reason"] for c in result["not_run"])
 
 
 def test_scan_red_flags_empty_table_returns_empty_list():
-    assert scan_red_flags("TEST", pd.DataFrame()) == []
+    assert scan_red_flags("TEST", pd.DataFrame()) == {"flags": [], "not_run": []}
 
 
 def test_scan_red_flags_real_ko_data_no_false_goodwill_alarm():
@@ -162,7 +212,7 @@ def test_scan_red_flags_real_ko_data_no_false_goodwill_alarm():
     with open(path, encoding="utf-8") as fh:
         facts = json.load(fh)
     table = build_annual_table(facts)
-    flags = scan_red_flags("KO", table, price_provider=None)
+    flags = scan_red_flags("KO", table, price_provider=None)["flags"]
     flag_names = [f["flag"] for f in flags]
     # el fix de materialidad debe evitar que el impairment de $6-14M de KO dispare la alerta
     assert "goodwill_impairment" not in flag_names

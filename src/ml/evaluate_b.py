@@ -78,15 +78,9 @@ def run_folds(dataset: pd.DataFrame, folds: list[Fold], n_trials: int = 8) -> tu
     return oof_all, pd.DataFrame(fold_rows)
 
 
-def fold_majority(fold_metrics: pd.DataFrame, candidate: str = PRIMARY_MODEL) -> dict:
-    """Regla del brief §6.3: ¿el candidato tiene menor log-loss que cada baseline
-    en la mayoría de los folds?"""
-    pivot = fold_metrics.pivot_table(index="fold", columns="model", values="log_loss")
-    out = {}
-    for baseline in BASELINES + ["lightgbm_without_pe", "logistic_regression"]:
-        if baseline == candidate or baseline not in pivot.columns or candidate not in pivot.columns:
-            continue
-        pair = pivot[[candidate, baseline]].dropna()
-        wins = int((pair[candidate] < pair[baseline]).sum())
-        out[baseline] = {"wins": wins, "folds": len(pair), "majority": wins > len(pair) / 2}
-    return out
+def fold_majority(fold_metrics: pd.DataFrame, candidate: str = PRIMARY_MODEL, metric: str = "auc") -> dict:
+    """Folds en que el candidato supera a cada modelo, por AUC."""
+    from src.ml.evaluate import summarize_acceptance
+
+    others = [m for m in MODELS if m != candidate and m in set(fold_metrics["model"])]
+    return summarize_acceptance(fold_metrics, candidate, others, metric)["comparisons"]

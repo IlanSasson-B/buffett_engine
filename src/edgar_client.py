@@ -9,9 +9,11 @@ SEC_USER_AGENT (archivo .env). Nunca se escribe en el código.
 """
 from __future__ import annotations
 
+import json
 import os
 import threading
 import time
+from pathlib import Path
 
 import requests
 from dotenv import load_dotenv
@@ -27,6 +29,25 @@ FRAMES_URL = "https://data.sec.gov/api/xbrl/frames/us-gaap/{tag}/{unit}/{period}
 SUBMISSIONS_URL = "https://data.sec.gov/submissions/CIK{cik:0>10}.json"
 
 MAX_REQUESTS_PER_SECOND = 10
+
+PREDECESSORS_PATH = Path(__file__).resolve().parent.parent / "config" / "cik_predecessors.json"
+
+
+def load_predecessors(path: Path | str = PREDECESSORS_PATH) -> dict[str, list[str]]:
+    with open(path, encoding="utf-8") as fh:
+        return {k: v for k, v in json.load(fh).items() if not k.startswith("_")}
+
+
+def merge_company_facts(current: dict, predecessors: list[dict]) -> dict:
+    """Une observaciones de la empresa actual con las de sus CIK anteriores."""
+    merged = {**current, "facts": {}}
+    for source in [current, *predecessors]:
+        for taxonomy, tags in source.get("facts", {}).items():
+            for tag, body in tags.items():
+                target = merged["facts"].setdefault(taxonomy, {}).setdefault(tag, {"units": {}})
+                for unit, observations in body.get("units", {}).items():
+                    target["units"].setdefault(unit, []).extend(observations)
+    return merged
 
 
 class SecRequestError(RuntimeError):
@@ -115,6 +136,13 @@ class EdgarClient:
 
     def get_company_facts(self, ticker: str) -> dict:
         cik = self.resolve_cik(ticker)
+        current = self._company_facts_by_cik(cik)
+        previous = load_predecessors().get(cik, [])
+        if not previous:
+            return current
+        return merge_company_facts(current, [self._company_facts_by_cik(p) for p in previous])
+
+    def _company_facts_by_cik(self, cik: str) -> dict:
         url = COMPANY_FACTS_URL.format(cik=int(cik))
         return self._cached_get(f"companyfacts:{cik}", "companyfacts", url)
 

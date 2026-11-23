@@ -17,7 +17,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 from src import scorer as scorer_module
-from src.features import FEATURE_METRICS
+from src.features import GROSS_MARGIN_THRESHOLD, LAST_KNOWN_LABEL, ROE_THRESHOLD
 
 optuna.logging.set_verbosity(optuna.logging.WARNING)
 
@@ -179,18 +179,18 @@ def predict_buffett_score_baseline(X: pd.DataFrame, benchmarks: dict | None = No
     return np.array(preds)
 
 
-def predict_same_as_last_year_baseline(
-    full_dataset: pd.DataFrame, test_index: pd.Index
-) -> np.ndarray:
-    """Predicción = la label REAL del año fiscal anterior de la misma empresa
-    (o 0.5 si no hay año anterior en el dataset)."""
-    lookup = full_dataset.set_index(["ticker", "fiscal_year"])["target_a"]
-    preds = []
-    for idx in test_index:
-        row = full_dataset.loc[idx]
-        key = (row["ticker"], row["fiscal_year"] - 1)
-        preds.append(lookup.get(key, 0.5))
-    return np.array(preds, dtype=float)
+def predict_last_known_label_baseline(test_df: pd.DataFrame) -> np.ndarray:
+    """"Igual que el año pasado" SIN fuga: la última etiqueta cuyo horizonte de 3
+    años ya había cerrado (fy-3). 0.5 si no hay ninguna conocida."""
+    return test_df[LAST_KNOWN_LABEL].fillna(0.5).to_numpy(dtype=float)
+
+
+def predict_meets_bar_now_baseline(test_df: pd.DataFrame) -> np.ndarray:
+    """Persistencia simple: ¿cumple HOY ROE y margen? (0.5 si falta alguno)."""
+    roe = test_df["return_on_equity"].astype(float)
+    margin = test_df["gross_profit_margin"].astype(float)
+    meets = ((roe >= ROE_THRESHOLD) & (margin >= GROSS_MARGIN_THRESHOLD)).astype(float)
+    return meets.where(roe.notna() & margin.notna(), 0.5).to_numpy()
 
 
 def predict_random_baseline(n: int, seed: int = RANDOM_SEED) -> np.ndarray:

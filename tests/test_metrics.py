@@ -1,5 +1,4 @@
-"""Tests de src/metrics.py: cifras verificadas a mano contra la fila KO FY2023
-de la tabla anual (ver tests/test_normalizer.py para cómo se obtiene esa fila),
+"""Tests de src/metrics.py: cifras del 10-K de KO FY2023 (docs/phase8a_10k_verification.md),
 más casos sintéticos para la protección contra división por cero.
 """
 from __future__ import annotations
@@ -84,11 +83,10 @@ def test_missing_field_returns_none_not_error(ko_row):
 
 
 def test_total_liabilities_is_derived_when_tag_missing(ko_row):
-    # KO no reporta un tag "Liabilities" directo; normalizer.py lo deriva como
-    # total_assets - stockholders_equity (ver config/xbrl_tag_map.json), así
-    # que total_debt_to_equity SÍ se puede calcular (71,762 / 25,941).
-    assert ko_row["total_liabilities"] == pytest.approx(97703000000 - 25941000000, abs=1)
-    assert metrics.total_debt_to_equity(ko_row) == pytest.approx(71762000000 / 25941000000, abs=1e-6)
+    # 10-K de KO FY2023, balance: Total Assets 97,703 − Total Equity 27,480 (incluye
+    # minoritarios) = 70,223. Con el equity de accionistas (25,941) daba 71,762.
+    assert ko_row["total_liabilities"] == pytest.approx(70_223e6, abs=1)
+    assert metrics.total_debt_to_equity(ko_row) == pytest.approx(70_223 / 25_941, abs=1e-6)
 
 
 # --- Casos sintéticos: división por cero / NaN -------------------------------

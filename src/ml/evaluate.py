@@ -50,81 +50,76 @@ def compute_metrics(y_true: np.ndarray, y_pred_proba: np.ndarray) -> dict:
     return result
 
 
+REQUIRED_BASELINES = ["baseline_buffett_score", "baseline_last_known_label", "baseline_random"]
+EXTRA_BASELINES = ["baseline_meets_bar_now"]
+
+
 def run_cv_evaluation(
     dataset: pd.DataFrame,
     feature_cols: list[str],
     folds: list[Fold],
     use_optuna: bool = True,
     n_trials: int = 10,
-) -> pd.DataFrame:
-    """Corre baselines + logística + LightGBM en cada fold. Devuelve un
-    DataFrame largo: una fila por (fold, model) con sus métricas."""
-    rows = []
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Corre baselines + logística + LightGBM en cada fold.
+
+    Devuelve (métricas por fold y modelo, predicciones fuera de muestra).
+    """
+    rows, oof_frames = [], []
 
     for fold in folds:
         train_df = dataset.loc[fold.train_index]
         test_df = dataset.loc[fold.test_index]
-
         X_train, y_train = train_df[feature_cols], train_df["target_a"]
         X_test, y_test = test_df[feature_cols], test_df["target_a"]
-        if y_train.nunique() < 2 or len(X_test) == 0:
+        if y_train.nunique() < 2 or test_df.empty:
             continue
 
         predictions = {
             "baseline_buffett_score": train_module.predict_buffett_score_baseline(X_test),
-            "baseline_same_as_last_year": train_module.predict_same_as_last_year_baseline(
-                dataset, fold.test_index
-            ),
+            "baseline_last_known_label": train_module.predict_last_known_label_baseline(test_df),
+            "baseline_meets_bar_now": train_module.predict_meets_bar_now_baseline(test_df),
             "baseline_random": train_module.predict_random_baseline(len(X_test)),
         }
+        logistic = train_module.train_logistic_baseline(X_train, y_train)
+        predictions["logistic_regression"] = logistic.predict_proba(X_test)[:, 1]
+        params = train_module.optuna_search_lightgbm(X_train, y_train, n_trials=n_trials) if use_optuna else None
+        lgbm = train_module.train_lightgbm(X_train, y_train, params=params)
+        predictions["lightgbm"] = lgbm.predict_proba(X_test)[:, 1]
+        train_auc = roc_auc_score(y_train, lgbm.predict_proba(X_train)[:, 1])
 
-        logistic_model = train_module.train_logistic_baseline(X_train, y_train)
-        predictions["logistic_regression"] = logistic_model.predict_proba(X_test)[:, 1]
+        oof = test_df[["ticker", "fiscal_year", "target_a"]].copy()
+        oof["fold"] = fold.name
+        for name, preds in predictions.items():
+            oof[name] = preds
+            rows.append({"fold": fold.name, "model": name, "n_train": len(train_df), "train_auc": train_auc,
+                         **compute_metrics(y_test.values, preds)})
+        oof_frames.append(oof)
 
-        if use_optuna:
-            best_params = train_module.optuna_search_lightgbm(X_train, y_train, n_trials=n_trials)
-        else:
-            best_params = None
-        lgbm_model = train_module.train_lightgbm(X_train, y_train, params=best_params)
-        predictions["lightgbm"] = lgbm_model.predict_proba(X_test)[:, 1]
-
-        # brecha train/validación del modelo principal, para el criterio de aceptación
-        train_preds = lgbm_model.predict_proba(X_train)[:, 1]
-        train_auc = roc_auc_score(y_train, train_preds) if y_train.nunique() > 1 else None
-
-        for model_name, preds in predictions.items():
-            metrics = compute_metrics(y_test.values, preds)
-            metrics.update({"fold": fold.name, "model": model_name, "train_auc": train_auc})
-            rows.append(metrics)
-
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows), (pd.concat(oof_frames) if oof_frames else pd.DataFrame())
 
 
-def summarize_acceptance(results: pd.DataFrame, candidate_model: str = "lightgbm") -> dict:
-    """¿Supera `candidate_model` a los 3 baselines en la MAYORÍA de los folds
-    (por log-loss, menor es mejor — funciona incluso en folds de una sola
-    clase donde AUC no está definido)?"""
-    baselines = ["baseline_buffett_score", "baseline_same_as_last_year", "baseline_random"]
-    pivot = results.pivot_table(index="fold", columns="model", values="log_loss")
+def summarize_acceptance(
+    results: pd.DataFrame, candidate_model: str = "lightgbm", baselines: list[str] | None = None, metric: str = "auc"
+) -> dict:
+    """¿Supera `candidate_model` a cada baseline en la MAYORÍA de los folds?
 
-    if candidate_model not in pivot.columns:
-        return {"accepted": False, "reason": f"{candidate_model} no corrió en ningún fold"}
+    Por AUC: el log-loss castiga a los baselines que no son probabilidades y daba
+    una victoria engañosa. Un empate no es victoria; los folds sin AUC definido
+    (una sola clase) no cuentan. Se acepta solo si gana a todos los baselines.
+    """
+    baselines = baselines or REQUIRED_BASELINES
+    higher_is_better = metric == "auc"
+    pivot = results.pivot_table(index="fold", columns="model", values=metric)
+    missing = [m for m in [candidate_model, *baselines] if m not in pivot.columns]
+    if missing:
+        return {"accepted": False, "metric": metric, "reason": f"no results for {missing}", "comparisons": {}}
 
     comparisons = {}
     for baseline in baselines:
-        if baseline not in pivot.columns:
-            continue
-        beats = (pivot[candidate_model] < pivot[baseline]).sum()
-        total = pivot[[candidate_model, baseline]].dropna().shape[0]
-        comparisons[baseline] = {"beats": int(beats), "total": int(total)}
-
-    majority_wins = sum(
-        1 for c in comparisons.values() if c["total"] > 0 and c["beats"] / c["total"] > 0.5
-    )
-
-    return {
-        "accepted": majority_wins == len(comparisons) and len(comparisons) > 0,
-        "comparisons": comparisons,
-        "n_baselines_beaten_in_majority_of_folds": majority_wins,
-        "n_baselines_total": len(comparisons),
-    }
+        pair = pivot[[candidate_model, baseline]].dropna()
+        diff = pair[candidate_model] - pair[baseline]
+        wins = int((diff > 0).sum() if higher_is_better else (diff < 0).sum())
+        comparisons[baseline] = {"wins": wins, "ties": int((diff == 0).sum()), "folds": len(pair),
+                                 "majority": len(pair) > 0 and wins > len(pair) / 2}
+    return {"accepted": all(c["majority"] for c in comparisons.values()), "metric": metric, "comparisons": comparisons}

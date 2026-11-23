@@ -16,6 +16,11 @@ def load_sic_sectors(path: Path | str = SIC_SECTORS_PATH) -> dict:
         return json.load(fh)
 
 
+def sector_for(ticker: str, sic: str | int | None, mapping: dict | None = None) -> str:
+    mapping = mapping or load_sic_sectors()
+    return mapping.get("ticker_overrides", {}).get(ticker) or sector_for_sic(sic, mapping)
+
+
 def sector_for_sic(sic: str | int | None, mapping: dict | None = None) -> str:
     mapping = mapping or load_sic_sectors()
     if sic is None or str(sic).strip() == "":

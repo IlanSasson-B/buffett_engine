@@ -49,6 +49,14 @@ def first_on_or_after(
     return first_date, float(after.iloc[0])
 
 
+def split_factor_after(daily: pd.DataFrame, when: pd.Timestamp) -> float | None:
+    """Producto de los splits posteriores a `when` (1.0 si no hubo)."""
+    after = daily[daily.index >= when]
+    if after.empty or after["close"].iloc[0] == 0:
+        return None
+    return float(after["raw_close"].iloc[0] / after["close"].iloc[0])
+
+
 class PriceProvider(ABC):
     """Interfaz que cualquier fuente de precios debe implementar."""
 
@@ -66,8 +74,8 @@ class PriceProvider(ABC):
 
     @abstractmethod
     def get_daily_history(self, ticker: str) -> pd.DataFrame:
-        """Historia diaria completa con columnas `adj_close` (splits + dividendos,
-        para retornos totales) y `raw_close` (precio realmente negociado, para P/E)."""
+        """Historia diaria completa: `adj_close` (splits + dividendos, para retornos
+        totales), `close` (solo splits) y `raw_close` (precio realmente negociado)."""
 
     def get_price_near(self, ticker: str, target_date: date, window_days: int = 10) -> float | None:
         """Precio de cierre más cercano a `target_date` (± `window_days`)."""
@@ -134,23 +142,24 @@ class YFinancePriceProvider(PriceProvider):
         return closes
 
     def get_daily_history(self, ticker: str) -> pd.DataFrame:
-        cache_key = f"price:daily:{ticker.upper()}"
+        cache_key = f"price:daily_v2:{ticker.upper()}"
         cached = self.cache.get(cache_key)
         if cached is not None:
             return pd.DataFrame(
-                {"adj_close": cached["adj_close"], "raw_close": cached["raw_close"]},
+                {k: cached[k] for k in ("adj_close", "close", "raw_close")},
                 index=pd.to_datetime(cached["dates"]),
             )
 
         hist = self._ticker(ticker).history(period="max", auto_adjust=False, actions=True)
         if hist.empty or "Close" not in hist.columns:
-            frame = pd.DataFrame(columns=["adj_close", "raw_close"], dtype=float)
+            frame = pd.DataFrame(columns=["adj_close", "close", "raw_close"], dtype=float)
         else:
             hist.index = pd.DatetimeIndex(hist.index).tz_localize(None).normalize()
             splits = hist["Stock Splits"] if "Stock Splits" in hist.columns else pd.Series(dtype=float)
             frame = pd.DataFrame(
                 {
                     "adj_close": hist["Adj Close"],
+                    "close": hist["Close"],
                     "raw_close": unsplit_close(hist["Close"], splits),
                 }
             )
@@ -161,6 +170,7 @@ class YFinancePriceProvider(PriceProvider):
             {
                 "dates": [d.isoformat() for d in frame.index],
                 "adj_close": frame["adj_close"].tolist(),
+                "close": frame["close"].tolist(),
                 "raw_close": frame["raw_close"].tolist(),
             },
         )

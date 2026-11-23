@@ -84,7 +84,8 @@ def test_final_holdout_split_separates_last_n_years():
     dataset = _synthetic_dataset(years=range(2010, 2024))  # 2010..2023
     train, holdout = final_holdout_split(dataset, holdout_years=2)
     assert set(holdout["fiscal_year"]) == {2022, 2023}
-    assert max(train["fiscal_year"]) < min(holdout["fiscal_year"])
+    # purga: 3 años de etiqueta + 1 de embargo antes de 2022
+    assert max(train["fiscal_year"]) == 2018
 
 
 def test_final_holdout_split_falls_back_when_too_few_years():

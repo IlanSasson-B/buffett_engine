@@ -24,3 +24,11 @@ def test_missing_or_unknown_sic_is_other():
     assert sector_for_sic(None) == "Other"
     assert sector_for_sic("") == "Other"
     assert sector_for_sic("9999") == "Other"
+
+
+def test_ticker_overrides_fix_misleading_sics():
+    from src.sectors import sector_for
+
+    assert sector_for("GE", "3600") == "Industrials"
+    assert sector_for("MMM", "3841") == "Industrials"
+    assert sector_for("ABT", "2834") == "Healthcare"

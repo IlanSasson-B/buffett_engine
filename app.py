@@ -81,6 +81,9 @@ def render_report(report: dict, annual_table) -> None:
     else:
         st.success("No additional red flags detected beyond the scored checklist.")
 
+    for check in report.get("checks_not_run", []):
+        st.caption(f"Check not run: {check['check']} ({check['reason']})")
+
     st.subheader("Scorecard")
     for metric in report["metrics"]:
         with st.expander(f"{_rating_badge(metric['rating'])}  {metric['label']} — {metric['formatted_value']}"):

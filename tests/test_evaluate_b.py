@@ -64,14 +64,11 @@ def test_run_folds_ignores_middle_tercile_rows():
     assert oof["label"].notna().all()
 
 
-def test_fold_majority_counts_wins():
+def test_fold_majority_uses_auc_not_log_loss():
     metrics = pd.DataFrame([
-        {"fold": "a", "model": "lightgbm_with_pe", "log_loss": 0.5},
-        {"fold": "a", "model": "baseline_random", "log_loss": 0.9},
-        {"fold": "b", "model": "lightgbm_with_pe", "log_loss": 0.8},
-        {"fold": "b", "model": "baseline_random", "log_loss": 0.7},
-        {"fold": "c", "model": "lightgbm_with_pe", "log_loss": 0.6},
-        {"fold": "c", "model": "baseline_random", "log_loss": 0.9},
+        {"fold": f, "model": m, "auc": auc, "log_loss": ll}
+        for f in "abc"
+        for m, auc, ll in (("lightgbm_with_pe", 0.45, 0.69), ("baseline_random", 0.55, 0.95))
     ])
     out = fold_majority(metrics)
-    assert out["baseline_random"] == {"wins": 2, "folds": 3, "majority": True}
+    assert out["baseline_random"] == {"wins": 0, "ties": 0, "folds": 3, "majority": False}

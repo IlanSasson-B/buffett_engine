@@ -106,3 +106,13 @@ def test_first_on_or_after_never_looks_backward():
 def test_first_on_or_after_respects_max_days():
     series = pd.Series([1.0], index=pd.to_datetime(["2023-04-01"]))
     assert first_on_or_after(series, pd.Timestamp("2023-03-01"), max_days=10) is None
+
+
+def test_split_factor_after_reads_later_splits_only():
+    from src.prices import split_factor_after
+
+    index = pd.to_datetime(["2023-01-03", "2024-02-26"])
+    daily = pd.DataFrame({"close": [50.0, 60.0], "raw_close": [150.0, 60.0]}, index=index)
+    assert split_factor_after(daily, pd.Timestamp("2023-01-01")) == 3.0
+    assert split_factor_after(daily, pd.Timestamp("2024-02-26")) == 1.0
+    assert split_factor_after(daily, pd.Timestamp("2025-01-01")) is None

@@ -1,3 +1,12 @@
+> ## Correction (Phase 8a)
+>
+> The text below is kept as originally written. These points in it are wrong or unsupported:
+>
+> - **No figure here was checked against a 10-K document.** The "10-K Value" column came from memory, so the checkmarks and the phrases "manually verified" and "matches the real 10-Ks" are not evidence.
+> - WMT revenue of 642,637 is net sales. The 10-K's total revenues are 648,125.
+> - "No missing tags were found" was false: e.g. KO long-term debt (FY2024–2025) was missing.
+> - Evidence against the actual 10-K documents is in `phase8a_10k_verification.md`.
+
 # Layer 1 Validation — Phase 1 (edgar_client + normalizer)
 
 Methodology: for each company, the most recently closed fiscal year (10-K

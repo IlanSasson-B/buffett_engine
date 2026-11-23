@@ -18,4 +18,7 @@ Los benchmarks salen de: docs/Buffett_Metrics_Guide.xlsx\
 - El User-Agent de la SEC est\'e1 en el archivo .env (variable SEC_USER_AGENT). Nunca lo pongas en el c\'f3digo.\
 - Escribe pruebas con pytest para cada m\'f3dulo.\
 - Antes de escribir c\'f3digo en cada fase, dame un plan para aprobar.\
-- Al terminar cada fase, haz un commit de git.}
+- Al terminar cada fase, haz un commit de git.\
+- "Verificado" requiere evidencia: enlace a la fuente, secci\'f3n, valor de la fuente y valor del motor. Sin eso no se escribe "verificado", "validado" ni "comprobado a mano".\
+- Los resultados vienen de la salida de un script guardado en el repo. No se transcriben de memoria ni a mano.\
+- No se afloja ninguna tolerancia de un test sin mi aprobaci\'f3n expl\'edcita.}
