@@ -51,19 +51,56 @@
       "ResearchAndDevelopmentExpenseSoftwareExcludingAcquiredInProcessCost"
     ]
   },
+  "depreciation_only": {
+    "kind": "flow",
+    "tags": [
+      "Depreciation"
+    ]
+  },
+  "amortization_intangibles": {
+    "kind": "flow",
+    "tags": [
+      "AmortizationOfIntangibleAssets"
+    ]
+  },
+  "amortization_software": {
+    "kind": "flow",
+    "tags": [
+      "CapitalizedComputerSoftwareAmortization1",
+      "CapitalizedComputerSoftwareAmortization"
+    ]
+  },
   "depreciation_and_amortization": {
     "kind": "flow",
+    "pick": "max",
     "tags": [
       "DepreciationDepletionAndAmortization",
       "DepreciationAmortizationAndAccretionNet",
-      "DepreciationAndAmortization",
-      "Depreciation"
+      "DepreciationAndAmortization"
+    ],
+    "unknown_if_below": [
+      "depreciation_only",
+      "amortization_intangibles"
+    ],
+    "derive_if_missing": [
+      "depreciation_only + amortization_intangibles + amortization_software?",
+      "depreciation_only + amortization_software"
     ]
   },
   "interest_income": {
     "kind": "flow",
     "tags": [
       "InvestmentIncomeInterest"
+    ]
+  },
+  "interest_income_any": {
+    "kind": "flow",
+    "pick": "max",
+    "tags": [
+      "InvestmentIncomeInterest",
+      "InvestmentIncomeInterestAndDividend",
+      "InterestIncomeOther",
+      "InvestmentIncomeNonoperating"
     ]
   },
   "interest_net": {
@@ -89,7 +126,11 @@
     "derive_if_missing": [
       "interest_income - interest_net",
       "interest_expense_debt"
-    ]
+    ],
+    "unknown_if_net": {
+      "net": "interest_net",
+      "income": "interest_income_any"
+    }
   },
   "operating_income": {
     "kind": "flow",

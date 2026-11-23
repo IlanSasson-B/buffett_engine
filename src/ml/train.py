@@ -119,25 +119,51 @@ def train_lightgbm(X_train: pd.DataFrame, y_train: pd.Series, params: dict | Non
     return pipeline
 
 
-def train_lightgbm_calibrated(
-    X_train: pd.DataFrame, y_train: pd.Series, params: dict | None = None, n_folds: int = 3
-):
-    """LightGBM con calibración SIGMOIDE (Platt) — pedida por el usuario sobre
-    la isotónica: con pocos cientos de filas por fold, la isotónica sobreajusta
-    la curva de calibración; la sigmoide solo estima 2 parámetros."""
-    from sklearn.calibration import CalibratedClassifierCV
+class SigmoidCalibrated:
+    """Modelo base + sigmoide (Platt) sobre el logit de su probabilidad.
 
-    params = params or _lightgbm_params(None)
-    base = Pipeline(
-        [
-            ("impute", SimpleImputer(strategy="median")),
-            ("model", LGBMClassifier(objective="binary", random_state=RANDOM_SEED, verbosity=-1, **params)),
-        ]
-    )
-    folds = max(2, min(n_folds, int(y_train.value_counts().min())))
-    calibrated = CalibratedClassifierCV(base, method="sigmoid", cv=folds)
-    calibrated.fit(X_train, y_train)
-    return calibrated
+    `sigmoid=None` = sin calibrar; `status` dice por qué."""
+
+    def __init__(self, base: Pipeline, sigmoid: LogisticRegression | None, status: str):
+        self.base, self.sigmoid, self.status = base, sigmoid, status
+
+    def predict_proba(self, X: pd.DataFrame) -> np.ndarray:
+        raw = self.base.predict_proba(X)
+        return raw if self.sigmoid is None else self.sigmoid.predict_proba(_logit(raw[:, 1]))
+
+
+def _logit(p: np.ndarray) -> np.ndarray:
+    p = np.clip(p, 1e-6, 1 - 1e-6)
+    return np.log(p / (1 - p)).reshape(-1, 1)
+
+
+def train_lightgbm_calibrated(
+    X_train: pd.DataFrame, y_train: pd.Series, inner_folds: list, params: dict | None = None
+) -> SigmoidCalibrated:
+    """LightGBM con calibración SIGMOIDE ajustada en ORDEN TEMPORAL.
+
+    La sigmoide se ajusta con las predicciones fuera de muestra de los folds
+    internos (cada uno entrena con el pasado, purgado, y predice un periodo
+    posterior); antes se usaba un K-fold que mezclaba años. El modelo base se
+    reentrena con todo el train. Queda sin calibrar si no hay folds utilizables
+    o si la pendiente no es positiva (invertiría el orden del modelo).
+    """
+    base = train_lightgbm(X_train, y_train, params)
+    usable = [f for f in inner_folds if y_train.loc[f.train_index].nunique() == 2 and len(f.test_index) > 0]
+    if not usable:
+        return SigmoidCalibrated(base, None, "uncalibrated: no inner folds")
+    oof, truth = [], []
+    for fold in usable:
+        model = train_lightgbm(X_train.loc[fold.train_index], y_train.loc[fold.train_index], params)
+        oof.append(model.predict_proba(X_train.loc[fold.test_index])[:, 1])
+        truth.append(y_train.loc[fold.test_index].to_numpy())
+    truth = np.concatenate(truth)
+    if len(np.unique(truth)) < 2:
+        return SigmoidCalibrated(base, None, "uncalibrated: one class")
+    sigmoid = LogisticRegression(C=1e6, max_iter=2000).fit(_logit(np.concatenate(oof)), truth)
+    if sigmoid.coef_[0, 0] <= 0:
+        return SigmoidCalibrated(base, None, "uncalibrated: non-positive slope")
+    return SigmoidCalibrated(base, sigmoid, "calibrated")
 
 
 def train_single_feature_logistic(X_train: pd.DataFrame, y_train: pd.Series, feature: str) -> Pipeline:

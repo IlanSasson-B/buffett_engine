@@ -38,7 +38,8 @@ def ci(m: dict) -> str:
 
 def model_table(block: dict) -> list[str]:
     boot = block["bootstrap_two_way"]
-    lines = [f"n = {boot['n']} out-of-sample predictions, {block['n_folds']} fold(s).", "",
+    lines = [f"n = {boot['n']} out-of-sample predictions, {block['n_folds']} fold(s). Sigmoid calibration of the primary, per fold: "
+             + ", ".join(f"{k} ×{v}" for k, v in block.get("calibration_status", {}).items()) + ".", "",
              "| Model | AUC [95% CI] | Log-loss | Brier | Precision@top-decile |",
              "|---|---|---|---|---|"]
     for model, label in MODEL_LABELS.items():

@@ -156,12 +156,12 @@ def test_rnd_falls_back_to_absolute_without_peer_data(benchmarks):
 # --- overall_verdict ----------------------------------------------------------
 
 def test_overall_verdict_bands():
-    assert overall_verdict(0.80) == "green"
-    assert overall_verdict(0.75) == "green"
-    assert overall_verdict(0.60) == "yellow"
-    assert overall_verdict(0.50) == "yellow"
-    assert overall_verdict(0.49) == "red"
-    assert overall_verdict(None) == "unknown"
+    assert overall_verdict(0.80, 14) == "green"
+    assert overall_verdict(0.75, 14) == "green"
+    assert overall_verdict(0.60, 14) == "yellow"
+    assert overall_verdict(0.50, 14) == "yellow"
+    assert overall_verdict(0.49, 14) == "red"
+    assert overall_verdict(None, 14) == "insufficient_data"
 
 
 def test_score_company_uses_peer_averages():
@@ -178,9 +178,21 @@ def test_missing_data_is_unknown_for_every_metric(benchmarks):
     result = score_company(pd.Series(dtype=float), benchmarks)
     assert {m["rating"] for m in result["metrics"].values()} == {"unknown"}
     assert len(result["missing_metrics"]) == result["n_metrics"] == 14
-    assert (result["pct"], result["verdict"]) == (None, "unknown")
+    assert (result["pct"], result["verdict"]) == (None, "insufficient_data")
 
 
 def test_reported_zero_rnd_is_still_green(benchmarks):
     row = pd.Series({"research_and_development": 0.0, "gross_profit": 10.0})
     assert score_company(row, benchmarks)["metrics"]["rnd_pct_of_gross_profit"]["rating"] == "green"
+
+
+def test_verdict_requires_ten_rated_metrics():
+    assert overall_verdict(1.0, 9) == "insufficient_data"
+    assert overall_verdict(1.0, 10) == "green"
+
+
+def test_score_company_counts_rated_metrics_for_the_verdict():
+    row = pd.Series({"revenue": 100.0, "gross_profit": 60.0, "net_income": 25.0, "total_assets": 100.0, "stockholders_equity": 60.0})
+    result = score_company(row)
+    assert result["n_metrics"] - len(result["missing_metrics"]) < 10
+    assert result["verdict"] == "insufficient_data" and result["pct"] == 1.0

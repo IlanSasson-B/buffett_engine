@@ -17,7 +17,7 @@ from src.db import ReportHistory
 from src.edgar_client import EdgarClient
 from src.normalizer import build_annual_table
 from src.prices import YFinancePriceProvider
-from src.report import build_company_report, get_metric_series, missing_data_text, to_excel, to_html, to_json
+from src.report import build_company_report, get_metric_series, missing_data_text, score_pct_text, to_excel, to_html, to_json, verdict_text
 
 st.set_page_config(page_title="Buffett Engine", page_icon="📊", layout="wide")
 
@@ -40,7 +40,7 @@ def _get_history() -> ReportHistory:
 
 
 def _rating_badge(rating: str) -> str:
-    return f"{RATING_EMOJI.get(rating, '⚪')} {rating.upper()}"
+    return f"{RATING_EMOJI.get(rating, '⚪')} {verdict_text(rating)}"
 
 
 def _render_metric_trend_chart(annual_table, metric_key: str, label: str) -> None:
@@ -65,7 +65,7 @@ def render_report(report: dict, annual_table) -> None:
         st.header(f"{report['ticker']} — FY{report['fiscal_year']}")
     with header_cols[1]:
         st.metric("Score", f"{report['score']['points']} / {report['score']['max_points']}",
-                   f"{report['score']['pct']:.1%}")
+                   score_pct_text(report))
     with header_cols[2]:
         st.metric("Verdict", _rating_badge(report["verdict"]))
 

@@ -25,9 +25,11 @@ MODELS = [PRIMARY_MODEL, "lightgbm_without_pe", "logistic_regression", *BASELINE
 
 def fit_predict_all(
     train_df: pd.DataFrame, test_df: pd.DataFrame, seed: int, n_trials: int = 8
-) -> dict[str, np.ndarray]:
-    """Entrena todo en `train_df` y predice probabilidades de label=1 en `test_df`."""
+) -> tuple[dict[str, np.ndarray], dict[str, str]]:
+    """Entrena todo en `train_df`; devuelve probabilidades de label=1 en `test_df`
+    y, por modelo calibrado, si la calibración se pudo ajustar."""
     y_train = train_df["label"]
+    status: dict[str, str] = {}
     preds: dict[str, np.ndarray] = {}
 
     preds["baseline_random"] = train_module.predict_random_baseline(len(test_df), seed=seed)
@@ -43,10 +45,11 @@ def fit_predict_all(
     inner = walk_forward_splits_by_date(train_df, min_train_periods=2)[-N_INNER_FOLDS:]
     for name, cols in (("lightgbm_with_pe", FEATURES_WITH_PE), ("lightgbm_without_pe", FEATURES_WITHOUT_PE)):
         params = train_module.optuna_search_lightgbm(train_df[cols], y_train, inner, n_trials=n_trials)
-        model = train_module.train_lightgbm_calibrated(train_df[cols], y_train, params=params)
+        model = train_module.train_lightgbm_calibrated(train_df[cols], y_train, inner, params=params)
+        status[name] = model.status
         preds[name] = model.predict_proba(test_df[cols])[:, 1]
 
-    return preds
+    return preds, status
 
 
 def run_folds(dataset: pd.DataFrame, folds: list[Fold], n_trials: int = 8) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -64,7 +67,7 @@ def run_folds(dataset: pd.DataFrame, folds: list[Fold], n_trials: int = 8) -> tu
             continue
 
         inner_count = len(walk_forward_splits_by_date(train_df, min_train_periods=2)[-N_INNER_FOLDS:])
-        preds = fit_predict_all(train_df, test_df, train_module.fold_seed(fold.name), n_trials=n_trials)
+        preds, status = fit_predict_all(train_df, test_df, train_module.fold_seed(fold.name), n_trials=n_trials)
 
         oof = test_df[["ticker", "sector", "entry_year", "cohort", "label"]].copy()
         oof["fold"] = fold.name
@@ -72,6 +75,7 @@ def run_folds(dataset: pd.DataFrame, folds: list[Fold], n_trials: int = 8) -> tu
             oof[name] = p
             fold_rows.append(
                 {"fold": fold.name, "model": name, "n_train": len(train_df), "n_inner_folds": inner_count,
+                 "calibration": status.get(name, ""),
                  **compute_metrics(test_df["label"].to_numpy(), p)}
             )
         oof_frames.append(oof)

@@ -22,7 +22,7 @@ from src.industry import compute_percentile, compute_peer_values, find_peer_cand
 from src.normalizer import build_annual_table
 from src.prices import PriceProvider
 from src.red_flags import scan_red_flags
-from src.scorer import flag_buyback_distortion, get_metric_value, load_benchmarks, score_company
+from src.scorer import INSUFFICIENT_DATA, MIN_METRICS_FOR_VERDICT, flag_buyback_distortion, get_metric_value, load_benchmarks, score_company
 
 RATING_COLORS = {
     "green": "C6EFCE",
@@ -200,10 +200,23 @@ def build_company_report(
     }
 
 
+def verdict_text(verdict: str) -> str:
+    return verdict.replace("_", " ").upper()
+
+
+def score_pct_text(report: dict) -> str:
+    pct = report["score"]["pct"]
+    return "N/A" if pct is None else f"{pct:.1%}"
+
+
 def missing_data_text(report: dict) -> str:
     missing = report["missing_data"]
     text = f"{missing['count']} of {missing['total']} metrics without data"
-    return f"{text}: {', '.join(missing['metrics'])}" if missing["count"] else text
+    if missing["count"]:
+        text += f": {', '.join(missing['metrics'])}"
+    if report["verdict"] == INSUFFICIENT_DATA:
+        text += f". No verdict: at least {MIN_METRICS_FOR_VERDICT} metrics with data are required"
+    return text
 
 
 # --- Export formats ------------------------------------------------------------
@@ -220,7 +233,7 @@ def to_excel(report: dict, path: Path | str) -> None:
     summary.append(["Ticker", report["ticker"]])
     summary.append(["Fiscal Year", report["fiscal_year"]])
     summary.append(["Score", f"{report['score']['points']} / {report['score']['max_points']}"])
-    summary.append(["Verdict", report["verdict"].upper()])
+    summary.append(["Verdict", verdict_text(report["verdict"])])
     summary.append(["Generated At", report["generated_at"]])
     summary.append(["Missing data", missing_data_text(report)])
     for row_cells in summary.iter_rows(min_row=1, max_row=4, min_col=1, max_col=1):
@@ -268,8 +281,8 @@ def to_excel(report: dict, path: Path | str) -> None:
 
 
 def _rating_badge_html(rating: str) -> str:
-    emoji = {"green": "\U0001F7E2", "yellow": "\U0001F7E1", "red": "\U0001F534", "unknown": "⚪"}
-    return f'<span style="font-weight:bold">{emoji.get(rating, "")} {html.escape(rating.upper())}</span>'
+    emoji = {"green": "\U0001F7E2", "yellow": "\U0001F7E1", "red": "\U0001F534", "unknown": "⚪", INSUFFICIENT_DATA: "⚪"}
+    return f'<span style="font-weight:bold">{emoji.get(rating, "")} {html.escape(verdict_text(rating))}</span>'
 
 
 def to_html(report: dict) -> str:
@@ -300,7 +313,7 @@ def to_html(report: dict) -> str:
 <body>
 <h1>{html.escape(report['ticker'])} — FY{report['fiscal_year']}</h1>
 <p>Score: {report['score']['points']} / {report['score']['max_points']}
-({report['score']['pct']:.1%}) — Verdict: {_rating_badge_html(report['verdict'])}</p>
+({score_pct_text(report)}) — Verdict: {_rating_badge_html(report['verdict'])}</p>
 <p>{html.escape(missing_data_text(report))}. They are rated unknown and left out of the score.</p>
 <table border="1" cellpadding="6">
 <tr><th>Metric</th><th>Value</th><th>Rating</th><th>Points</th><th>Why Buffett cares</th></tr>

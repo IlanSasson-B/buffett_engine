@@ -128,6 +128,7 @@ def run_spec(spec_df: pd.DataFrame, spec: dict) -> dict:
         fm.to_csv(OUT_DIR / f"{name}_{label}_fold_metrics.csv", index=False)
         result[label] = {
             "n_folds": int(fm["fold"].nunique()) if not fm.empty else 0,
+            "calibration_status": fm[fm["model"] == PRIMARY_MODEL]["calibration"].value_counts().to_dict() if not fm.empty else {},
             "bootstrap_two_way": boot(oof, MODELS, "two_way", COMPARISONS) if not oof.empty else None,
             "precision_at_top_decile": precision_at_decile(oof) if not oof.empty else None,
         }

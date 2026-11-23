@@ -46,7 +46,7 @@ def test_report_has_all_14_metrics(report):
 
 def test_report_score_matches_scorer_output(report):
     assert 0 <= report["score"]["points"] <= report["score"]["max_points"]
-    assert report["verdict"] in {"green", "yellow", "red", "unknown"}
+    assert report["verdict"] in {"green", "yellow", "red", "insufficient_data"}
 
 
 def test_report_includes_buyback_context_warning(report):
@@ -154,3 +154,12 @@ def test_report_states_how_many_metrics_lack_data(report):
     unknown = [m["label"] for m in report["metrics"] if m["rating"] == "unknown"]
     assert (missing["count"], missing["total"], missing["metrics"]) == (len(unknown), 14, unknown)
     assert f"{len(unknown)} of 14 metrics without data" in to_html(report)
+
+
+def test_report_without_enough_data_gives_no_verdict(report, tmp_path):
+    report["verdict"] = "insufficient_data"
+    report["score"]["pct"] = None
+    output = to_html(report)
+    assert "INSUFFICIENT DATA" in output and "No verdict: at least 10 metrics" in output and "(N/A)" in output
+    to_excel(report, tmp_path / "r.xlsx")
+    assert openpyxl.load_workbook(tmp_path / "r.xlsx")["Summary"]["B4"].value == "INSUFFICIENT DATA"

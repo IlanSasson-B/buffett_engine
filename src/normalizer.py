@@ -87,6 +87,28 @@ def _dedupe_best_by_period(observations: list[dict]) -> list[dict]:
     return list(best.values())
 
 
+def _dedupe_max_by_period(observations: list[dict]) -> list[dict]:
+    """Por periodo: la versión más reciente de CADA tag y, entre tags, el mayor
+    valor (un total nunca es menor que su parte: CRM, MCD y TGT etiquetan con un
+    tag de "total" solo una porción de su depreciación)."""
+    latest: dict[tuple, dict] = {}
+    for obs in observations:
+        key = (obs.get("start"), obs.get("end"), obs.get("tag"))
+        if key not in latest or obs.get("filed", "") > latest[key].get("filed", ""):
+            latest[key] = obs
+    best: dict[tuple, dict] = {}
+    for obs in latest.values():
+        key = (obs.get("start"), obs.get("end"))
+        if key not in best or obs["val"] > best[key]["val"]:
+            best[key] = obs
+    return list(best.values())
+
+
+def _dedupe(observations: list[dict], tag_map: dict, metric: str) -> list[dict]:
+    pick_max = tag_map[metric].get("pick") == "max"
+    return _dedupe_max_by_period(observations) if pick_max else _dedupe_best_by_period(observations)
+
+
 def _add_component(observations: list[dict], component: dict, filed_from: str) -> list[dict]:
     """Suma a cada observación el componente del MISMO filing y periodo."""
     extra = {(o.get("start"), o.get("end"), o.get("filed")): o["val"] for o in _unit_values(component)}
@@ -143,7 +165,7 @@ def extract_metric(
 
     rows: list[dict] = []
     seen_keys: set[tuple] = set()
-    for obs in _dedupe_best_by_period(observations):
+    for obs in _dedupe(observations, tag_map, metric):
         end = obs.get("end")
         key = (obs.get("start"), end)
         if key in seen_keys or not end:
@@ -205,6 +227,10 @@ def build_annual_table(
     table.index.name = "fiscal_year"
 
     for metric, spec in tag_map.items():
+        for component in spec.get("unknown_if_below", []):
+            # un "total" menor que uno de sus componentes no es el total
+            if metric in table.columns and component in table.columns:
+                table[metric] = table[metric].mask(table[metric] < table[component])
         expressions = spec.get("derive_if_missing") or []
         for expression in [expressions] if isinstance(expressions, str) else expressions:
             derived = _derive(table, expression)
@@ -213,6 +239,13 @@ def build_annual_table(
             # por fila, no por columna: un tag que existe solo en algunos años
             # no debe impedir derivar los demás
             table[metric] = table[metric].fillna(derived) if metric in table.columns else derived
+
+    for metric, spec in tag_map.items():
+        rule = spec.get("unknown_if_net")
+        if rule and {metric, rule["net"], rule["income"]} <= set(table.columns):
+            # igual al interés neto habiendo ingreso por intereses: no es el bruto
+            is_net = (table[metric].abs() == table[rule["net"]].abs()) & (table[rule["income"]].fillna(0) != 0)
+            table[metric] = table[metric].mask(is_net)
 
     return table
 
@@ -343,7 +376,7 @@ def extract_quarterly_metric(company_facts: dict, metric: str, tag_map: dict) ->
     annual_totals = [o for o, days in durations if o.get("form") == "10-K" and 300 <= days <= 400]
 
     rows: list[dict] = []
-    for obs in _dedupe_best_by_period(discrete_quarters):
+    for obs in _dedupe(discrete_quarters, tag_map, metric):
         rows.append(
             {
                 "fiscal_year": fiscal_year_of(obs["end"]),
@@ -365,7 +398,7 @@ def extract_quarterly_metric(company_facts: dict, metric: str, tag_map: dict) ->
         if current is None or obs.get("filed", "") > current.get("filed", ""):
             cumulative_by_key[key] = obs
 
-    for annual in _dedupe_best_by_period(annual_totals):
+    for annual in _dedupe(annual_totals, tag_map, metric):
         cumulative = cumulative_by_key.get((annual["start"], annual["tag"]))
         if cumulative is None:
             continue

@@ -23,6 +23,10 @@ from src import metrics
 
 BENCHMARKS_PATH = Path(__file__).resolve().parent.parent / "config" / "benchmarks.json"
 
+# mínimo de métricas con dato para emitir veredicto (decisión del usuario, 8a)
+MIN_METRICS_FOR_VERDICT = 10
+INSUFFICIENT_DATA = "insufficient_data"
+
 POINTS = {"green": 2, "yellow": 1, "red": 0, "unknown": 0}
 
 
@@ -117,9 +121,10 @@ def get_metric_value(row: pd.Series, metric_key: str) -> float | None:
     return row.get(metric_key) if metric_key in row.index else None
 
 
-def overall_verdict(pct: float | None) -> str:
-    if pct is None:
-        return "unknown"
+def overall_verdict(pct: float | None, n_rated: int) -> str:
+    """Sin veredicto si hay menos de MIN_METRICS_FOR_VERDICT métricas con dato."""
+    if pct is None or n_rated < MIN_METRICS_FOR_VERDICT:
+        return INSUFFICIENT_DATA
     if pct >= 0.75:
         return "green"
     if pct >= 0.50:
@@ -169,7 +174,7 @@ def score_company(
         "total_points": total_points,
         "max_points": max_points,
         "pct": pct,
-        "verdict": overall_verdict(pct),
+        "verdict": overall_verdict(pct, len(results) - len(missing)),
         "missing_metrics": missing,
         "n_metrics": len(results),
     }

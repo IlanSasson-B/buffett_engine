@@ -303,3 +303,55 @@ def test_net_income_available_to_common_is_the_last_resort():
     # AVGO: descuenta dividendos preferentes; la utilidad consolidada tiene prioridad
     both = _facts(NetIncomeLossAvailableToCommonStockholdersBasic=[_obs(2663, "2024-02-01")], ProfitLoss=[_obs(2960, "2024-02-01")])
     assert build_annual_table(both).loc[2023, "net_income"] == 2960
+
+
+# --- Última ronda 8a: reglas generales de depreciación e intereses -------------
+
+def _da(facts):
+    table = build_annual_table(facts)
+    return table["depreciation_and_amortization"].get(2023) if "depreciation_and_amortization" in table.columns else None
+
+
+def _missing(value):
+    return value is None or value != value
+
+
+def test_depreciation_uses_the_largest_total_tag():
+    facts = _facts(DepreciationDepletionAndAmortization=[_obs(457, "2025-02-01")], DepreciationAndAmortization=[_obs(2097, "2024-02-01")])
+    assert _da(facts) == 2097
+
+
+def test_depreciation_max_compares_latest_version_of_each_tag():
+    facts = _facts(DepreciationAndAmortization=[_obs(500, "2024-02-01"), _obs(400, "2025-02-01")])
+    assert _da(facts) == 400  # reexpresión a la baja: manda la última versión del mismo tag
+
+
+def test_depreciation_total_smaller_than_its_component_is_unknown():
+    # CSCO FY2026: "total" 700 < amortización de intangibles 916 (10-K: 2,540)
+    facts = _facts(DepreciationDepletionAndAmortization=[_obs(700, "2024-02-01")], AmortizationOfIntangibleAssets=[_obs(916, "2024-02-01")])
+    assert _missing(_da(facts))
+
+
+def test_depreciation_is_summed_from_its_components():
+    # TXN FY2025: 1,918 + 81; ORCL FY2026: 7,623 + 1,671
+    assert _da(_facts(Depreciation=[_obs(1918, "2024-02-01")], CapitalizedComputerSoftwareAmortization1=[_obs(81, "2024-02-01")])) == 1999
+    assert _da(_facts(Depreciation=[_obs(7623, "2024-02-01")], AmortizationOfIntangibleAssets=[_obs(1671, "2024-02-01")])) == 9294
+
+
+def test_depreciation_alone_is_not_the_total():
+    assert _missing(_da(_facts(Depreciation=[_obs(1918, "2024-02-01")])))
+
+
+def test_interest_equal_to_net_is_unknown_only_with_interest_income():
+    net = dict(InterestExpense=[_obs(100, "2024-02-01")], InterestIncomeExpenseNet=[_obs(-100, "2024-02-01")])
+    with_income = build_annual_table(_facts(**net, InvestmentIncomeInterest=[_obs(30, "2024-02-01")]))
+    assert _missing(with_income["interest_expense"].get(2023))
+    zero = build_annual_table(_facts(**net, InvestmentIncomeInterest=[_obs(0, "2024-02-01")]))
+    assert zero.loc[2023, "interest_expense"] == 100
+    assert build_annual_table(_facts(**net)).loc[2023, "interest_expense"] == 100
+
+
+def test_gross_interest_with_income_and_different_net_is_kept():
+    facts = _facts(InterestExpense=[_obs(130, "2024-02-01")], InterestIncomeExpenseNet=[_obs(-100, "2024-02-01")],
+                   InvestmentIncomeInterest=[_obs(30, "2024-02-01")])
+    assert build_annual_table(facts).loc[2023, "interest_expense"] == 130
