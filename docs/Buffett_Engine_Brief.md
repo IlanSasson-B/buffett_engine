@@ -2,7 +2,7 @@
 
 Proyecto: motor que recibe un ticker de EE.UU. (NYSE/NASDAQ), descarga 10 años de datos de la SEC, calcula las métricas del libro *Warren Buffett and the Interpretation of Financial Statements*, las compara contra los benchmarks de Buffett y contra la industria, y entrega un veredicto 🟢🟡🔴 con su evolución a 10 años, 5 años, 1 año y 6 meses.
 
-Estado: Capas 1 y 2 construidas y corregidas en la Fase 8a. La Capa 1 está cerrada como beta con su tasa de error documentada (no cumplió el criterio prerregistrado). El Target A no fue aceptado: el ML no aporta sobre las reglas simples. La Fase 8b está en pausa. Resultados en la sección 8, generados por script.
+Estado: Capas 1 y 2 construidas y corregidas en la Fase 8a. La Capa 1 está cerrada como beta con su tasa de error documentada (no cumplió el criterio prerregistrado). El Target A no fue aceptado: el ML no aporta sobre las reglas simples. La Fase 8b está en pausa. Resultados en la sección 8, generados por script. La aplicación (`app.py`) está pulida: alcance y errores, encabezado con enlace al 10-K, umbrales y tendencias 10Y/5Y/1Y, historial con versión del motor (`docs/app_notes.md`). La ventana de 6 meses no está en la app: los datos trimestrales no se han comprobado contra los 10-Q.
 
 ---
 

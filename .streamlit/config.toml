@@ -1,0 +1,10 @@
+# Solo esta computadora (sin esto la página queda abierta a la red local) y sin
+# estadísticas de uso. Cambiar `address` cuando se decida el hosting.
+[server]
+address = "localhost"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"

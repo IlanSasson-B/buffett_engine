@@ -54,6 +54,14 @@ class SecRequestError(RuntimeError):
     """Error recuperable en una solicitud a la SEC (HTTP 429/5xx)."""
 
 
+class MissingUserAgent(RuntimeError):
+    """Falta SEC_USER_AGENT en el entorno."""
+
+
+class TickerNotFound(KeyError):
+    """El ticker no está en company_tickers.json."""
+
+
 class RateLimiter:
     """Token bucket simple para no superar ~10 solicitudes/seg a la SEC."""
 
@@ -80,7 +88,7 @@ class EdgarClient:
     def _user_agent(self) -> str:
         user_agent = os.environ.get("SEC_USER_AGENT")
         if not user_agent:
-            raise RuntimeError(
+            raise MissingUserAgent(
                 "SEC_USER_AGENT no está definida. Crea un archivo .env con "
                 "SEC_USER_AGENT='Tu Nombre tu-email@example.com' (ver .env.example)."
             )
@@ -131,7 +139,7 @@ class EdgarClient:
         cik_map = self._load_cik_map()
         cik = cik_map.get(ticker.upper())
         if cik is None:
-            raise KeyError(f"Ticker no encontrado en company_tickers.json: {ticker}")
+            raise TickerNotFound(f"Ticker no encontrado en company_tickers.json: {ticker}")
         return cik
 
     def get_company_facts(self, ticker: str) -> dict:

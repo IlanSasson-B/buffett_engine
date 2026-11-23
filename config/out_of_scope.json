@@ -1,0 +1,10 @@
+{
+  "_comment": "Alcance (brief §1): bancos y aseguradoras fuera. Por código SIC y, porque hay bancos con SIC de otra cosa (GS y MS 6211, AXP y SYF 6199), por depósitos de clientes / activos del último 10-K. Entre los demás SIC 6000-6799 solo se avisa.",
+  "excluded_sic": [
+    {"from": 6000, "to": 6099, "kind": "a bank"},
+    {"from": 6300, "to": 6399, "kind": "an insurance company"}
+  ],
+  "deposits_tag": "Deposits",
+  "deposits_to_assets_min": 0.10,
+  "warning_sic": {"from": 6100, "to": 6799}
+}

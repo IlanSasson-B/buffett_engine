@@ -12,9 +12,28 @@ from __future__ import annotations
 import pandas as pd
 
 from src.eps import split_adjusted_eps
+from src.formatting import format_dollars
 from src.prices import PriceProvider, first_on_or_after
 
 RECENT_YEARS_LOOKBACK = 5
+
+LABELS = {
+    "eps_no_clear_pattern": "Earnings per share without a clear pattern",
+    "retained_earnings_negative": "Negative retained earnings",
+    "retained_earnings_flat_or_declining": "Retained earnings not growing",
+    "operating_cf_below_net_income": "Profit not turning into cash",
+    "investing_cf_recurring_positive": "Recurring cash from selling assets",
+    "recurring_stock_issuance": "Shareholder dilution",
+    "goodwill_impairment": "Goodwill write-down",
+    "net_income_inflated_by_asset_sale": "Profit inflated by asset sales",
+    "pe_above_40": "Very high price/earnings",
+    "pe_above_own_average": "Price/earnings above its own history",
+    "pe_ratio": "Price/earnings ratio",
+}
+
+
+def flag_label(name: str) -> str:
+    return LABELS.get(name) or name.replace("_", " ").capitalize()
 
 
 def _recent(data, n: int):
@@ -56,7 +75,7 @@ def check_retained_earnings_trend(retained_earnings: pd.Series, window: int = 10
         return {
             "flag": "retained_earnings_negative",
             "severity": "red",
-            "detail": f"Retained Earnings is zero or negative (${series.iloc[-1]:,.0f}).",
+            "detail": f"Retained Earnings is zero or negative ({format_dollars(series.iloc[-1])}).",
         }
     if series.iloc[-1] <= series.iloc[0]:
         return {
@@ -64,7 +83,7 @@ def check_retained_earnings_trend(retained_earnings: pd.Series, window: int = 10
             "severity": "yellow",
             "detail": (
                 f"Retained Earnings has not grown over the last {len(series)} years "
-                f"(${series.iloc[0]:,.0f} -> ${series.iloc[-1]:,.0f})."
+                f"({format_dollars(series.iloc[0])} to {format_dollars(series.iloc[-1])})."
             ),
         }
     return None
@@ -183,7 +202,7 @@ def check_gain_on_sale_inflation(row: pd.Series, threshold: float = 0.10) -> dic
             "flag": "net_income_inflated_by_asset_sale",
             "severity": "yellow",
             "detail": (
-                f"Gains on asset sales (${gain:,.0f}) are {abs(gain) / abs(net_income):.0%} of "
+                f"Gains on asset sales ({format_dollars(gain)}) are {abs(gain) / abs(net_income):.0%} of "
                 "reported Net Income — a one-time gain that won't repeat."
             ),
         }
@@ -270,7 +289,9 @@ def scan_red_flags(
             checks.append(check_eps_consistency(eps["eps"]))
             checks.append(check_pe_ratio(ticker, eps, daily, price_provider))
         except Exception as exc:
-            not_run += [{"check": c, "reason": str(exc)} for c in ("eps_no_clear_pattern", "pe_ratio")]
+            reason = str(exc) if isinstance(exc, ValueError) else f"price data could not be used: {exc}"
+            not_run += [{"check": c, "reason": reason} for c in ("eps_no_clear_pattern", "pe_ratio")]
 
-    flags = [c for c in checks if c is not None]
+    flags = [{**c, "label": flag_label(c["flag"])} for c in checks if c is not None]
+    not_run = [{**c, "label": flag_label(c["check"])} for c in not_run]
     return {"flags": flags, "not_run": not_run}

@@ -130,7 +130,7 @@ def test_format_metric_value_percentage():
 
 
 def test_format_metric_value_dollar():
-    assert format_metric_value("free_cash_flow", 9747000000.0) == "$9,747,000,000"
+    assert format_metric_value("free_cash_flow", 9747000000.0) == "$9.75B"
 
 
 def test_format_metric_value_years():

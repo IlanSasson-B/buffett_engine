@@ -77,12 +77,15 @@ class ReportHistory:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._conn = sqlite3.connect(self.db_path, check_same_thread=False)
         self._conn.executescript(_REPORT_HISTORY_SCHEMA)
+        columns = {row[1] for row in self._conn.execute("PRAGMA table_info(report_history)")}
+        if "engine_version" not in columns:  # bases creadas antes de guardar la versión
+            self._conn.execute("ALTER TABLE report_history ADD COLUMN engine_version TEXT")
         self._conn.commit()
 
     def save(self, report: dict) -> int:
         cursor = self._conn.execute(
-            "INSERT INTO report_history (ticker, fiscal_year, generated_at, verdict, score_pct, report_json) "
-            "VALUES (?, ?, ?, ?, ?, ?)",
+            "INSERT INTO report_history (ticker, fiscal_year, generated_at, verdict, score_pct, report_json, engine_version) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
             (
                 report["ticker"],
                 report.get("fiscal_year"),
@@ -90,6 +93,7 @@ class ReportHistory:
                 report.get("verdict"),
                 report.get("score", {}).get("pct"),
                 json.dumps(report, default=str),
+                report.get("engine_version"),
             ),
         )
         self._conn.commit()
@@ -97,11 +101,11 @@ class ReportHistory:
 
     def list_recent(self, limit: int = 20) -> list[dict]:
         rows = self._conn.execute(
-            "SELECT id, ticker, fiscal_year, generated_at, verdict, score_pct "
+            "SELECT id, ticker, fiscal_year, generated_at, verdict, score_pct, engine_version "
             "FROM report_history ORDER BY id DESC LIMIT ?",
             (limit,),
         ).fetchall()
-        columns = ["id", "ticker", "fiscal_year", "generated_at", "verdict", "score_pct"]
+        columns = ["id", "ticker", "fiscal_year", "generated_at", "verdict", "score_pct", "engine_version"]
         return [dict(zip(columns, row)) for row in rows]
 
     def get(self, report_id: int) -> dict | None:

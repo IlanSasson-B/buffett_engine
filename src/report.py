@@ -16,14 +16,17 @@ from openpyxl.styles import Font, PatternFill
 
 from src import metrics as metrics_module
 from src import windows as windows_module
+from src.company import annual_filing
 from src.edgar_client import EdgarClient
 from src.explanations import load_explanations
+from src.formatting import format_dollars
 from src.industry import compute_percentile, compute_peer_values, find_peer_candidates
 from src.coherence import check_coherence, failures
 from src.normalizer import build_annual_table
 from src.prices import PriceProvider
 from src.red_flags import scan_red_flags
 from src.scorer import INSUFFICIENT_DATA, MIN_METRICS_FOR_VERDICT, flag_buyback_distortion, get_metric_value, load_benchmarks, score_company
+from src.version import REPORT_FORMAT, engine_version
 
 MEASURED_ERROR_PATH = Path(__file__).resolve().parent.parent / "config" / "measured_error.json"
 
@@ -98,7 +101,7 @@ def format_metric_value(metric_key: str, value) -> str:
     if metric_key in PERCENTAGE_METRICS:
         return f"{value:.1%}"
     if metric_key in DOLLAR_METRICS:
-        return f"${value:,.0f}"
+        return format_dollars(value)
     if metric_key in YEARS_METRICS:
         return f"{value:.1f} years"
     if metric_key in MULTIPLE_METRICS:
@@ -130,10 +133,52 @@ def _metric_window_stats(annual_table: pd.DataFrame, metric_key: str) -> dict:
     if series.empty:
         return {}
 
+    windows = {
+        "10Y": (10, windows_module.ten_year_window(series)),
+        "5Y": (5, windows_module.five_year_window(series)),
+        "1Y": (2, windows_module.one_year_window(series)),
+    }
+    out = {}
+    for name, (length, stats) in windows.items():
+        # los años que de verdad tienen dato: con huecos, "10Y" no son diez valores
+        years = [int(y) for y in series.tail(length).dropna().index]
+        out[name] = {**stats, "start_year": years[0] if years else None, "end_year": years[-1] if years else None}
+    return out
+
+
+def metric_history(annual_table: pd.DataFrame, metric_key: str, years: int = 10) -> dict[str, float | None]:
+    """Últimos `years` años fiscales de una métrica. Va dentro del reporte para que
+    sus gráficas salgan de las mismas cifras que sus colores."""
+    series = get_metric_series(annual_table, metric_key)
+    if series.empty:
+        return {}
+    recent = series[series.index > series.index.max() - years]
+    return {str(int(year)): None if pd.isna(v) else float(v) for year, v in recent.items()}
+
+
+def format_threshold(metric_key: str, value: float) -> str:
+    """Como la métrica, sin el ".0" de los umbrales redondos (40%, 3 years)."""
+    return format_metric_value(metric_key, value).replace(".0%", "%").replace(".0 years", " years")
+
+
+def metric_thresholds(metric_key: str, spec: dict, peer_average: float | None = None) -> dict:
+    """Umbrales que se aplicaron de verdad (los mismos que src/scorer.py) y su texto."""
+    fmt = lambda v: format_threshold(metric_key, v)
+    special, direction = spec.get("special"), spec.get("direction")
+    if special == "binary_positive":
+        return {"green": 0.0, "red": 0.0, "direction": direction, "text": "Green above $0, red otherwise"}
+    if special == "preferred_stock":
+        text = "Green at $0; any balance is yellow"
+        if peer_average is not None and peer_average > 0:
+            text += f", or red above the industry average ({fmt(peer_average)})"
+        return {"green": 0.0, "red": None, "direction": direction, "text": text}
+    green, red, basis = spec["green"], spec["red"], ""
+    if spec.get("relative_to_industry") and peer_average is not None and peer_average > 0:
+        green, red, basis = 0.5 * peer_average, peer_average, " (relative to industry peers)"
+    better, worse = ("at or above", "below") if direction == "higher_is_better" else ("at or below", "above")
     return {
-        "10Y": windows_module.ten_year_window(series),
-        "5Y": windows_module.five_year_window(series),
-        "1Y": windows_module.one_year_window(series),
+        "green": green, "red": red, "direction": direction,
+        "text": f"Green {better} {fmt(green)}, red {worse} {fmt(red)}, yellow in between{basis}",
     }
 
 
@@ -144,8 +189,9 @@ def build_company_report(
     compute_industry: bool = True,
     benchmarks: dict | None = None,
     explanations: dict | None = None,
+    company: dict | None = None,
 ) -> dict:
-    """Construye el reporte completo para un ticker."""
+    """Construye el reporte completo para un ticker. `company`: de `src.company.load_company`."""
     benchmarks = benchmarks or load_benchmarks()
     explanations = explanations or load_explanations()
 
@@ -203,6 +249,9 @@ def build_company_report(
                 "formatted_value": format_metric_value(metric_key, metric_result["value"]),
                 "rating": metric_result["rating"],
                 "points": metric_result["points"],
+                "category": metric_result["category"],
+                "thresholds": metric_thresholds(metric_key, benchmarks[metric_key], metric_result["used_peer_average"]),
+                "history": metric_history(table, metric_key),
                 "unknown_reason": unknown_reason(metric_key, row, rejected) if metric_result["rating"] == "unknown" else None,
                 "marked_inputs": sorted(marked_figures & set(metrics_module.METRIC_INPUTS.get(metric_key, ()))),
                 "formula": explanation.get("formula"),
@@ -216,8 +265,17 @@ def build_company_report(
     red_flag_scan = scan_red_flags(ticker, table, price_provider, facts)
     context_warnings = flag_buyback_distortion(row)
 
+    profile = None
+    if company is not None:
+        profile = {k: v for k, v in company.items() if k != "filings"}
+        profile["annual_filing"] = annual_filing(company, facts, int(latest_fy))
+
     return {
+        "report_format": REPORT_FORMAT,
+        "engine_version": engine_version(),
         "ticker": ticker.upper(),
+        "company": profile,
+        "industry_compared": bool(compute_industry),
         "fiscal_year": int(latest_fy),
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "verdict": score_result["verdict"],
@@ -241,13 +299,33 @@ def build_company_report(
     }
 
 
+def company_lines(report: dict) -> list[tuple[str, str]]:
+    """Datos de identificación para el encabezado (los que haya)."""
+    company = report.get("company") or {}
+    filing = company.get("annual_filing") or {}
+    lines = [
+        ("Company", company.get("name")),
+        ("Industry", " · ".join(x for x in (company.get("industry"), company.get("sector")) if x)),
+        ("Fiscal year ended", filing.get("period_end")),
+        ("10-K filed", filing.get("filed")),
+        ("10-K" if filing.get("is_document") else "10-K list", filing.get("url")),
+        ("Engine version", report.get("engine_version")),
+    ]
+    return [(label, value) for label, value in lines if value]
+
+
+def company_warnings(report: dict) -> list[str]:
+    company = report.get("company") or {}
+    return [*company.get("warnings", []), *(company.get("annual_filing") or {}).get("warnings", [])]
+
+
 def verdict_text(verdict: str) -> str:
     return verdict.replace("_", " ").upper()
 
 
 def score_pct_text(report: dict) -> str:
     pct = report["score"]["pct"]
-    return "N/A" if pct is None else f"{pct:.1%}"
+    return "N/A" if pct is None or report["verdict"] == INSUFFICIENT_DATA else f"{pct:.1%}"
 
 
 def missing_data_text(report: dict) -> str:
@@ -276,6 +354,10 @@ def to_excel(report: dict, path: Path | str) -> None:
     summary.append(["Score", f"{report['score']['points']} / {report['score']['max_points']}"])
     summary.append(["Verdict", verdict_text(report["verdict"])])
     summary.append(["Generated At", report["generated_at"]])
+    for label, value in company_lines(report):
+        summary.append([label, value])
+    for warning in company_warnings(report):
+        summary.append(["Warning", warning])
     summary.append(["Missing data", missing_data_text(report)])
     for label, reason in report["missing_data"]["reasons"].items():
         summary.append(["Without data", f"{label}: {reason}"])
@@ -314,13 +396,13 @@ def to_excel(report: dict, path: Path | str) -> None:
     for cell in flags_sheet[1]:
         cell.font = Font(bold=True)
     for flag in report["red_flags"]:
-        flags_sheet.append([flag["flag"], flag["severity"].upper(), flag["detail"]])
+        flags_sheet.append([flag.get("label", flag["flag"]), flag["severity"].upper(), flag["detail"]])
         severity_fill = PatternFill(
             start_color=RATING_COLORS.get(flag["severity"], "FFFFFF"), fill_type="solid"
         )
         flags_sheet.cell(row=flags_sheet.max_row, column=2).fill = severity_fill
     for check in report["checks_not_run"]:
-        flags_sheet.append([check["check"], "NOT RUN", check["reason"]])
+        flags_sheet.append([check.get("label", check["check"]), "NOT RUN", check["reason"]])
     flags_sheet.column_dimensions["C"].width = 80
 
     wb.save(path)
@@ -337,7 +419,7 @@ def to_html(report: dict) -> str:
         rows.append(
             f"<tr>"
             f"<td>{html.escape(metric['label'])}{' ⚠ check inputs' if metric['marked_inputs'] else ''}</td>"
-            f"<td>{html.escape(metric['formatted_value'])}</td>"
+            f"<td>{html.escape(metric['formatted_value'])}<br><small>{html.escape(metric['thresholds']['text'])}</small></td>"
             f"<td>{_rating_badge_html(metric['rating'])}</td>"
             f"<td>{metric['points']}</td>"
             f"<td>{html.escape(metric['why_buffett_cares'] or '')}</td>"
@@ -351,19 +433,25 @@ def to_html(report: dict) -> str:
         f"<li>{html.escape(c['check'])} — {html.escape(c['detail'])}</li>" for c in report["data_checks"]
     )
     flag_items = "".join(
-        f"<li><b>{html.escape(f['flag'])}</b> ({html.escape(f['severity'])}): {html.escape(f['detail'])}</li>"
+        f"<li><b>{html.escape(f.get('label', f['flag']))}</b> ({html.escape(f['severity'])}): {html.escape(f['detail'])}</li>"
         for f in report["red_flags"]
     )
     not_run_items = "".join(
-        f"<li>{html.escape(c['check'])}: {html.escape(c['reason'])}</li>" for c in report["checks_not_run"]
+        f"<li>{html.escape(c.get('label', c['check']))}: {html.escape(c['reason'])}</li>" for c in report["checks_not_run"]
     )
-    warning_items = "".join(f"<li>{html.escape(w)}</li>" for w in report["context_warnings"])
+    warning_items = "".join(f"<li>{html.escape(w)}</li>" for w in [*company_warnings(report), *report["context_warnings"]])
+    company_items = "".join(
+        f'<li>{html.escape(label)}: <a href="{html.escape(value)}">{html.escape(value)}</a></li>'
+        if value.startswith("https://") else f"<li>{html.escape(label)}: {html.escape(value)}</li>"
+        for label, value in company_lines(report)
+    )
 
     return f"""<!doctype html>
 <html>
 <head><meta charset="utf-8"><title>Buffett Engine Report — {html.escape(report['ticker'])}</title></head>
 <body>
 <h1>{html.escape(report['ticker'])} — FY{report['fiscal_year']}</h1>
+<ul>{company_items}</ul>
 <p>Score: {report['score']['points']} / {report['score']['max_points']}
 ({score_pct_text(report)}) — Verdict: {_rating_badge_html(report['verdict'])}</p>
 <p>{html.escape(missing_data_text(report))}. They are rated unknown and left out of the score.</p>

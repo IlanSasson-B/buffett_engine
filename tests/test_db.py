@@ -42,3 +42,19 @@ def test_list_recent_orders_newest_first(tmp_path):
 def test_get_missing_id_returns_none(tmp_path):
     history = ReportHistory(db_path=tmp_path / "history.sqlite")
     assert history.get(999) is None
+
+
+def test_database_created_before_engine_versions_is_migrated(tmp_path):
+    import sqlite3
+
+    path = tmp_path / "old.sqlite"
+    conn = sqlite3.connect(path)
+    conn.execute("CREATE TABLE report_history (id INTEGER PRIMARY KEY AUTOINCREMENT, ticker TEXT NOT NULL, fiscal_year INTEGER, "
+                 "generated_at TEXT NOT NULL, verdict TEXT, score_pct REAL, report_json TEXT NOT NULL)")
+    conn.execute("INSERT INTO report_history (ticker, generated_at, report_json) VALUES ('KO', '2026-01-01', '{}')")
+    conn.commit()
+    conn.close()
+    history = ReportHistory(db_path=path)
+    history.save({"ticker": "MCO", "generated_at": "2026-02-01", "engine_version": "beta-1"})
+    assert [r["engine_version"] for r in history.list_recent()] == ["beta-1", None]
+    ReportHistory(db_path=path)  # abrirla otra vez no falla
