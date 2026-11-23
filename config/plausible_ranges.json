@@ -1,0 +1,15 @@
+{
+  "_comment": "Rango plausible de cada razón, fijado antes de ver su distribución. Fuera de rango, o con denominador <= 0 (utilidad, patrimonio, ingreso operativo o utilidad bruta no positivos), la razón no significa lo que mide el umbral de Buffett y pasa a 'desconocido'. Los límites altos son holgados a propósito: buscan errores de datos, no empresas malas.",
+  "gross_profit_margin": {"min": -1, "max": 1, "denominator": "revenue"},
+  "sga_pct_of_gross_profit": {"min": 0, "max": 10, "denominator": "gross_profit"},
+  "rnd_pct_of_gross_profit": {"min": 0, "max": 10, "denominator": "gross_profit"},
+  "depreciation_pct_of_gross_profit": {"min": 0, "max": 10, "denominator": "gross_profit"},
+  "interest_expense_pct_of_operating_income": {"min": 0, "max": 10, "denominator": "operating_income"},
+  "net_profit_margin": {"min": -5, "max": 1, "denominator": "revenue"},
+  "long_term_debt_years_to_pay": {"min": 0, "max": 100, "denominator": "net_income"},
+  "total_debt_to_equity": {"min": 0, "max": 50, "denominator": "stockholders_equity"},
+  "return_on_equity": {"min": -10, "max": 10, "denominator": "stockholders_equity"},
+  "return_on_assets": {"min": -2, "max": 1, "denominator": "total_assets"},
+  "capex_pct_of_net_earnings": {"min": 0, "max": 50, "denominator": "net_income"},
+  "operating_cf_to_net_income": {"min": -50, "max": 50, "denominator": "net_income"}
+}

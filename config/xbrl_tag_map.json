@@ -15,7 +15,8 @@
       "CostOfGoodsAndServicesSold",
       "CostOfGoodsSold",
       "CostOfServices"
-    ]
+    ],
+    "non_negative": true
   },
   "gross_profit": {
     "kind": "flow",
@@ -28,20 +29,23 @@
     "kind": "flow",
     "tags": [
       "SellingAndMarketingExpense"
-    ]
+    ],
+    "non_negative": true
   },
   "general_and_administrative": {
     "kind": "flow",
     "tags": [
       "GeneralAndAdministrativeExpense"
-    ]
+    ],
+    "non_negative": true
   },
   "sga_expense": {
     "kind": "flow",
     "tags": [
       "SellingGeneralAndAdministrativeExpense"
     ],
-    "derive_if_missing": "selling_and_marketing + general_and_administrative"
+    "derive_if_missing": "selling_and_marketing + general_and_administrative",
+    "non_negative": true
   },
   "research_and_development": {
     "kind": "flow",
@@ -49,26 +53,30 @@
       "ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost",
       "ResearchAndDevelopmentExpense",
       "ResearchAndDevelopmentExpenseSoftwareExcludingAcquiredInProcessCost"
-    ]
+    ],
+    "non_negative": true
   },
   "depreciation_only": {
     "kind": "flow",
     "tags": [
       "Depreciation"
-    ]
+    ],
+    "non_negative": true
   },
   "amortization_intangibles": {
     "kind": "flow",
     "tags": [
       "AmortizationOfIntangibleAssets"
-    ]
+    ],
+    "non_negative": true
   },
   "amortization_software": {
     "kind": "flow",
     "tags": [
       "CapitalizedComputerSoftwareAmortization1",
       "CapitalizedComputerSoftwareAmortization"
-    ]
+    ],
+    "non_negative": true
   },
   "depreciation_and_amortization": {
     "kind": "flow",
@@ -85,7 +93,8 @@
     "derive_if_missing": [
       "depreciation_only + amortization_intangibles + amortization_software?",
       "depreciation_only + amortization_software"
-    ]
+    ],
+    "non_negative": true
   },
   "interest_income": {
     "kind": "flow",
@@ -115,7 +124,8 @@
     "tags": [
       "InterestExpenseDebt",
       "InterestAndDebtExpense"
-    ]
+    ],
+    "non_negative": true
   },
   "interest_expense": {
     "kind": "flow",
@@ -130,7 +140,8 @@
     "unknown_if_net": {
       "net": "interest_net",
       "income": "interest_income_any"
-    }
+    },
+    "non_negative": true
   },
   "operating_income": {
     "kind": "flow",
@@ -286,7 +297,8 @@
     "kind": "instant",
     "tags": [
       "PreferredStockValue"
-    ]
+    ],
+    "non_negative": true
   },
   "minority_interest": {
     "kind": "instant",
@@ -362,14 +374,16 @@
       "PaymentsForCapitalImprovements",
       "PaymentsToAcquireProductiveAssets",
       "PaymentsToAcquireOtherPropertyPlantAndEquipment"
-    ]
+    ],
+    "non_negative": true
   },
   "stock_repurchases": {
     "kind": "flow",
     "tags": [
       "PaymentsForRepurchaseOfCommonStock",
       "PaymentsForRepurchaseOfEquity"
-    ]
+    ],
+    "non_negative": true
   },
   "goodwill_impairment": {
     "kind": "flow",

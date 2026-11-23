@@ -46,7 +46,9 @@ def build() -> str:
     c = json.loads((R / "layer1_criterion.json").read_text())
     fig, inp = c["all_figures"], c["metric_inputs"]
     effect = pd.read_csv(R / "round_effect_set4.csv")
-    verdict = "**Criterio cumplido: la Capa 1 se cierra como beta.**" if c["met"] else "**Criterio NO cumplido: la Capa 1 no se cierra como beta.** Era la última ronda; el motor no se cambió después de la medición y la decisión es del usuario."
+    after = json.loads((R / "layer1_criterion_after.json").read_text())
+    verdict = (f"**Capa 1 cerrada como BETA por decisión del usuario, NO como cumplida.** El criterio prerregistrado {'se cumplió' if c['met'] else 'no se cumplió'}. "
+               f"Tasa de error medida (primera pasada ciega): **{fig['wrong_rate']:.1%} de valores equivocados** en todas las cifras, {inp['wrong_rate']:.1%} en las entradas de las 14 métricas, {fig['no_data_rate']:.1%} sin dato, {len(c['color_changes'])} colores cambiados. Cada reporte muestra este aviso (`config/measured_error.json`).")
 
     def row(label, v):
         st = v["status"]
@@ -73,6 +75,7 @@ def build() -> str:
     o += [f"| {w['ticker']} | FY{w['fiscal_year']} | {w['field']} | {m(w['value_10k'])} | {m(w['value_engine'])} | {w['status']} |" for w in c["wrong"]]
     o += ["", "Sin dato: " + ", ".join(f"{w['ticker']} FY{w['fiscal_year']} {w['field']}" for w in c["no_data"]) + ".", "",
           "Efecto de esta ronda sobre las mismas cifras (motor anterior → congelado): " + "; ".join(f"{r.ticker} FY{r.fiscal_year} {r.field}: {m(r.value_engine_before)} → {m(r.value_engine)} (10-K {m(r.value_10k)})" for r in effect.itertuples()) + f". Cifras de intereses cambiadas por la regla de intereses: {int((effect.field == 'interest_expense').sum())}.", "",
+          f"Después de medir se agregó la regla de signo y rango plausible (gasto negativo, razón fuera de rango o con denominador no positivo → desconocido), que corrige los colores de DIS. Recalculado con las mismas empresas, **no es una estimación del error**: {after['all_figures']['wrong']} equivocados, {after['all_figures']['no data']} sin dato, {len(after['color_changes'])} colores cambiados; métricas con dato: " + ", ".join(f"{k} {v}" for k, v in after["rated_metrics"].items()) + " (`docs/phase8a_layer1_criterion_after.md`). Coherencia contable de las 60 empresas: `docs/phase8a_coherence.md`.", "",
           "Tandas anteriores, con las definiciones de entonces (no prerregistradas; «equivocado» = distinto del 10-K):", "",
           "| Grupo | Empresas | Correcto | Sin dato | Valor equivocado | % equivocado | Valor sin línea en el 10-K / no leídas |", "|---|---|---|---|---|---|---|",
           row("Tercera tanda, primera pasada", third), row("Tercera tanda, después de diseñar las reglas con ella", third2),
@@ -93,7 +96,8 @@ def build() -> str:
                  + " / ".join(wins(c[k]) for k in ("baseline_last_known_label", "baseline_buffett_score", "baseline_random", "baseline_meets_bar_now")) + " |")
     wf, gk = a["as_of"]["walk_forward"], a["as_of"]["group_kfold"]
     d = wf["bootstrap"]["comparisons"]
-    o += ["", f"Regla de mayoría de folds contra los 3 baselines obligatorios: walk-forward **{'pasa' if wf['acceptance_required']['accepted'] else 'no pasa'}**, GroupKFold **{'pasa' if gk['acceptance_required']['accepted'] else 'no pasa'}**. Diferencias de AUC en walk-forward: contra la última etiqueta conocida {ci(d['lightgbm - baseline_last_known_label']['auc'])}; contra el score Buffett {ci(d['lightgbm - baseline_buffett_score']['auc'])}; contra «cumple hoy» {ci(d['lightgbm - baseline_meets_bar_now']['auc'])}. Los intervalos de todas esas diferencias y los cambios entre corridas (`results/phase8a/first_rerun`, `second_rerun`, `third_rerun`) muestran que el resultado es inestable; la aceptación anunciada en la Fase 6 queda retirada y la decisión es del usuario.", "",
+    o += ["", f"Regla de mayoría de folds contra los 3 baselines obligatorios: walk-forward **{'pasa' if wf['acceptance_required']['accepted'] else 'no pasa'}**, GroupKFold **{'pasa' if gk['acceptance_required']['accepted'] else 'no pasa'}**. Diferencias de AUC en walk-forward: contra la última etiqueta conocida {ci(d['lightgbm - baseline_last_known_label']['auc'])}; contra el score Buffett {ci(d['lightgbm - baseline_buffett_score']['auc'])}; contra «cumple hoy» {ci(d['lightgbm - baseline_meets_bar_now']['auc'])}. Los intervalos de todas esas diferencias y los cambios entre corridas (`results/phase8a/first_rerun`, `second_rerun`, `third_rerun`, `fourth_rerun`) muestran que el resultado es inestable.", "",
+          f"**Target A NO aceptado (decisión del usuario): el ML no aporta sobre las reglas simples.** La regla «cumple hoy ROE ≥ 15% y margen ≥ 40%», sin entrenar nada, obtiene AUC {wf['bootstrap']['models']['baseline_meets_bar_now']['auc']['estimate']:.3f} contra {wf['bootstrap']['models']['lightgbm']['auc']['estimate']:.3f} del LightGBM en walk-forward y {gk['bootstrap']['models']['baseline_meets_bar_now']['auc']['estimate']:.3f} contra {gk['bootstrap']['models']['lightgbm']['auc']['estimate']:.3f} en GroupKFold. La aceptación anunciada en la Fase 6 queda retirada. Pasar la regla de mayoría de folds no basta: no incluía esa regla simple y las diferencias con los demás baselines incluyen el cero.", "",
           "### Sesgo de look-ahead (naive − as-of, LightGBM, mismas filas y folds)", "",
           "| Validación | n | AUC naive | AUC as-of | ΔAUC (sesgo) | Δ log-loss |", "|---|---|---|---|---|---|"]
     for scheme, b in a["look_ahead_bias"].items():
@@ -101,7 +105,7 @@ def build() -> str:
         o.append(f"| {scheme} | {b['n']} | {b['models']['naive']['auc']['estimate']:.3f} | {b['models']['as_of']['auc']['estimate']:.3f} | {ci(c['auc'])} | {ci(c['log_loss'])} |")
     o += ["", "Reemplaza el valor de −0.0072, que venía de un holdout sin purgar y sin intervalo.", "",
           "### Capa 2 — Target B (corrida corregida, retorno en exceso del S&P 500)", "",
-          "Calibración sigmoide en orden temporal. " + "Folds del modelo principal (walk-forward, especificación principal): " + ", ".join(f"{k} ×{v}" for k, v in next(r for r in json.loads((R / "target_b_results.json").read_text()) if r["primary"])["walk_forward"]["calibration_status"].items()) + ". Corrida anterior: `results/phase8a/third_rerun/`.", "",
+          "Calibración sigmoide en orden temporal. " + "Folds del modelo principal (walk-forward, especificación principal): " + ", ".join(f"{k} ×{v}" for k, v in next(r for r in json.loads((R / "target_b_results.json").read_text()) if r["primary"])["walk_forward"]["calibration_status"].items()) + ". Corridas anteriores: `results/phase8a/third_rerun/` (calibración sin orden temporal) y `fourth_rerun/` (antes de la regla de signo y rango).", "",
           "| Especificación | Walk-forward AUC | Folds | ΔAUC vs. solo P/E | Folds ganados a solo P/E | Holdout (ya visto) | GroupKFold |", "|---|---|---|---|---|---|---|"]
     for r in json.loads((R / "target_b_results.json").read_text()):
         w = r["walk_forward"]

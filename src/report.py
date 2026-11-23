@@ -19,10 +19,42 @@ from src import windows as windows_module
 from src.edgar_client import EdgarClient
 from src.explanations import load_explanations
 from src.industry import compute_percentile, compute_peer_values, find_peer_candidates
+from src.coherence import check_coherence, failures
 from src.normalizer import build_annual_table
 from src.prices import PriceProvider
 from src.red_flags import scan_red_flags
 from src.scorer import INSUFFICIENT_DATA, MIN_METRICS_FOR_VERDICT, flag_buyback_distortion, get_metric_value, load_benchmarks, score_company
+
+MEASURED_ERROR_PATH = Path(__file__).resolve().parent.parent / "config" / "measured_error.json"
+
+
+def measured_error_notice(path: Path | str = MEASURED_ERROR_PATH) -> str:
+    """Aviso de beta con la tasa de error medida contra documentos 10-K."""
+    e = json.loads(Path(path).read_text(encoding="utf-8"))
+    low, high = e["wrong_rate_ci"]
+    return (
+        f"Beta. In the last blind check against 10-K documents ({len(e['companies'])} companies, {e['filings']} filings), "
+        f"{e['wrong_rate']:.1%} of the figures compared were wrong (likely range {low:.1%}–{high:.1%}; "
+        f"{e['wrong_rate_metric_inputs']:.1%} among the inputs of the 14 metrics), {e['no_data_rate']:.1%} were missing, and "
+        f"{e['color_changes']} traffic-light colors changed. "
+        + ("" if e["criterion_met"] else "The accuracy target (at most 2% wrong, no color changes) was not met. ")
+        + "Check any figure you rely on against the filing."
+    )
+
+
+def unknown_reason(metric_key: str, row: pd.Series, rejected_fields: list[str]) -> str:
+    """Por qué una métrica quedó sin dato."""
+    inputs = metrics_module.METRIC_INPUTS.get(metric_key, (metric_key,))
+    negative = [f for f in inputs if f in rejected_fields]
+    if negative:
+        return f"{', '.join(negative).replace('_', ' ')} reported with a negative sign"
+    missing = [f for f in inputs if pd.isna(row.get(f))]
+    if missing:
+        return f"no data for {', '.join(missing).replace('_', ' ')}"
+    func = metrics_module.METRIC_FUNCTIONS.get(metric_key)
+    reason = metrics_module.implausible_reason(metric_key, row, func.raw(row)) if func else None
+    return reason or "cannot be computed"
+
 
 RATING_COLORS = {
     "green": "C6EFCE",
@@ -156,6 +188,10 @@ def build_company_report(
 
     score_result = score_company(row, benchmarks, peer_averages=peer_averages)
 
+    marks = failures(check_coherence(facts, table), int(latest_fy))
+    marked_figures = {figure for figures in marks["figures"] for figure in figures.split(";")}
+    rejected = [f for f, years in table.attrs.get("rejected_sign", {}).items() if int(latest_fy) in years]
+
     metric_blocks = []
     for metric_key, metric_result in score_result["metrics"].items():
         explanation = explanations.get(metric_key, {})
@@ -167,6 +203,8 @@ def build_company_report(
                 "formatted_value": format_metric_value(metric_key, metric_result["value"]),
                 "rating": metric_result["rating"],
                 "points": metric_result["points"],
+                "unknown_reason": unknown_reason(metric_key, row, rejected) if metric_result["rating"] == "unknown" else None,
+                "marked_inputs": sorted(marked_figures & set(metrics_module.METRIC_INPUTS.get(metric_key, ()))),
                 "formula": explanation.get("formula"),
                 "what_it_means": explanation.get("what_it_means"),
                 "why_buffett_cares": explanation.get("why_buffett_cares"),
@@ -192,7 +230,10 @@ def build_company_report(
             "count": len(score_result["missing_metrics"]),
             "total": score_result["n_metrics"],
             "metrics": [explanations.get(k, {}).get("label", k) for k in score_result["missing_metrics"]],
+            "reasons": {b["label"]: b["unknown_reason"] for b in metric_blocks if b["rating"] == "unknown"},
         },
+        "data_checks": marks[["check", "figures", "detail"]].to_dict("records"),
+        "measured_error": measured_error_notice(),
         "metrics": metric_blocks,
         "red_flags": red_flag_scan["flags"],
         "checks_not_run": red_flag_scan["not_run"],
@@ -236,6 +277,11 @@ def to_excel(report: dict, path: Path | str) -> None:
     summary.append(["Verdict", verdict_text(report["verdict"])])
     summary.append(["Generated At", report["generated_at"]])
     summary.append(["Missing data", missing_data_text(report)])
+    for label, reason in report["missing_data"]["reasons"].items():
+        summary.append(["Without data", f"{label}: {reason}"])
+    for check in report["data_checks"]:
+        summary.append(["Figure to check", f"{check['check']}: {check['detail']}"])
+    summary.append(["Measured error", report["measured_error"]])
     for row_cells in summary.iter_rows(min_row=1, max_row=4, min_col=1, max_col=1):
         row_cells[0].font = Font(bold=True)
 
@@ -290,7 +336,7 @@ def to_html(report: dict) -> str:
     for metric in report["metrics"]:
         rows.append(
             f"<tr>"
-            f"<td>{html.escape(metric['label'])}</td>"
+            f"<td>{html.escape(metric['label'])}{' ⚠ check inputs' if metric['marked_inputs'] else ''}</td>"
             f"<td>{html.escape(metric['formatted_value'])}</td>"
             f"<td>{_rating_badge_html(metric['rating'])}</td>"
             f"<td>{metric['points']}</td>"
@@ -298,6 +344,12 @@ def to_html(report: dict) -> str:
             f"</tr>"
         )
 
+    missing_items = "".join(
+        f"<li>{html.escape(label)}: {html.escape(reason)}</li>" for label, reason in report["missing_data"]["reasons"].items()
+    )
+    check_items = "".join(
+        f"<li>{html.escape(c['check'])} — {html.escape(c['detail'])}</li>" for c in report["data_checks"]
+    )
     flag_items = "".join(
         f"<li><b>{html.escape(f['flag'])}</b> ({html.escape(f['severity'])}): {html.escape(f['detail'])}</li>"
         for f in report["red_flags"]
@@ -315,6 +367,11 @@ def to_html(report: dict) -> str:
 <p>Score: {report['score']['points']} / {report['score']['max_points']}
 ({score_pct_text(report)}) — Verdict: {_rating_badge_html(report['verdict'])}</p>
 <p>{html.escape(missing_data_text(report))}. They are rated unknown and left out of the score.</p>
+<ul>{missing_items}</ul>
+<p><b>{html.escape(report['measured_error'])}</b></p>
+<h2>Figures that do not add up</h2>
+<ul>{check_items or '<li>None in the latest fiscal year.</li>'}</ul>
+<h2>Scorecard</h2>
 <table border="1" cellpadding="6">
 <tr><th>Metric</th><th>Value</th><th>Rating</th><th>Points</th><th>Why Buffett cares</th></tr>
 {''.join(rows)}

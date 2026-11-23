@@ -1,7 +1,8 @@
 """Aplica el criterio de la Capa 1 (docs/phase8a_final_preregistration.md) a una tanda.
 
 Lee el CSV de verificación y escribe results/phase8a/layer1_criterion.json y
-docs/phase8a_layer1_criterion.md. Uso: python -m scripts.layer1_criterion [csv]
+docs/phase8a_layer1_criterion.md (sufijo _after si no es una primera pasada).
+Uso: python -m scripts.layer1_criterion [csv]
 """
 from __future__ import annotations
 
@@ -15,6 +16,7 @@ sys.path.insert(0, str(ROOT))
 import numpy as np
 import pandas as pd
 
+from src.metrics import METRIC_INPUTS
 from src.scorer import MIN_METRICS_FOR_VERDICT, get_metric_value, load_benchmarks, score_metric
 
 DEFAULT_CSV = ROOT / "results" / "phase8a" / "10k_verification_set4_firstpass.csv"
@@ -26,22 +28,6 @@ CORRECT = {"MATCH"}
 NO_DATA = {"ENGINE MISSING", "MISSING AT FILING DATE, MATCHES TODAY"}
 ABSENT = {"OK (absent in both)"}
 WRONG = {"MISMATCH", "ENGINE VALUE, NO 10-K LINE", "DERIVED (no 10-K line)"}
-METRIC_INPUTS = {
-    "gross_profit_margin": ("gross_profit", "revenue"),
-    "sga_pct_of_gross_profit": ("sga_expense", "gross_profit"),
-    "rnd_pct_of_gross_profit": ("research_and_development", "gross_profit"),
-    "depreciation_pct_of_gross_profit": ("depreciation_and_amortization", "gross_profit"),
-    "interest_expense_pct_of_operating_income": ("interest_expense", "operating_income"),
-    "net_profit_margin": ("net_income", "revenue"),
-    "long_term_debt_years_to_pay": ("long_term_debt", "net_income"),
-    "total_debt_to_equity": ("total_liabilities", "stockholders_equity"),
-    "return_on_equity": ("net_income", "stockholders_equity"),
-    "return_on_assets": ("net_income", "total_assets"),
-    "preferred_stock_value": ("preferred_stock_value",),
-    "capex_pct_of_net_earnings": ("capex", "net_income"),
-    "free_cash_flow": ("operating_cash_flow", "capex"),
-    "operating_cf_to_net_income": ("operating_cash_flow", "net_income"),
-}
 INPUTS = sorted({f for fields in METRIC_INPUTS.values() for f in fields})
 
 
@@ -165,8 +151,14 @@ def render(r: dict, source: str) -> str:
 
 def main(path: Path = DEFAULT_CSV) -> None:
     result = evaluate_criterion(pd.read_csv(path))
-    OUT_JSON.write_text(json.dumps(result, indent=1, default=float))
-    OUT_MD.write_text(render(result, str(path.relative_to(ROOT))), encoding="utf-8")
+    # solo la primera pasada ciega es la tasa de error; lo posterior va a archivos "_after"
+    after = "" if "firstpass" in path.name else "_after"
+    out_json, out_md = OUT_JSON.with_stem(OUT_JSON.stem + after), OUT_MD.with_stem(OUT_MD.stem + after)
+    text = render(result, str(path.relative_to(ROOT)))
+    if after:
+        text = text.replace("pre-registered criterion, first pass", "criterion recomputed AFTER correcting with these same companies (not an error estimate)")
+    out_json.write_text(json.dumps(result, indent=1, default=float))
+    out_md.write_text(text, encoding="utf-8")
     print(json.dumps({k: result[k] for k in ("met", "checks")}, indent=1))
 
 

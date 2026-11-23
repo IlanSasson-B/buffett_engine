@@ -1,0 +1,24 @@
+{
+  "_comment": "Generado por scripts/update_measured_error.py; no editar a mano.",
+  "companies": [
+    "ABT",
+    "AMD",
+    "DIS",
+    "FIVE",
+    "SBUX"
+  ],
+  "filings": 10,
+  "wrong": 7,
+  "correct": 229,
+  "no_data": 15,
+  "wrong_rate": 0.029661016949152543,
+  "no_data_rate": 0.05976095617529881,
+  "wrong_rate_ci": [
+    0.0,
+    0.06097560975609756
+  ],
+  "wrong_rate_metric_inputs": 0.03937007874015748,
+  "color_changes": 2,
+  "criterion_met": false,
+  "source": "docs/phase8a_layer1_criterion.md"
+}

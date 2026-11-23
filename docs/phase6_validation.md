@@ -8,6 +8,7 @@
 > - `as_of_correct=True` was never a default; it is a required argument. "13–42%" of rows in the text contradicts the table (47%).
 > - Early stopping was not implemented, and the inner Optuna split is not time-ordered.
 > - Corrected rerun: `phase8a_target_a_tables.md`.
+> - **Final decision (user): Target A is not accepted. The ML model adds nothing over the simple rules** (numbers in the brief, section 8).
 
 # Capa 2 Validation — Phase 6 (Target A: features, temporal CV, baselines, LightGBM)
 

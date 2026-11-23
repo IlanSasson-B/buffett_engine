@@ -17,7 +17,7 @@ from src.db import ReportHistory
 from src.edgar_client import EdgarClient
 from src.normalizer import build_annual_table
 from src.prices import YFinancePriceProvider
-from src.report import build_company_report, get_metric_series, missing_data_text, score_pct_text, to_excel, to_html, to_json, verdict_text
+from src.report import build_company_report, get_metric_series, measured_error_notice, missing_data_text, score_pct_text, to_excel, to_html, to_json, verdict_text
 
 st.set_page_config(page_title="Buffett Engine", page_icon="📊", layout="wide")
 
@@ -71,6 +71,15 @@ def render_report(report: dict, annual_table) -> None:
 
     if "missing_data" in report:
         st.caption(f"{missing_data_text(report)}. Unknown metrics are left out of the score.")
+        for label, reason in report["missing_data"].get("reasons", {}).items():
+            st.caption(f"⚪ {label}: {reason}")
+
+    st.info(report.get("measured_error") or measured_error_notice())
+
+    if report.get("data_checks"):
+        st.subheader("⚠️ Figures that do not add up")
+        for check in report["data_checks"]:
+            st.markdown(f"**{check['check']}** — {check['detail']}")
 
     if report["context_warnings"]:
         for warning in report["context_warnings"]:
@@ -89,7 +98,7 @@ def render_report(report: dict, annual_table) -> None:
 
     st.subheader("Scorecard")
     for metric in report["metrics"]:
-        with st.expander(f"{_rating_badge(metric['rating'])}  {metric['label']} — {metric['formatted_value']}"):
+        with st.expander(f"{_rating_badge(metric['rating'])}  {metric['label']} — {metric['formatted_value']}{' ⚠️' if metric.get('marked_inputs') else ''}"):
             cols = st.columns([1, 1])
             with cols[0]:
                 if metric["formula"]:

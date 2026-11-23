@@ -4,6 +4,15 @@ Numbers: `docs/phase8a_layer1_criterion.md` (criterion), `docs/Buffett_Engine_Br
 
 **Outcome: the pre-registered criterion was not met (all four conditions fail). Layer 1 is not closed as beta.** The engine (`b6d18ef`) and the line patterns (`39f7b4e`) were not changed after the first pass.
 
+**Later decision by the user: Layer 1 is closed as beta, not as fulfilled, with the first-pass error rate documented in the brief and shown in every report.** Before closing, sign and plausible-range rules were added (below). That recomputation uses the same companies and is not an error estimate.
+
+## Added after the measurement
+
+- A negative expense is unknown and is not replaced by another tag. A ratio with a non-positive denominator or outside `config/plausible_ranges.json` is unknown. The ranges were fixed before their distribution was seen. Non-positive denominators were previously rated (for example negative equity gave a green debt ratio and a net loss gave a green years-to-pay), so companies with negative equity or losses now have fewer rated metrics and may get "insufficient data".
+- DIS: both color changes disappear. Its `OperatingIncomeLoss` tag (not a line of its income statement) and the AMD figures remain wrong. DIS now rates 9 of 14 and SBUX 7 of 14: no verdict.
+- Accounting checks on the 60 companies (`docs/phase8a_coherence.md`) mark figures without changing them. Where the engine derives a figure with the same identity the check cannot fail and says "not independent". The free-cash-flow identity is always of that kind.
+- Target A labels use the raw ratios, so they did not change; the features and the Buffett-score baseline use the new rules.
+
 ## Deviations and caveats
 
 - The pre-registration did not say what to do when the calibration slope is not positive. I decided, before any Target B result existed, to leave those folds uncalibrated (a negative slope would invert the model's ranking). Calibrated and uncalibrated folds are pooled in the same AUC.

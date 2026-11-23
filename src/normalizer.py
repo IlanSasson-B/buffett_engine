@@ -226,6 +226,12 @@ def build_annual_table(
     table = pd.DataFrame(series).sort_index()
     table.index.name = "fiscal_year"
 
+    # un gasto con signo negativo es un signo mal etiquetado o un reverso: pasa a
+    # desconocido y no se rellena con otra etiqueta (DIS etiqueta su interés en negativo)
+    rejected = {m: table[m] < 0 for m, spec in tag_map.items() if spec.get("non_negative") and m in table.columns}
+    for metric, negative in rejected.items():
+        table[metric] = table[metric].mask(negative)
+
     for metric, spec in tag_map.items():
         for component in spec.get("unknown_if_below", []):
             # un "total" menor que uno de sus componentes no es el total
@@ -246,6 +252,13 @@ def build_annual_table(
             # igual al interés neto habiendo ingreso por intereses: no es el bruto
             is_net = (table[metric].abs() == table[rule["net"]].abs()) & (table[rule["income"]].fillna(0) != 0)
             table[metric] = table[metric].mask(is_net)
+
+    for metric, spec in tag_map.items():
+        if spec.get("non_negative") and metric in table.columns:
+            derived_negative = table[metric] < 0
+            rejected[metric] = rejected.get(metric, derived_negative) | derived_negative
+            table[metric] = table[metric].mask(rejected[metric])
+    table.attrs["rejected_sign"] = {m: [int(y) for y in mask.index[mask]] for m, mask in rejected.items() if mask.any()}
 
     return table
 

@@ -4,6 +4,7 @@ de KO (sin red: EdgarClient usa la fixture local, sin PriceProvider para
 mantener el test determinista y offline)."""
 from __future__ import annotations
 
+import html
 import json
 from pathlib import Path
 from unittest.mock import MagicMock
@@ -163,3 +164,37 @@ def test_report_without_enough_data_gives_no_verdict(report, tmp_path):
     assert "INSUFFICIENT DATA" in output and "No verdict: at least 10 metrics" in output and "(N/A)" in output
     to_excel(report, tmp_path / "r.xlsx")
     assert openpyxl.load_workbook(tmp_path / "r.xlsx")["Summary"]["B4"].value == "INSUFFICIENT DATA"
+
+
+def test_report_shows_reasons_marks_and_measured_error(report, tmp_path):
+    unknown = [m for m in report["metrics"] if m["rating"] == "unknown"]
+    assert all(m["unknown_reason"] for m in unknown)
+    assert set(report["missing_data"]["reasons"]) == {m["label"] for m in unknown}
+    report["data_checks"] = [{"check": "gross profit = revenue - cost", "figures": "gross_profit", "detail": "45 vs 40"}]
+    output = to_html(report)
+    assert "of the figures compared were wrong" in output and "45 vs 40" in output
+    for label, reason in report["missing_data"]["reasons"].items():
+        assert html.escape(f"{label}: {reason}") in output
+    to_excel(report, tmp_path / "r.xlsx")
+    cells = [str(r[1].value) for r in openpyxl.load_workbook(tmp_path / "r.xlsx")["Summary"].iter_rows(max_col=2)]
+    assert report["measured_error"] in cells and any("45 vs 40" in c for c in cells)
+
+
+def test_notice_numbers_come_from_the_first_blind_pass():
+    from src.report import MEASURED_ERROR_PATH
+
+    root = MEASURED_ERROR_PATH.parent.parent
+    notice = json.loads(MEASURED_ERROR_PATH.read_text())
+    source = json.loads((root / "results" / "phase8a" / "layer1_criterion.json").read_text())
+    assert notice["wrong_rate"] == source["all_figures"]["wrong_rate"]
+    assert notice["criterion_met"] == source["met"]
+
+
+def test_unknown_reason_names_the_cause():
+    import pandas as pd
+
+    from src.report import unknown_reason
+
+    assert "negative sign" in unknown_reason("interest_expense_pct_of_operating_income", pd.Series({"operating_income": 1.0}), ["interest_expense"])
+    assert unknown_reason("rnd_pct_of_gross_profit", pd.Series({"gross_profit": 1.0}), []) == "no data for research and development"
+    assert "not positive" in unknown_reason("return_on_equity", pd.Series({"net_income": 1.0, "stockholders_equity": -2.0}), [])

@@ -1,0 +1,266 @@
+{
+ "all_figures": {
+  "correct": 229,
+  "no data": 17,
+  "wrong": 5,
+  "absent in both": 19,
+  "wrong_rate": 0.021367521367521368,
+  "no_data_rate": 0.06772908366533864,
+  "wilson_95": [
+   0.009160505364670172,
+   0.049036210432734484
+  ],
+  "company_bootstrap_95": [
+   0.0,
+   0.04365079365079365
+  ]
+ },
+ "metric_inputs": {
+  "correct": 122,
+  "no data": 13,
+  "wrong": 3,
+  "absent in both": 12,
+  "wrong_rate": 0.024,
+  "no_data_rate": 0.09420289855072464
+ },
+ "by_company": {
+  "FIVE": {
+   "correct": 42,
+   "no data": 2,
+   "wrong": 0,
+   "absent in both": 10,
+   "wrong_rate": 0.0,
+   "no_data_rate": 0.045454545454545456
+  },
+  "ABT": {
+   "correct": 54,
+   "no data": 0,
+   "wrong": 0,
+   "absent in both": 0,
+   "wrong_rate": 0.0,
+   "no_data_rate": 0.0
+  },
+  "AMD": {
+   "correct": 48,
+   "no data": 3,
+   "wrong": 3,
+   "absent in both": 0,
+   "wrong_rate": 0.058823529411764705,
+   "no_data_rate": 0.05555555555555555
+  },
+  "DIS": {
+   "correct": 43,
+   "no data": 6,
+   "wrong": 2,
+   "absent in both": 3,
+   "wrong_rate": 0.044444444444444446,
+   "no_data_rate": 0.11764705882352941
+  },
+  "SBUX": {
+   "correct": 42,
+   "no data": 6,
+   "wrong": 0,
+   "absent in both": 6,
+   "wrong_rate": 0.0,
+   "no_data_rate": 0.125
+  }
+ },
+ "color_results": {
+  "same": 105,
+  "unknown in both": 18,
+  "no data": 17
+ },
+ "color_changes": [],
+ "rated_metrics": {
+  "FIVE FY2023": 10,
+  "FIVE FY2026": 10,
+  "ABT FY2022": 14,
+  "ABT FY2025": 14,
+  "AMD FY2022": 12,
+  "AMD FY2025": 13,
+  "DIS FY2023": 9,
+  "DIS FY2026": 9,
+  "SBUX FY2023": 7,
+  "SBUX FY2026": 7
+ },
+ "checks": {
+  "wrong_rate_all_figures": false,
+  "wrong_rate_metric_inputs": false,
+  "no_color_change": true,
+  "ten_metrics_in_every_company_year": false
+ },
+ "met": false,
+ "wrong": [
+  {
+   "ticker": "AMD",
+   "fiscal_year": 2022,
+   "field": "pretax_income",
+   "value_10k": 1184000000.0,
+   "value_engine": 1198000000.0,
+   "engine_tag": "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+   "status": "MISMATCH",
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248823000047/amd-20221231.htm"
+  },
+  {
+   "ticker": "AMD",
+   "fiscal_year": 2025,
+   "field": "pretax_income",
+   "value_10k": 4140000000.0,
+   "value_engine": 4166000000.0,
+   "engine_tag": "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+   "status": "MISMATCH",
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000018/amd-20251227.htm"
+  },
+  {
+   "ticker": "AMD",
+   "fiscal_year": 2025,
+   "field": "depreciation_and_amortization",
+   "value_10k": 3004000000.0,
+   "value_engine": 2821000000.0,
+   "engine_tag": "derived",
+   "status": "MISMATCH",
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000018/amd-20251227.htm"
+  },
+  {
+   "ticker": "DIS",
+   "fiscal_year": 2023,
+   "field": "operating_income",
+   "value_10k": NaN,
+   "value_engine": 12863000000.0,
+   "engine_tag": "OperatingIncomeLoss",
+   "status": "ENGINE VALUE, NO 10-K LINE",
+   "url": "https://www.sec.gov/Archives/edgar/data/1744489/000174448923000216/dis-20230930.htm"
+  },
+  {
+   "ticker": "DIS",
+   "fiscal_year": 2026,
+   "field": "operating_income",
+   "value_10k": NaN,
+   "value_engine": 19728000000.0,
+   "engine_tag": "OperatingIncomeLoss",
+   "status": "ENGINE VALUE, NO 10-K LINE",
+   "url": "https://www.sec.gov/Archives/edgar/data/1744489/000174448926000066/dis-20261003.htm"
+  }
+ ],
+ "no_data": [
+  {
+   "ticker": "FIVE",
+   "fiscal_year": 2023,
+   "field": "preferred_stock_value",
+   "value_10k": 0.0,
+   "status": "ENGINE MISSING"
+  },
+  {
+   "ticker": "FIVE",
+   "fiscal_year": 2026,
+   "field": "preferred_stock_value",
+   "value_10k": 0.0,
+   "status": "ENGINE MISSING"
+  },
+  {
+   "ticker": "AMD",
+   "fiscal_year": 2022,
+   "field": "preferred_stock_value",
+   "value_10k": 0.0,
+   "status": "ENGINE MISSING"
+  },
+  {
+   "ticker": "AMD",
+   "fiscal_year": 2022,
+   "field": "depreciation_and_amortization",
+   "value_10k": 4174000000.0,
+   "status": "ENGINE MISSING"
+  },
+  {
+   "ticker": "AMD",
+   "fiscal_year": 2025,
+   "field": "preferred_stock_value",
+   "value_10k": 0.0,
+   "status": "ENGINE MISSING"
+  },
+  {
+   "ticker": "DIS",
+   "fiscal_year": 2023,
+   "field": "cost_of_revenue",
+   "value_10k": 59201000000.0,
+   "status": "ENGINE MISSING"
+  },
+  {
+   "ticker": "DIS",
+   "fiscal_year": 2023,
+   "field": "gross_profit",
+   "value_10k": 29697000000.0,
+   "status": "ENGINE MISSING"
+  },
+  {
+   "ticker": "DIS",
+   "fiscal_year": 2023,
+   "field": "interest_expense",
+   "value_10k": 1973000000.0,
+   "status": "ENGINE MISSING"
+  },
+  {
+   "ticker": "DIS",
+   "fiscal_year": 2026,
+   "field": "cost_of_revenue",
+   "value_10k": 63430000000.0,
+   "status": "ENGINE MISSING"
+  },
+  {
+   "ticker": "DIS",
+   "fiscal_year": 2026,
+   "field": "gross_profit",
+   "value_10k": 38914000000.0,
+   "status": "ENGINE MISSING"
+  },
+  {
+   "ticker": "DIS",
+   "fiscal_year": 2026,
+   "field": "interest_expense",
+   "value_10k": 1906000000.0,
+   "status": "ENGINE MISSING"
+  },
+  {
+   "ticker": "SBUX",
+   "fiscal_year": 2023,
+   "field": "cost_of_revenue",
+   "value_10k": 11409100000.0,
+   "status": "ENGINE MISSING"
+  },
+  {
+   "ticker": "SBUX",
+   "fiscal_year": 2023,
+   "field": "gross_profit",
+   "value_10k": 24566500000.0,
+   "status": "ENGINE MISSING"
+  },
+  {
+   "ticker": "SBUX",
+   "fiscal_year": 2023,
+   "field": "preferred_stock_value",
+   "value_10k": 0.0,
+   "status": "ENGINE MISSING"
+  },
+  {
+   "ticker": "SBUX",
+   "fiscal_year": 2026,
+   "field": "cost_of_revenue",
+   "value_10k": 12235200000.0,
+   "status": "ENGINE MISSING"
+  },
+  {
+   "ticker": "SBUX",
+   "fiscal_year": 2026,
+   "field": "gross_profit",
+   "value_10k": 25675399999.999996,
+   "status": "ENGINE MISSING"
+  },
+  {
+   "ticker": "SBUX",
+   "fiscal_year": 2026,
+   "field": "preferred_stock_value",
+   "value_10k": 0.0,
+   "status": "ENGINE MISSING"
+  }
+ ]
+}

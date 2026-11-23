@@ -1,0 +1,276 @@
+ticker,fiscal_year,latest,check,figures,detail
+AAPL,2008,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 36,171.0 vs 40,839.0 million (gap -12.9%)"
+MSFT,2016,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 193,468.0 vs 204,561.0 million (gap -5.7%)"
+GOOGL,2025,True,extreme year-over-year change,long_term_debt,"long term debt went from 10,883.0 to 46,547.0 million (x4.28)"
+META,2011,False,extreme year-over-year change,sga_expense,sga expense went from 305.0 to 707.0 million (x2.32)
+META,2011,False,extreme year-over-year change,research_and_development,research and development went from 144.0 to 388.0 million (x2.69)
+META,2012,False,extreme year-over-year change,sga_expense,"sga expense went from 707.0 to 1,788.0 million (x2.53)"
+META,2012,False,extreme year-over-year change,research_and_development,"research and development went from 388.0 to 1,399.0 million (x3.61)"
+META,2012,False,extreme year-over-year change,total_assets,"total assets went from 6,331.0 to 15,103.0 million (x2.39)"
+META,2012,False,extreme year-over-year change,total_liabilities,"total liabilities went from 1,432.0 to 3,348.0 million (x2.34)"
+META,2012,False,extreme year-over-year change,net_income,"net income went from 1,000.0 to 53.0 million (x0.05)"
+META,2013,False,extreme year-over-year change,operating_income,"operating income went from 538.0 to 2,804.0 million (x5.21)"
+META,2013,False,extreme year-over-year change,net_income,"net income went from 53.0 to 1,500.0 million (x28.30)"
+META,2014,False,extreme year-over-year change,total_assets,"total assets went from 17,895.0 to 39,966.0 million (x2.23)"
+META,2019,False,extreme year-over-year change,total_liabilities,"total liabilities went from 13,207.0 to 32,322.0 million (x2.45)"
+META,2022,False,extreme year-over-year change,interest_expense,interest expense went from 23.0 to 185.0 million (x8.04)
+ORCL,2011,False,extreme year-over-year change,cost_of_revenue,"cost of revenue went from 880.0 to 2,057.0 million (x2.34)"
+ORCL,2015,False,gross profit = revenue - cost,gross_profit;revenue;cost_of_revenue,"gross profit vs revenue - cost: 23,709.0 vs 35,297.0 million (gap -30.3%)"
+ORCL,2016,False,gross profit = revenue - cost,gross_profit;revenue;cost_of_revenue,"gross profit vs revenue - cost: 22,410.0 vs 34,296.0 million (gap -32.1%)"
+ORCL,2017,False,gross profit = revenue - cost,gross_profit;revenue;cost_of_revenue,"gross profit vs revenue - cost: 23,017.0 vs 34,991.0 million (gap -31.7%)"
+ORCL,2018,False,gross profit = revenue - cost,gross_profit;revenue;cost_of_revenue,"gross profit vs revenue - cost: 24,287.0 vs 36,495.0 million (gap -31.0%)"
+ORCL,2024,False,extreme year-over-year change,stockholders_equity,"stockholders equity went from 1,073.0 to 8,704.0 million (x8.11)"
+ADBE,2008,False,extreme year-over-year change,interest_expense,interest expense went from 0.3 to 10.0 million (x39.60)
+ADBE,2010,False,extreme year-over-year change,interest_expense,interest expense went from 3.4 to 57.0 million (x16.72)
+ADBE,2019,False,extreme year-over-year change,long_term_debt,"long term debt went from 4,124.8 to 989.0 million (x0.24)"
+ADBE,2020,False,extreme year-over-year change,long_term_debt,"long term debt went from 989.0 to 4,117.0 million (x4.16)"
+CRM,2010,False,extreme year-over-year change,interest_expense,interest expense went from 0.1 to 2.0 million (x18.69)
+CRM,2011,False,extreme year-over-year change,interest_expense,interest expense went from 2.0 to 24.9 million (x12.45)
+CRM,2014,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 9,152.9 vs 9,126.2 million (gap +0.3%)"
+CRM,2017,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 17,584.9 vs 18,314.8 million (gap -4.2%)"
+CRM,2017,False,gross profit = revenue - cost,gross_profit;revenue;cost_of_revenue,"gross profit vs revenue - cost: 6,203.0 vs 6,158.0 million (gap +0.5%)"
+CRM,2019,False,extreme year-over-year change,long_term_debt,"long term debt went from 695.0 to 3,173.0 million (x4.57)"
+CRM,2020,False,extreme year-over-year change,net_income,"net income went from 1,110.0 to 126.0 million (x0.11)"
+CRM,2021,False,extreme year-over-year change,net_income,"net income went from 126.0 to 4,072.0 million (x32.32)"
+CRM,2023,False,extreme year-over-year change,net_income,"net income went from 1,444.0 to 208.0 million (x0.14)"
+CRM,2024,False,extreme year-over-year change,operating_income,"operating income went from 1,030.0 to 5,011.0 million (x4.87)"
+CRM,2024,False,extreme year-over-year change,net_income,"net income went from 208.0 to 4,136.0 million (x19.88)"
+INTC,2009,False,extreme year-over-year change,interest_expense,interest expense went from 8.0 to 1.0 million (x0.12)
+INTC,2022,False,extreme year-over-year change,operating_income,"operating income went from 19,456.0 to 2,334.0 million (x0.12)"
+INTC,2023,False,extreme year-over-year change,operating_income,"operating income went from 2,334.0 to 93.0 million (x0.04)"
+INTC,2023,False,extreme year-over-year change,net_income,"net income went from 8,014.0 to 1,689.0 million (x0.21)"
+CSCO,2018,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 109,872.0 vs 108,784.0 million (gap +1.0%)"
+CSCO,2018,False,extreme year-over-year change,net_income,"net income went from 9,609.0 to 110.0 million (x0.01)"
+CSCO,2019,False,extreme year-over-year change,net_income,"net income went from 110.0 to 11,621.0 million (x105.65)"
+IBM,2013,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 125,641.0 vs 126,223.0 million (gap -0.5%)"
+IBM,2023,False,extreme year-over-year change,net_income,"net income went from 1,639.0 to 7,502.0 million (x4.58)"
+TXN,2011,False,extreme year-over-year change,total_liabilities,"total liabilities went from 2,964.0 to 9,545.0 million (x3.22)"
+QCOM,2014,False,extreme year-over-year change,interest_expense,interest expense went from 23.0 to 5.0 million (x0.22)
+QCOM,2015,False,extreme year-over-year change,total_liabilities,"total liabilities went from 9,408.0 to 19,382.0 million (x2.06)"
+QCOM,2015,False,extreme year-over-year change,interest_expense,interest expense went from 5.0 to 104.0 million (x20.80)
+QCOM,2018,False,extreme year-over-year change,total_assets,"total assets went from 65,498.0 to 32,718.0 million (x0.50)"
+QCOM,2018,False,extreme year-over-year change,operating_income,"operating income went from 2,581.0 to 621.0 million (x0.24)"
+QCOM,2018,False,extreme year-over-year change,stockholders_equity,"stockholders equity went from 30,725.0 to 807.0 million (x0.03)"
+QCOM,2019,False,extreme year-over-year change,operating_income,"operating income went from 621.0 to 7,667.0 million (x12.35)"
+QCOM,2019,False,extreme year-over-year change,stockholders_equity,"stockholders equity went from 807.0 to 4,909.0 million (x6.08)"
+AVGO,2016,False,extreme year-over-year change,stockholders_equity,"stockholders equity went from 4,714.0 to 21,876.0 million (x4.64)"
+AVGO,2018,False,extreme year-over-year change,net_income,"net income went from 1,692.0 to 12,259.0 million (x7.25)"
+AVGO,2019,False,extreme year-over-year change,net_income,"net income went from 12,259.0 to 2,724.0 million (x0.22); XBRL tag changed from NetIncomeLoss to derived"
+AVGO,2024,False,extreme year-over-year change,sga_expense,"sga expense went from 1,592.0 to 4,959.0 million (x3.11)"
+AVGO,2024,False,extreme year-over-year change,total_assets,"total assets went from 72,861.0 to 165,645.0 million (x2.27)"
+AVGO,2024,False,extreme year-over-year change,total_liabilities,"total liabilities went from 48,873.0 to 97,967.0 million (x2.00)"
+NVDA,2009,False,extreme year-over-year change,interest_expense,interest expense went from 0.1 to 0.4 million (x7.52)
+NVDA,2009,False,extreme year-over-year change,operating_cash_flow,"operating cash flow went from 1,270.2 to 249.4 million (x0.20)"
+NVDA,2010,False,extreme year-over-year change,interest_expense,interest expense went from 0.4 to 3.3 million (x8.18)
+NVDA,2015,False,extreme year-over-year change,interest_expense,interest expense went from 10.0 to 46.0 million (x4.60)
+NVDA,2016,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 7,370.0 vs 7,283.0 million (gap +1.2%)"
+NVDA,2017,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 9,841.0 vs 9,810.0 million (gap +0.3%)"
+NVDA,2021,False,extreme year-over-year change,total_liabilities,"total liabilities went from 5,111.0 to 11,898.0 million (x2.33)"
+NVDA,2024,False,extreme year-over-year change,revenue,"revenue went from 26,974.0 to 60,922.0 million (x2.26)"
+NVDA,2024,False,extreme year-over-year change,gross_profit,"gross profit went from 15,356.0 to 44,301.0 million (x2.88)"
+NVDA,2024,False,extreme year-over-year change,operating_income,"operating income went from 4,224.0 to 32,972.0 million (x7.81)"
+NVDA,2024,False,extreme year-over-year change,net_income,"net income went from 4,368.0 to 29,760.0 million (x6.81)"
+NVDA,2024,False,extreme year-over-year change,operating_cash_flow,"operating cash flow went from 5,641.0 to 28,090.0 million (x4.98)"
+NVDA,2025,False,extreme year-over-year change,revenue,"revenue went from 60,922.0 to 130,497.0 million (x2.14)"
+NVDA,2025,False,extreme year-over-year change,gross_profit,"gross profit went from 44,301.0 to 97,858.0 million (x2.21)"
+AMD,2008,False,extreme year-over-year change,stockholders_equity,"stockholders equity went from 3,230.0 to 127.0 million (x0.04)"
+AMD,2009,False,extreme year-over-year change,stockholders_equity,stockholders equity went from 127.0 to 648.0 million (x5.10)
+AMD,2010,False,extreme year-over-year change,research_and_development,"research and development went from 1,721.0 to 114.0 million (x0.07); XBRL tag changed from ResearchAndDevelopmentExpense to ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost"
+AMD,2010,False,extreme year-over-year change,total_liabilities,"total liabilities went from 8,430.0 to 3,951.0 million (x0.47)"
+AMD,2012,False,extreme year-over-year change,gross_profit,"gross profit went from 2,940.0 to 1,235.0 million (x0.42)"
+AMD,2012,False,extreme year-over-year change,research_and_development,"research and development went from 79.0 to 1,354.0 million (x17.14); XBRL tag changed from ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost to ResearchAndDevelopmentExpense"
+AMD,2017,False,extreme year-over-year change,operating_cash_flow,operating cash flow went from 81.0 to 12.0 million (x0.15)
+AMD,2019,False,extreme year-over-year change,operating_cash_flow,operating cash flow went from 34.0 to 493.0 million (x14.50)
+AMD,2020,False,extreme year-over-year change,net_income,"net income went from 341.0 to 2,490.0 million (x7.30)"
+AMD,2021,False,extreme year-over-year change,long_term_debt,long term debt went from 330.0 to 1.0 million (x0.00)
+AMD,2022,False,extreme year-over-year change,total_assets,"total assets went from 12,419.0 to 67,580.0 million (x5.44)"
+AMD,2022,False,extreme year-over-year change,total_liabilities,"total liabilities went from 4,922.0 to 12,830.0 million (x2.61)"
+AMD,2022,False,extreme year-over-year change,long_term_debt,"long term debt went from 1.0 to 2,467.0 million (x2467.00)"
+AMD,2022,False,extreme year-over-year change,stockholders_equity,"stockholders equity went from 7,497.0 to 54,750.0 million (x7.30)"
+AMD,2024,False,extreme year-over-year change,operating_income,"operating income went from 401.0 to 1,900.0 million (x4.74)"
+KO,2017,False,extreme year-over-year change,net_income,"net income went from 6,527.0 to 1,248.0 million (x0.19)"
+KO,2018,False,extreme year-over-year change,net_income,"net income went from 1,248.0 to 6,434.0 million (x5.16)"
+PEP,2010,False,extreme year-over-year change,total_liabilities,"total liabilities went from 22,406.0 to 46,677.0 million (x2.08)"
+SBUX,2008,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 5,672.6 vs 5,690.9 million (gap -0.3%)"
+SBUX,2013,False,extreme year-over-year change,total_liabilities,"total liabilities went from 3,104.7 to 7,034.4 million (x2.27)"
+SBUX,2013,False,extreme year-over-year change,net_income,"net income went from 1,383.8 to 8.3 million (x0.01)"
+SBUX,2014,False,extreme year-over-year change,net_income,"net income went from 8.3 to 2,068.1 million (x249.17)"
+SBUX,2014,False,extreme year-over-year change,operating_cash_flow,"operating cash flow went from 2,908.3 to 607.8 million (x0.21)"
+SBUX,2015,False,extreme year-over-year change,operating_cash_flow,"operating cash flow went from 607.8 to 3,749.1 million (x6.17)"
+SBUX,2018,False,extreme year-over-year change,total_liabilities,"total liabilities went from 8,908.6 to 22,980.6 million (x2.58)"
+SBUX,2018,False,extreme year-over-year change,stockholders_equity,"stockholders equity went from 5,450.1 to 1,169.5 million (x0.21)"
+SBUX,2021,False,extreme year-over-year change,net_income,"net income went from 928.3 to 4,199.3 million (x4.52)"
+NKE,2011,False,gross profit = revenue - cost,gross_profit;revenue;cost_of_revenue,"gross profit vs revenue - cost: 9,202.0 vs 8,763.0 million (gap +2.2%)"
+NKE,2013,False,extreme year-over-year change,total_liabilities,"total liabilities went from 5,146.0 to 17,271.0 million (x3.36)"
+NKE,2013,False,extreme year-over-year change,interest_expense,interest expense went from 10.0 to 1.0 million (x0.10)
+NKE,2013,False,extreme year-over-year change,long_term_debt,"long term debt went from 228.0 to 1,210.0 million (x5.31)"
+NKE,2014,False,extreme year-over-year change,interest_expense,interest expense went from 1.0 to 38.0 million (x38.00)
+PG,2012,False,extreme year-over-year change,revenue,"revenue went from 81,104.0 to 28,400.0 million (x0.35); XBRL tag changed from SalesRevenueNet to Revenues"
+PG,2015,False,extreme year-over-year change,revenue,"revenue went from 29,400.0 to 70,749.0 million (x2.41); XBRL tag changed from Revenues to SalesRevenueNet"
+CL,2014,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 13,440.0 vs 13,459.0 million (gap -0.1%)"
+CL,2020,False,extreme year-over-year change,stockholders_equity,stockholders equity went from 117.0 to 743.0 million (x6.35)
+KMB,2014,False,extreme year-over-year change,stockholders_equity,"stockholders equity went from 4,856.0 to 729.0 million (x0.15)"
+EL,2021,False,extreme year-over-year change,operating_income,"operating income went from 606.0 to 2,618.0 million (x4.32)"
+EL,2021,False,extreme year-over-year change,net_income,"net income went from 684.0 to 2,863.0 million (x4.19); XBRL tag changed from NetIncomeLoss to derived"
+YUM,2015,False,extreme year-over-year change,revenue,"revenue went from 13,279.0 to 6,418.0 million (x0.48)"
+COST,2014,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 32,662.0 vs 33,024.0 million (gap -1.1%)"
+COST,2019,False,gross profit = revenue - cost,gross_profit;revenue;cost_of_revenue,"gross profit vs revenue - cost: 16,465.0 vs 19,817.0 million (gap -2.2%)"
+TGT,2011,False,extreme year-over-year change,long_term_debt,"long term debt went from 1,000.0 to 15,607.0 million (x15.61)"
+TGT,2017,False,gross profit = revenue - cost,gross_profit;revenue;cost_of_revenue,"gross profit vs revenue - cost: 20,350.0 vs 21,126.0 million (gap -1.1%)"
+TGT,2018,False,gross profit = revenue - cost,gross_profit;revenue;cost_of_revenue,"gross profit vs revenue - cost: 20,754.0 vs 21,589.0 million (gap -1.1%)"
+HD,2025,False,extreme year-over-year change,stockholders_equity,"stockholders equity went from 1,044.0 to 6,640.0 million (x6.36)"
+TJX,2021,False,extreme year-over-year change,net_income,"net income went from 3,272.2 to 90.0 million (x0.03)"
+TJX,2022,False,extreme year-over-year change,net_income,"net income went from 90.0 to 3,283.0 million (x36.48)"
+ROST,2020,False,extreme year-over-year change,total_liabilities,"total liabilities went from 2,767.9 to 5,989.1 million (x2.16)"
+ROST,2021,False,extreme year-over-year change,net_income,"net income went from 1,660.9 to 85.4 million (x0.05)"
+ROST,2021,False,extreme year-over-year change,long_term_debt,"long term debt went from 312.9 to 2,448.2 million (x7.82)"
+ROST,2022,False,extreme year-over-year change,net_income,"net income went from 85.4 to 1,722.6 million (x20.18)"
+JNJ,2017,False,extreme year-over-year change,net_income,"net income went from 16,540.0 to 1,300.0 million (x0.08)"
+JNJ,2018,False,extreme year-over-year change,net_income,"net income went from 1,300.0 to 15,297.0 million (x11.77)"
+PFE,2009,False,extreme year-over-year change,total_liabilities,"total liabilities went from 53,408.0 to 122,503.0 million (x2.29)"
+PFE,2009,False,extreme year-over-year change,long_term_debt,"long term debt went from 7,963.0 to 43,193.0 million (x5.42)"
+PFE,2021,False,extreme year-over-year change,cost_of_revenue,"cost of revenue went from 8,484.0 to 30,821.0 million (x3.63)"
+PFE,2023,False,extreme year-over-year change,net_income,"net income went from 31,372.0 to 2,119.0 million (x0.07)"
+MRK,2009,False,extreme year-over-year change,total_assets,"total assets went from 47,195.7 to 112,314.0 million (x2.38)"
+MRK,2009,False,extreme year-over-year change,long_term_debt,"long term debt went from 3,943.3 to 16,095.0 million (x4.08)"
+MRK,2010,False,extreme year-over-year change,cost_of_revenue,"cost of revenue went from 9,019.0 to 18,396.0 million (x2.04)"
+MRK,2010,False,extreme year-over-year change,net_income,"net income went from 12,899.0 to 861.0 million (x0.07)"
+MRK,2011,False,extreme year-over-year change,net_income,"net income went from 861.0 to 6,272.0 million (x7.28)"
+MRK,2023,False,extreme year-over-year change,research_and_development,"research and development went from 13,548.0 to 30,531.0 million (x2.25)"
+MRK,2023,False,extreme year-over-year change,net_income,"net income went from 14,519.0 to 365.0 million (x0.03)"
+MRK,2024,False,extreme year-over-year change,net_income,"net income went from 365.0 to 17,117.0 million (x46.90)"
+ABT,2011,False,extreme year-over-year change,research_and_development,"research and development went from 3,724.4 to 1,512.0 million (x0.41)"
+ABT,2013,False,extreme year-over-year change,total_liabilities,"total liabilities went from 40,422.0 to 17,670.0 million (x0.44)"
+ABT,2013,False,extreme year-over-year change,long_term_debt,"long term debt went from 18,085.0 to 3,388.0 million (x0.19)"
+ABT,2018,False,extreme year-over-year change,net_income,"net income went from 477.0 to 2,368.0 million (x4.96)"
+ABBV,2018,False,extreme year-over-year change,research_and_development,"research and development went from 5,007.0 to 10,329.0 million (x2.06)"
+ABBV,2020,False,extreme year-over-year change,cost_of_revenue,"cost of revenue went from 7,439.0 to 15,387.0 million (x2.07)"
+GE,2013,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 663,247.0 vs 656,738.0 million (gap +1.0%)"
+GE,2014,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 653,931.0 vs 654,954.0 million (gap -0.2%)"
+GE,2016,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 359,122.0 vs 359,510.0 million (gap -0.1%)"
+GE,2016,False,extreme year-over-year change,operating_cash_flow,"operating cash flow went from 19,891.0 to 1,160.0 million (x0.06)"
+GE,2017,False,extreme year-over-year change,operating_cash_flow,"operating cash flow went from 1,160.0 to 6,554.0 million (x5.65)"
+GE,2018,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 311,072.0 vs 311,450.0 million (gap -0.1%)"
+GE,2019,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 265,177.0 vs 265,616.0 million (gap -0.2%)"
+GE,2020,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 256,211.0 vs 256,698.0 million (gap -0.2%)"
+GE,2021,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 198,874.0 vs 190,756.0 million (gap +4.1%)"
+GE,2022,False,extreme year-over-year change,sga_expense,"sga expense went from 8,177.0 to 3,672.0 million (x0.45)"
+GE,2022,False,extreme year-over-year change,research_and_development,"research and development went from 1,682.0 to 808.0 million (x0.48)"
+GE,2023,False,extreme year-over-year change,net_income,"net income went from 336.0 to 9,482.0 million (x28.22)"
+HON,2009,False,gross profit = revenue - cost,gross_profit;revenue;cost_of_revenue,"gross profit vs revenue - cost: 6,896.0 vs 6,691.0 million (gap +0.7%)"
+HON,2016,False,gross profit = revenue - cost,gross_profit;revenue;cost_of_revenue,"gross profit vs revenue - cost: 12,152.0 vs 11,625.0 million (gap +1.3%)"
+HON,2018,False,extreme year-over-year change,net_income,"net income went from 1,545.0 to 6,765.0 million (x4.38)"
+MMM,2014,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 31,374.0 vs 30,930.0 million (gap +1.4%)"
+MMM,2023,False,extreme year-over-year change,sga_expense,"sga expense went from 7,232.0 to 19,198.0 million (x2.65)"
+MMM,2024,False,extreme year-over-year change,sga_expense,"sga expense went from 19,198.0 to 4,221.0 million (x0.22)"
+CAT,2008,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 67,782.0 vs 67,258.0 million (gap +0.8%)"
+CAT,2009,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 60,038.0 vs 59,558.0 million (gap +0.8%)"
+CAT,2009,False,extreme year-over-year change,operating_income,"operating income went from 4,448.0 to 577.0 million (x0.13)"
+CAT,2010,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 64,020.0 vs 63,559.0 million (gap +0.7%)"
+CAT,2010,False,extreme year-over-year change,operating_income,"operating income went from 577.0 to 3,963.0 million (x6.87)"
+CAT,2011,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 81,218.0 vs 80,745.0 million (gap +0.6%)"
+CAT,2014,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 84,498.0 vs 84,681.0 million (gap -0.2%)"
+CAT,2018,False,extreme year-over-year change,net_income,"net income went from 754.0 to 6,147.0 million (x8.15)"
+DE,2015,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 57,883.0 vs 57,947.6 million (gap -0.1%)"
+BA,2016,False,extreme year-over-year change,stockholders_equity,"stockholders equity went from 6,335.0 to 817.0 million (x0.13)"
+BA,2018,False,extreme year-over-year change,stockholders_equity,"stockholders equity went from 1,656.0 to 339.0 million (x0.20)"
+BA,2019,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 133,625.0 vs 133,463.0 million (gap +0.1%)"
+BA,2019,False,extreme year-over-year change,gross_profit,"gross profit went from 19,637.0 to 4,466.0 million (x0.23)"
+BA,2023,False,extreme year-over-year change,gross_profit,"gross profit went from 3,530.0 to 7,724.0 million (x2.19)"
+VZ,2008,False,extreme year-over-year change,operating_income,"operating income went from 15,578.0 to 2,612.0 million (x0.17)"
+VZ,2009,False,extreme year-over-year change,operating_income,"operating income went from 2,612.0 to 15,978.0 million (x6.12)"
+VZ,2013,False,extreme year-over-year change,net_income,"net income went from 875.0 to 11,497.0 million (x13.14)"
+VZ,2015,False,extreme year-over-year change,cost_of_revenue,"cost of revenue went from 49,931.0 to 23,119.0 million (x0.46); XBRL tag changed from CostOfGoodsAndServicesSold to CostOfGoodsSold"
+T,2011,False,extreme year-over-year change,net_income,"net income went from 19,864.0 to 3,944.0 million (x0.20)"
+T,2013,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 277,787.0 vs 281,423.0 million (gap -1.3%)"
+TMUS,2009,False,extreme year-over-year change,cost_of_revenue,"cost of revenue went from 704.6 to 2,004.3 million (x2.84); XBRL tag changed from CostOfGoodsSold to CostOfGoodsAndServicesSold"
+TMUS,2010,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 7,918.6 vs 25,869.0 million (gap -226.7%)"
+TMUS,2010,False,extreme year-over-year change,stockholders_equity,"stockholders equity went from 2,288.1 to 20,492.0 million (x8.96)"
+TMUS,2011,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 9,482.9 vs 22,340.3 million (gap -135.6%)"
+TMUS,2011,False,extreme year-over-year change,revenue,"revenue went from 4,069.4 to 20,618.0 million (x5.07)"
+TMUS,2011,False,extreme year-over-year change,gross_profit,"gross profit went from 1,751.5 to 17,704.6 million (x10.11)"
+TMUS,2011,False,extreme year-over-year change,sga_expense,"sga expense went from 621.7 to 6,728.0 million (x10.82)"
+TMUS,2011,False,extreme year-over-year change,depreciation_and_amortization,"depreciation and amortization went from 449.7 to 2,982.0 million (x6.63)"
+TMUS,2011,False,extreme year-over-year change,operating_cash_flow,"operating cash flow went from 994.5 to 4,980.0 million (x5.01)"
+TMUS,2012,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 33,622.0 vs 12,945.5 million (gap +61.5%)"
+TMUS,2012,False,extreme year-over-year change,total_assets,"total assets went from 9,482.9 to 33,622.0 million (x3.55)"
+TMUS,2013,False,extreme year-over-year change,cost_of_revenue,"cost of revenue went from 2,930.1 to 6,976.0 million (x2.38); XBRL tag changed from CostOfGoodsAndServicesSold to CostOfGoodsSold"
+TMUS,2013,False,extreme year-over-year change,total_liabilities,"total liabilities went from 6,830.5 to 35,708.0 million (x5.23); XBRL tag changed from Liabilities to derived"
+TMUS,2014,False,extreme year-over-year change,net_income,net income went from 35.0 to 247.0 million (x7.06)
+TMUS,2020,False,extreme year-over-year change,total_assets,"total assets went from 86,921.0 to 200,162.0 million (x2.30)"
+TMUS,2020,False,extreme year-over-year change,total_liabilities,"total liabilities went from 58,132.0 to 134,818.0 million (x2.32)"
+TMUS,2020,False,extreme year-over-year change,long_term_debt,"long term debt went from 10,958.0 to 61,830.0 million (x5.64)"
+XOM,2013,False,extreme year-over-year change,interest_expense,interest expense went from 327.0 to 9.0 million (x0.03)
+XOM,2014,False,extreme year-over-year change,interest_expense,interest expense went from 9.0 to 286.0 million (x31.78)
+CVX,2015,False,extreme year-over-year change,net_income,"net income went from 19,241.0 to 4,587.0 million (x0.24)"
+CVX,2019,False,extreme year-over-year change,net_income,"net income went from 14,824.0 to 2,924.0 million (x0.20)"
+DIS,2019,False,extreme year-over-year change,total_liabilities,"total liabilities went from 44,759.0 to 91,132.0 million (x2.04)"
+NFLX,2011,False,extreme year-over-year change,total_assets,"total assets went from 982.1 to 3,069.2 million (x3.13)"
+NFLX,2011,False,extreme year-over-year change,total_liabilities,"total liabilities went from 691.9 to 2,426.4 million (x3.51)"
+NFLX,2012,False,extreme year-over-year change,operating_income,operating income went from 376.1 to 50.0 million (x0.13)
+NFLX,2012,False,extreme year-over-year change,net_income,net income went from 226.1 to 17.2 million (x0.08)
+NFLX,2012,False,extreme year-over-year change,operating_cash_flow,operating cash flow went from 317.7 to 21.6 million (x0.07)
+NFLX,2013,False,extreme year-over-year change,operating_income,operating income went from 50.0 to 228.3 million (x4.57)
+NFLX,2013,False,extreme year-over-year change,net_income,net income went from 17.2 to 112.4 million (x6.55)
+NFLX,2013,False,extreme year-over-year change,operating_cash_flow,operating cash flow went from 21.6 to 97.8 million (x4.53)
+NFLX,2014,False,extreme year-over-year change,operating_cash_flow,operating cash flow went from 97.8 to 16.5 million (x0.17)
+NFLX,2021,False,extreme year-over-year change,operating_cash_flow,"operating cash flow went from 2,427.1 to 392.6 million (x0.16)"
+NFLX,2022,False,extreme year-over-year change,operating_cash_flow,"operating cash flow went from 392.6 to 2,026.3 million (x5.16)"
+SPGI,2010,False,extreme year-over-year change,depreciation_and_amortization,depreciation and amortization went from 450.0 to 108.0 million (x0.24)
+SPGI,2014,False,extreme year-over-year change,operating_income,"operating income went from 1,358.0 to 113.0 million (x0.08)"
+SPGI,2015,False,extreme year-over-year change,sga_expense,"sga expense went from 3,144.0 to 1,532.0 million (x0.49)"
+SPGI,2015,False,extreme year-over-year change,operating_income,"operating income went from 113.0 to 1,917.0 million (x16.96)"
+SPGI,2015,False,extreme year-over-year change,long_term_debt,"long term debt went from 795.0 to 3,468.0 million (x4.36)"
+SPGI,2016,False,extreme year-over-year change,operating_cash_flow,"operating cash flow went from 356.0 to 1,560.0 million (x4.38)"
+SPGI,2022,False,extreme year-over-year change,total_assets,"total assets went from 15,026.0 to 61,784.0 million (x4.11)"
+SPGI,2022,False,extreme year-over-year change,total_liabilities,"total liabilities went from 9,490.0 to 22,040.0 million (x2.32)"
+SPGI,2022,False,extreme year-over-year change,depreciation_and_amortization,"depreciation and amortization went from 178.0 to 1,013.0 million (x5.69)"
+SPGI,2022,False,extreme year-over-year change,stockholders_equity,"stockholders equity went from 2,032.0 to 36,388.0 million (x17.91)"
+TRU,2016,False,extreme year-over-year change,net_income,net income went from 5.9 to 120.6 million (x20.44)
+TRU,2021,False,extreme year-over-year change,net_income,"net income went from 343.2 to 1,390.3 million (x4.05)"
+TRU,2022,False,extreme year-over-year change,net_income,"net income went from 1,390.3 to 266.3 million (x0.19)"
+TRU,2023,False,extreme year-over-year change,operating_income,operating income went from 626.3 to 128.5 million (x0.21)
+TRU,2024,False,extreme year-over-year change,operating_income,operating income went from 128.5 to 666.7 million (x5.19)
+MNST,2015,False,extreme year-over-year change,total_assets,"total assets went from 1,938.9 to 5,571.3 million (x2.87)"
+MNST,2022,False,extreme year-over-year change,capex,capex went from 43.9 to 188.7 million (x4.30)
+CELH,2017,False,extreme year-over-year change,research_and_development,research and development went from 0.1 to 0.4 million (x4.00)
+CELH,2018,False,extreme year-over-year change,total_liabilities,total liabilities went from 10.0 to 22.8 million (x2.29)
+CELH,2019,False,extreme year-over-year change,total_assets,total assets went from 34.6 to 90.4 million (x2.61)
+CELH,2019,False,extreme year-over-year change,stockholders_equity,stockholders equity went from 11.8 to 63.5 million (x5.38)
+CELH,2020,False,extreme year-over-year change,depreciation_and_amortization,depreciation and amortization went from 0.1 to 0.7 million (x10.86); XBRL tag changed from DepreciationDepletionAndAmortization to derived
+CELH,2020,False,extreme year-over-year change,capex,capex went from 0.1 to 0.6 million (x7.36)
+CELH,2021,False,extreme year-over-year change,revenue,revenue went from 130.7 to 314.3 million (x2.40)
+CELH,2021,False,extreme year-over-year change,cost_of_revenue,cost of revenue went from 69.8 to 186.1 million (x2.67)
+CELH,2021,False,extreme year-over-year change,gross_profit,gross profit went from 61.0 to 128.2 million (x2.10)
+CELH,2021,False,extreme year-over-year change,sga_expense,sga expense went from 53.1 to 207.0 million (x3.90)
+CELH,2021,False,extreme year-over-year change,research_and_development,research and development went from 0.5 to 1.0 million (x2.00)
+CELH,2021,False,extreme year-over-year change,total_assets,total assets went from 131.3 to 314.0 million (x2.39)
+CELH,2021,False,extreme year-over-year change,total_liabilities,total liabilities went from 27.0 to 97.0 million (x3.60)
+CELH,2021,False,extreme year-over-year change,capex,capex went from 0.6 to 3.1 million (x5.49)
+CELH,2022,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 1,222.1 vs 397.6 million (gap +67.5%)"
+CELH,2022,False,extreme year-over-year change,revenue,revenue went from 314.3 to 653.6 million (x2.08)
+CELH,2022,False,extreme year-over-year change,cost_of_revenue,cost of revenue went from 186.1 to 382.7 million (x2.06)
+CELH,2022,False,extreme year-over-year change,gross_profit,gross profit went from 128.2 to 270.9 million (x2.11)
+CELH,2022,False,extreme year-over-year change,sga_expense,sga expense went from 207.0 to 428.7 million (x2.07); XBRL tag changed from derived to SellingGeneralAndAdministrativeExpense
+CELH,2022,False,extreme year-over-year change,research_and_development,research and development went from 1.0 to 0.4 million (x0.40)
+CELH,2022,False,extreme year-over-year change,total_assets,"total assets went from 314.0 to 1,222.1 million (x3.89)"
+CELH,2022,False,extreme year-over-year change,total_liabilities,total liabilities went from 97.0 to 357.5 million (x3.69)
+CELH,2022,False,extreme year-over-year change,stockholders_equity,stockholders equity went from 217.0 to 40.1 million (x0.18)
+CELH,2023,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 1,536.4 vs 711.9 million (gap +53.7%)"
+CELH,2023,False,extreme year-over-year change,revenue,"revenue went from 653.6 to 1,318.0 million (x2.02)"
+CELH,2023,False,extreme year-over-year change,gross_profit,gross profit went from 270.9 to 633.1 million (x2.34)
+CELH,2023,False,extreme year-over-year change,research_and_development,research and development went from 0.4 to 1.7 million (x4.25)
+CELH,2023,False,extreme year-over-year change,stockholders_equity,stockholders equity went from 40.1 to 264.0 million (x6.59)
+CELH,2024,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 1,766.9 vs 942.4 million (gap +46.7%)"
+CELH,2025,True,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,"assets vs liabilities + equity: 5,119.6 vs 3,359.6 million (gap +34.4%)"
+CELH,2025,True,extreme year-over-year change,research_and_development,research and development went from 1.0 to 2.4 million (x2.40)
+CELH,2025,True,extreme year-over-year change,total_assets,"total assets went from 1,766.9 to 5,119.6 million (x2.90)"
+CELH,2025,True,extreme year-over-year change,total_liabilities,"total liabilities went from 542.5 to 2,178.2 million (x4.02)"
+CELH,2025,True,extreme year-over-year change,depreciation_and_amortization,depreciation and amortization went from 7.3 to 29.5 million (x4.05)
+ULTA,2020,False,extreme year-over-year change,total_liabilities,"total liabilities went from 1,371.0 to 2,961.8 million (x2.16)"
+ULTA,2021,False,extreme year-over-year change,net_income,net income went from 705.9 to 175.8 million (x0.25)
+ULTA,2022,False,extreme year-over-year change,operating_income,"operating income went from 236.8 to 1,297.5 million (x5.48)"
+ULTA,2022,False,extreme year-over-year change,net_income,net income went from 175.8 to 985.8 million (x5.61)
+FIVE,2012,False,assets = liabilities + equity,total_assets;total_liabilities;stockholders_equity,assets vs liabilities + equity: 134.5 vs -57.3 million (gap +142.6%)
+FIVE,2019,False,extreme year-over-year change,total_assets,"total assets went from 695.7 to 1,570.1 million (x2.26)"
+FIVE,2019,False,extreme year-over-year change,total_liabilities,total liabilities went from 237.2 to 955.0 million (x4.03)

@@ -2,7 +2,7 @@
 
 Proyecto: motor que recibe un ticker de EE.UU. (NYSE/NASDAQ), descarga 10 años de datos de la SEC, calcula las métricas del libro *Warren Buffett and the Interpretation of Financial Statements*, las compara contra los benchmarks de Buffett y contra la industria, y entrega un veredicto 🟢🟡🔴 con su evolución a 10 años, 5 años, 1 año y 6 meses.
 
-Estado: Capas 1 y 2 construidas y corregidas en la Fase 8a. En su última ronda la Capa 1 NO cumplió el criterio prerregistrado y no se cerró como beta. Resultados en la sección 8, generados por script.
+Estado: Capas 1 y 2 construidas y corregidas en la Fase 8a. La Capa 1 está cerrada como beta con su tasa de error documentada (no cumplió el criterio prerregistrado). El Target A no fue aceptado: el ML no aporta sobre las reglas simples. La Fase 8b está en pausa. Resultados en la sección 8, generados por script.
 
 ---
 
@@ -163,7 +163,7 @@ Generado por `python -m scripts.update_brief_results` desde `results/phase8a/`. 
 
 ### Capa 1 — motor contra los documentos 10-K
 
-**Criterio NO cumplido: la Capa 1 no se cierra como beta.** Era la última ronda; el motor no se cambió después de la medición y la decisión es del usuario.
+**Capa 1 cerrada como BETA por decisión del usuario, NO como cumplida.** El criterio prerregistrado no se cumplió. Tasa de error medida (primera pasada ciega): **3.0% de valores equivocados** en todas las cifras, 3.9% en las entradas de las 14 métricas, 6.0% sin dato, 2 colores cambiados. Cada reporte muestra este aviso (`config/measured_error.json`).
 
 Medición final: cuarta tanda, sorteada con semilla y prerregistrada (`docs/phase8a_final_preregistration.md`), motor congelado, una sola primera pasada, dos 10-K por empresa. Definiciones de cada línea y del criterio: en el prerregistro.
 
@@ -204,6 +204,8 @@ Sin dato: FIVE FY2023 preferred_stock_value, FIVE FY2026 preferred_stock_value, 
 
 Efecto de esta ronda sobre las mismas cifras (motor anterior → congelado): ABT FY2022 depreciation_and_amortization: 1,254.0 → 3,267.0 (10-K 3,267.0); ABT FY2025 depreciation_and_amortization: 1,434.0 → 3,116.0 (10-K 3,116.0); AMD FY2022 depreciation_and_amortization: 439.0 → — (10-K 4,174.0); AMD FY2025 depreciation_and_amortization: 521.0 → 2,821.0 (10-K 3,004.0). Cifras de intereses cambiadas por la regla de intereses: 0.
 
+Después de medir se agregó la regla de signo y rango plausible (gasto negativo, razón fuera de rango o con denominador no positivo → desconocido), que corrige los colores de DIS. Recalculado con las mismas empresas, **no es una estimación del error**: 5 equivocados, 17 sin dato, 0 colores cambiados; métricas con dato: FIVE FY2023 10, FIVE FY2026 10, ABT FY2022 14, ABT FY2025 14, AMD FY2022 12, AMD FY2025 13, DIS FY2023 9, DIS FY2026 9, SBUX FY2023 7, SBUX FY2026 7 (`docs/phase8a_layer1_criterion_after.md`). Coherencia contable de las 60 empresas: `docs/phase8a_coherence.md`.
+
 Tandas anteriores, con las definiciones de entonces (no prerregistradas; «equivocado» = distinto del 10-K):
 
 | Grupo | Empresas | Correcto | Sin dato | Valor equivocado | % equivocado | Valor sin línea en el 10-K / no leídas |
@@ -222,33 +224,35 @@ Etiquetas con dato faltante excluidas: 201 de 964 (137 de ellas tenían además 
 
 | Validación (as-of) | LightGBM AUC | Última etiqueta conocida | Score Buffett | Cumple hoy | Folds ganados por AUC: última etiqueta / Buffett / aleatorio / cumple hoy |
 |---|---|---|---|---|---|
-| Walk-forward, n=337 | 0.812 [0.714, 0.892] | 0.726 [0.612, 0.825] | 0.754 [0.632, 0.852] | 0.823 [0.732, 0.890] | 6/7 / 6/7 / 7/7 / 4/7 |
-| GroupKFold, n=564 | 0.837 [0.746, 0.904] | 0.767 [0.668, 0.851] | 0.772 [0.678, 0.851] | 0.846 [0.779, 0.903] | 3/5 / 3/5 / 5/5 / 2/5 |
-| Holdout (ya visto), n=66 | 0.884 [0.737, 1.000] | 0.893 [0.786, 1.000] | 0.851 [0.697, 1.000] | 0.848 [0.715, 1.000] | 0/1 / 1/1 / 1/1 / 1/1 |
+| Walk-forward, n=337 | 0.817 [0.725, 0.895] | 0.726 [0.612, 0.825] | 0.749 [0.628, 0.846] | 0.816 [0.721, 0.884] | 6/7 / 6/7 / 7/7 / 4/7 |
+| GroupKFold, n=564 | 0.825 [0.734, 0.893] | 0.767 [0.668, 0.851] | 0.768 [0.675, 0.849] | 0.843 [0.774, 0.903] | 3/5 / 3/5 / 5/5 / 2/5 |
+| Holdout (ya visto), n=66 | 0.891 [0.748, 1.000] | 0.893 [0.786, 1.000] | 0.835 [0.674, 1.000] | 0.841 [0.699, 1.000] | 0/1 / 1/1 / 1/1 / 1/1 |
 
-Regla de mayoría de folds contra los 3 baselines obligatorios: walk-forward **pasa**, GroupKFold **pasa**. Diferencias de AUC en walk-forward: contra la última etiqueta conocida 0.086 [-0.034, 0.200]; contra el score Buffett 0.058 [-0.043, 0.176]; contra «cumple hoy» -0.011 [-0.087, 0.066]. Los intervalos de todas esas diferencias y los cambios entre corridas (`results/phase8a/first_rerun`, `second_rerun`, `third_rerun`) muestran que el resultado es inestable; la aceptación anunciada en la Fase 6 queda retirada y la decisión es del usuario.
+Regla de mayoría de folds contra los 3 baselines obligatorios: walk-forward **pasa**, GroupKFold **pasa**. Diferencias de AUC en walk-forward: contra la última etiqueta conocida 0.091 [-0.030, 0.212]; contra el score Buffett 0.068 [-0.036, 0.190]; contra «cumple hoy» 0.001 [-0.073, 0.081]. Los intervalos de todas esas diferencias y los cambios entre corridas (`results/phase8a/first_rerun`, `second_rerun`, `third_rerun`, `fourth_rerun`) muestran que el resultado es inestable.
+
+**Target A NO aceptado (decisión del usuario): el ML no aporta sobre las reglas simples.** La regla «cumple hoy ROE ≥ 15% y margen ≥ 40%», sin entrenar nada, obtiene AUC 0.816 contra 0.817 del LightGBM en walk-forward y 0.843 contra 0.825 en GroupKFold. La aceptación anunciada en la Fase 6 queda retirada. Pasar la regla de mayoría de folds no basta: no incluía esa regla simple y las diferencias con los demás baselines incluyen el cero.
 
 ### Sesgo de look-ahead (naive − as-of, LightGBM, mismas filas y folds)
 
 | Validación | n | AUC naive | AUC as-of | ΔAUC (sesgo) | Δ log-loss |
 |---|---|---|---|---|---|
-| walk_forward | 337 | 0.852 | 0.812 | 0.040 [-0.001, 0.084] | -0.071 [-0.160, -0.002] |
-| holdout | 66 | 0.895 | 0.884 | 0.011 [-0.037, 0.093] | 0.024 [-0.084, 0.148] |
+| walk_forward | 337 | 0.844 | 0.817 | 0.027 [-0.019, 0.078] | -0.043 [-0.135, 0.031] |
+| holdout | 66 | 0.887 | 0.891 | -0.003 [-0.062, 0.062] | 0.074 [-0.041, 0.219] |
 
 Reemplaza el valor de −0.0072, que venía de un holdout sin purgar y sin intervalo.
 
 ### Capa 2 — Target B (corrida corregida, retorno en exceso del S&P 500)
 
-Calibración sigmoide en orden temporal. Folds del modelo principal (walk-forward, especificación principal): calibrated ×5, uncalibrated: no inner folds ×2, uncalibrated: non-positive slope ×2. Corrida anterior: `results/phase8a/third_rerun/`.
+Calibración sigmoide en orden temporal. Folds del modelo principal (walk-forward, especificación principal): calibrated ×7, uncalibrated: no inner folds ×2. Corridas anteriores: `results/phase8a/third_rerun/` (calibración sin orden temporal) y `fourth_rerun/` (antes de la regla de signo y rango).
 
 | Especificación | Walk-forward AUC | Folds | ΔAUC vs. solo P/E | Folds ganados a solo P/E | Holdout (ya visto) | GroupKFold |
 |---|---|---|---|---|---|---|
-| **annual_12m (principal)** | 0.548 [0.434, 0.649] | 9 | -0.006 [-0.138, 0.133] | 3/9 | 0.459 [0.284, 0.620] | 0.503 [0.424, 0.585] |
-| annual_36m | 0.627 [0.481, 0.761] | 5 | 0.129 [-0.078, 0.313] | 3/5 | 0.449 [0.263, 0.643] | 0.522 [0.395, 0.667] |
-| annual_60m | 0.440 [0.262, 0.634] | 1 | -0.112 [-0.303, 0.095] | 0/1 | 0.483 [0.295, 0.664] | 0.660 [0.507, 0.809] |
-| quarterly_12m | 0.538 [0.451, 0.614] | 10 | -0.058 [-0.137, 0.027] | 1/10 | 0.460 [0.267, 0.666] | 0.522 [0.441, 0.603] |
-| quarterly_36m | 0.558 [0.441, 0.677] | 6 | 0.028 [-0.098, 0.159] | 4/6 | 0.562 [0.373, 0.739] | 0.615 [0.515, 0.720] |
-| quarterly_60m | 0.526 [0.348, 0.701] | 1 | -0.046 [-0.216, 0.145] | 0/1 | 0.429 [0.265, 0.585] | 0.718 [0.594, 0.830] |
+| **annual_12m (principal)** | 0.537 [0.442, 0.629] | 9 | -0.016 [-0.143, 0.110] | 4/9 | 0.468 [0.289, 0.655] | 0.520 [0.432, 0.610] |
+| annual_36m | 0.618 [0.477, 0.762] | 5 | 0.119 [-0.065, 0.303] | 3/5 | 0.498 [0.311, 0.677] | 0.504 [0.378, 0.653] |
+| annual_60m | 0.518 [0.336, 0.715] | 1 | -0.035 [-0.223, 0.165] | 0/1 | 0.463 [0.274, 0.645] | 0.665 [0.504, 0.812] |
+| quarterly_12m | 0.554 [0.473, 0.624] | 10 | -0.042 [-0.121, 0.044] | 2/10 | 0.446 [0.254, 0.657] | 0.545 [0.471, 0.613] |
+| quarterly_36m | 0.584 [0.465, 0.693] | 6 | 0.054 [-0.079, 0.181] | 3/6 | 0.561 [0.383, 0.740] | 0.666 [0.570, 0.763] |
+| quarterly_60m | 0.587 [0.404, 0.746] | 1 | 0.016 [-0.151, 0.193] | 1/1 | 0.426 [0.260, 0.587] | 0.705 [0.583, 0.817] |
 
 Todas las tablas: `docs/phase8a_target_a_tables.md`, `docs/phase8a_target_b_tables.md`, `docs/phase8a_scorecards.md`.
 <!-- phase8a:end -->
