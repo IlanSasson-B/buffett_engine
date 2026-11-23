@@ -6,7 +6,7 @@ motor es el que calcula con lo publicado hasta la fecha de ese filing.
 
 Salida: results/phase8a/10k_verification*.csv y docs/phase8a_10k_verification*.md
 
-Uso: python -m scripts.verify_10k used|new|set3 [sufijo]
+Uso: python -m scripts.verify_10k used|new|set3|set4 [sufijo]   (o: read <tanda>, solo el lado 10-K)
 """
 from __future__ import annotations
 
@@ -192,6 +192,67 @@ SETS = {
 }
 SETS["set3"] = {"filings": SET3_FILINGS, "markers": SET3_MARKERS, "fields": SET3_FIELDS, "csv": "10k_verification_set3.csv", "md": "phase8a_10k_verification_set3.md",
                 "title": "Phase 8a — engine vs. 10-K documents (third set, drawn by seed before the fixes)"}
+_ALL4 = ("FIVE", "ABT", "AMD", "DIS", "SBUX")
+SET4_FILINGS = [
+    ("FIVE", "1177609", "2023-01-28"), ("FIVE", "1177609", "2026-01-31"),
+    ("ABT", "1800", "2022-12-31"), ("ABT", "1800", "2025-12-31"),
+    ("AMD", "2488", "2022-12-31"), ("AMD", "2488", "2025-12-27"),
+    ("DIS", "1744489", "2023-09-30"), ("DIS", "1744489", "2026-10-03"),
+    ("SBUX", "829224", "2023-10-01"), ("SBUX", "829224", "2026-09-27"),
+]
+SET4_MARKERS = {
+    "IS": {"FIVE": ["^net sales", "^cost of goods sold", "^basic income per common share$"], "ABT": ["^net sales", "^operating earnings", "^diluted"],
+           "AMD": ["^net revenue", "^total cost of sales", "diluted"], "DIS": ["^total revenues", "^net income attributable to the walt disney"],
+           "SBUX": ["^total net revenues", "^product and distribution", "^earnings per share . diluted"]},
+    "BS": {"FIVE": ["^total current assets", "^additional paid-in"], "ABT": ["^total current assets", "^trade receivables"],
+           "AMD": ["^total current assets", "^total stockholders"], "DIS": ["^total current assets", "^total disney shareholders"],
+           "SBUX": ["^total current assets", "^total deficit"]},
+    "CF": {"FIVE": ["^net cash provided by operating", "^capital expenditures"], "ABT": ["^net cash from operating", "^acquisitions of property"],
+           "AMD": ["^net cash provided by operating", "^purchases of property"], "DIS": ["^cash provided by operations", "^investments in parks"],
+           "SBUX": ["^net cash provided by.*operating", "^additions to property"]},
+}
+SET4_FIELDS = {
+    "revenue": {"FIVE": (IS_, ["^net sales"]), "ABT": (IS_, ["^net sales"]), "AMD": (IS_, ["^net revenue"]), "DIS": (IS_, ["^total revenues"]), "SBUX": (IS_, ["^total net revenues"])},
+    "cost_of_revenue": {"FIVE": (IS_, ["^cost of goods sold"]), "ABT": (IS_, ["^cost of products sold"]), "AMD": (IS_, ["^total cost of sales"]),
+                        "DIS": (IS_, ["-^cost of services", "-^cost of products"]), "SBUX": (IS_, ["^product and distribution"])},
+    "gross_profit": {"FIVE@2023-01-28": (IS_, ["^gross profit"]), "FIVE": (IS_, ["^net sales", "-^cost of goods sold"]), "ABT": (IS_, ["^net sales", "-^cost of products sold"]),
+                     "AMD": (IS_, ["^gross profit"]), "DIS": (IS_, ["^total revenues", "^cost of services", "^cost of products"]), "SBUX": (IS_, ["^total net revenues", "-^product and distribution"])},
+    "sga_expense": {"FIVE": (IS_, ["^selling, general"]), "ABT": (IS_, ["^selling, general"]), "AMD": (IS_, ["^marketing, general"]), "DIS": (IS_, ["-^selling, general"]), "SBUX": None},
+    "research_and_development": {"FIVE": None, "ABT": (IS_, ["^research and dev"]), "AMD": (IS_, ["^research and dev"]), "DIS": None, "SBUX": None},
+    "interest_expense": {"FIVE": None, "ABT": (IS_, ["^interest expense"]), "AMD": (IS_, ["^interest expense"]), "DIS": ("NOTE", ["^interest expense$"]), "SBUX": (IS_, ["^interest expense"])},
+    "operating_income": {"FIVE": (IS_, ["^operating income"]), "ABT": (IS_, ["^operating earnings"]), "AMD": (IS_, ["^operating income"]), "DIS": None, "SBUX": (IS_, ["^operating income"])},
+    "pretax_income": {"FIVE": (IS_, ["^income before income taxes"]), "ABT": (IS_, ["^earnings .*before tax"]), "AMD": (IS_, ["^income .*before income taxes"]),
+                      "DIS": (IS_, ["^income .*before income taxes"]), "SBUX": (IS_, ["^earnings before income taxes"])},
+    "income_tax_expense": {"FIVE": (IS_, ["^income tax expense"]), "ABT": (IS_, ["^taxes on earnings"]), "AMD": (IS_, ["^income tax provision"]), "DIS": (IS_, ["-^income taxes"]), "SBUX": (IS_, ["^income tax expense"])},
+    "net_income": {"FIVE": (IS_, ["^net income$"]), "ABT": (IS_, ["^net earnings$"]), "AMD": (IS_, ["^net income$"]), "DIS": (IS_, ["^net income attributable to the walt"]), "SBUX": (IS_, ["^net earnings attributable to starbucks"])},
+    "eps_diluted": {"FIVE": (IS_, ["^diluted income per"]), "ABT@2022-12-31": (IS_, ["after:^diluted earnings per::^net earnings$"]), "ABT": (IS_, ["^diluted earnings per"]), "AMD": (IS_, ["^diluted( earnings per share)?$"]),
+                    "DIS": ("NOTE", ["^diluted earnings per share attributable"]), "SBUX": (IS_, ["^earnings per share . diluted"])},
+    "receivables_net": {"FIVE": None, "ABT": (BS_, ["^trade receivables"]), "AMD": (BS_, ["^accounts receivable"]), "DIS": (BS_, ["^receivables, net"]), "SBUX": (BS_, ["^accounts receivable"])},
+    "current_assets": {t: (BS_, ["^total current assets"]) for t in _ALL4},
+    "current_liabilities": {t: (BS_, ["^total current liabilities"]) for t in _ALL4},
+    "total_assets": {**{t: (BS_, ["^total assets"]) for t in _ALL4}, "FIVE": (BS_, ["after:^other assets::unlabeled"]), "ABT": (BS_, ["after:^deferred income taxes and other::unlabeled"])},
+    "long_term_debt": {"FIVE": None, "ABT": (BS_, ["^long-term debt"]), "AMD": (BS_, ["^long-term debt, net of current"]), "DIS": (BS_, ["^borrowings"]), "SBUX": (BS_, ["^long-term debt"])},
+    "total_liabilities": {"FIVE": (BS_, ["^total liabilities"]), "ABT": (BS_, ["after:^deferred income taxes and other::unlabeled", "-^total shareholders. investment"]),
+                          "AMD": (BS_, ["^total assets", "-^total stockholders"]), "DIS": (BS_, ["^total assets", "-^total equity", "-^redeemable noncontrolling"]), "SBUX": (BS_, ["^total liabilities$"])},
+    "stockholders_equity": {"FIVE": (BS_, ["^total shareholders"]), "ABT": (BS_, ["^total abbott"]), "AMD": (BS_, ["^total stockholders"]), "DIS": (BS_, ["^total disney"]), "SBUX": (BS_, ["^total shareholders. deficit"])},
+    "preferred_stock_value": {"FIVE": ("ZERO", "no preferred line; authorized, none outstanding"), "ABT": (BS_, ["^preferred shares"]), "AMD": ("ZERO", "no preferred stock in the balance sheet or equity statement"),
+                              "DIS": (BS_, ["^preferred stock"]), "SBUX": ("ZERO", "equity note: none of the authorized preferred was outstanding")},
+    "retained_earnings": {"FIVE": (BS_, ["^retained earnings"]), "ABT": (BS_, ["^earnings employed"]), "AMD": (BS_, ["^retained earnings|^accumulated deficit"]), "DIS": (BS_, ["^retained earnings"]), "SBUX": (BS_, ["^retained deficit"])},
+    "treasury_stock_value": {"FIVE": None, "ABT": (BS_, ["^common shares held in treasury"]), "AMD": (BS_, ["^treasury stock"]), "DIS": (BS_, ["^treasury stock"]), "SBUX": None},
+    "depreciation_and_amortization": {**{t: (CF_, ["^depreciation and amortization"]) for t in _ALL4}, "ABT": (CF_, ["^depreciation$", "^amortization of intangible"]),
+                                      "AMD": (CF_, ["^depreciation and amortization", "?^amortization of acquisition-related"])},
+    "operating_cash_flow": {"FIVE": (CF_, ["^net cash provided by operating"]), "ABT": (CF_, ["^net cash from operating"]), "AMD": (CF_, ["^net cash provided by operating activities$"]),
+                            "DIS": (CF_, ["^cash provided by operations( - continuing operations)?$", "?^cash provided by operations - discontinued"]), "SBUX": (CF_, ["^net cash provided by.*operating"])},
+    "investing_cash_flow": {"FIVE": (CF_, ["^net cash .*investing"]), "ABT": (CF_, ["^net cash .*investing"]), "AMD": (CF_, ["^net cash .*investing activities$"]),
+                            "DIS": (CF_, ["^cash .*investing activities( - continuing operations)?$", "?^cash .*investing activities - discontinued"]), "SBUX": (CF_, ["^net cash .*investing"])},
+    "financing_cash_flow": {"FIVE": (CF_, ["^net cash .*financing"]), "ABT": (CF_, ["^net cash .*financing"]), "AMD": (CF_, ["^net cash .*financing activities$"]),
+                            "DIS": (CF_, ["^cash .*financing activities( - continuing operations)?$", "?^cash .*financing activities - discontinued"]), "SBUX": (CF_, ["^net cash .*financing"])},
+    "capex": {"FIVE": (CF_, ["^capital expenditures"]), "ABT": (CF_, ["^acquisitions of property"]), "AMD": (CF_, ["^purchases of property"]), "DIS": (CF_, ["^investments in parks"]), "SBUX": (CF_, ["^additions to property"])},
+    "stock_repurchases": {"FIVE": (CF_, ["^repurchase and retirement"]), "ABT": (CF_, ["^purchases of common shares"]), "AMD": (CF_, ["^repurchases of common stock"]),
+                          "DIS@2023-09-30": None, "DIS": (CF_, ["^repurchases of common stock"]), "SBUX": (CF_, ["^repurchase of common stock"])},
+}
+SETS["set4"] = {"filings": SET4_FILINGS, "markers": SET4_MARKERS, "fields": SET4_FIELDS, "scale": {"FIVE": 1e3}, "csv": "10k_verification_set4.csv", "md": "phase8a_10k_verification_set4.md",
+                "title": "Phase 8a — engine vs. 10-K documents (fourth set, drawn by seed and pre-registered)"}
 ABSOLUTE = {"interest_expense", "preferred_stock_value", "capex", "stock_repurchases", "treasury_stock_value"}
 
 
@@ -213,6 +274,8 @@ def read_tables(path: Path) -> list[list[tuple[str, list[float]]]]:
             cells = [c.get_text(" ", strip=True) for c in tr.find_all(["td", "th"])]
             cells = [c for c in cells if c and c not in ("$", ")", "%", "​")]
             if cells:
+                if parse_number(cells[0]) is not None and not re.fullmatch(r"(19|20)\d\d", cells[0]):
+                    cells = ["(unlabeled)", *cells]  # total sin rótulo (ej. total de activos de ABT y FIVE)
                 rows.append((re.sub(r"\s+", " ", cells[0]), [n for n in map(parse_number, cells[1:]) if n is not None]))
         tables.append(rows)
     return tables
@@ -227,6 +290,8 @@ def find_statement(tables, markers: list[str], year_columns: int):
             if widths and pd.Series(widths).median() <= year_columns + 1:
                 # flujo de efectivo partido en dos páginas: sigue en la tabla siguiente
                 split = any("operating activities" in l for l in labels) and not any(re.search("net cash.*financ", l) for l in labels)
+                if any(l.startswith("total current assets") for l in labels) and not any(l.startswith("total current liabilities") for l in labels):
+                    return rows + tables[index + 1]  # balance partido en dos tablas (ABT)
                 return rows + [r for t in tables[index + 1 : index + 4] for r in t] if split else rows
     return None
 
@@ -280,7 +345,8 @@ def download(client: EdgarClient, url: str, path: Path) -> None:
     path.write_bytes(response.content)
 
 
-def evaluate(which: str, client: EdgarClient) -> pd.DataFrame:
+def evaluate(which: str, client: EdgarClient, read_only: bool = False) -> pd.DataFrame:
+    """`read_only`: solo el lado 10-K, sin calcular ni mostrar nada del motor."""
     cfg = SETS[which]
     CACHE.mkdir(parents=True, exist_ok=True)
     tag_map, out = load_tag_map(), []
@@ -290,21 +356,31 @@ def evaluate(which: str, client: EdgarClient) -> pd.DataFrame:
         download(client, filing["url"], path)
         tables = read_tables(path)
         statements = {k: find_statement(tables, cfg["markers"][k][ticker], n) for k, (_, n) in STATEMENTS.items()}
-        facts = client.get_company_facts(ticker)
+        scale = cfg.get("scale", {}).get(ticker, 1e6)
         fy = fiscal_year_of(report_date)
-        table = build_annual_table(facts, tag_map, as_of=filing["filed"])
-        today = build_annual_table(facts, tag_map)
+        if not read_only:
+            facts = client.get_company_facts(ticker)
+            table = build_annual_table(facts, tag_map, as_of=filing["filed"])
+            today = build_annual_table(facts, tag_map)
         for field, specs in cfg["fields"].items():
-            spec = specs[ticker]
-            engine = table[field].get(fy) if field in table.columns else None
-            engine = None if engine is None or pd.isna(engine) else float(engine)
-            rows = annual_rows(facts, field, tag_map, as_of=filing["filed"])
-            tag = rows.loc[rows["fiscal_year"] == fy, "tag"].iloc[0] if not rows.empty and (rows["fiscal_year"] == fy).any() else ("derived" if engine is not None else "—")
+            spec = specs.get(f"{ticker}@{report_date}", specs[ticker])
+            engine, tag = None, "—"
+            if not read_only:
+                engine = table[field].get(fy) if field in table.columns else None
+                engine = None if engine is None or pd.isna(engine) else float(engine)
+                rows = annual_rows(facts, field, tag_map, as_of=filing["filed"])
+                tag = rows.loc[rows["fiscal_year"] == fy, "tag"].iloc[0] if not rows.empty and (rows["fiscal_year"] == fy).any() else ("derived" if engine is not None else "—")
             row = {"ticker": ticker, "fiscal_year": fy, "period_end": report_date, "filed": filing["filed"], "field": field,
                    "section": "", "line_in_10k": "", "value_10k": None, "value_engine": engine, "engine_tag": tag, "url": filing["url"]}
+            eps = field == "eps_diluted"
+            # redondeo del propio 10-K: EPS a centavos; miles en FIVE; 0.1 millones o más fino en el resto
+            unit = 0.005 if eps else (0.051e6 if scale == 1e6 else 0.51 * scale)
+            value = None
             if spec is None:
                 row["line_in_10k"] = "line not presented in the statement"
                 row["status"] = "OK (absent in both)" if engine is None else ("DERIVED (no 10-K line)" if tag == "derived" else "ENGINE VALUE, NO 10-K LINE")
+            elif spec[0] == "ZERO":
+                value, row["section"], row["line_in_10k"] = 0.0, "Equity section / equity note", spec[1]
             elif spec[0] == "NOTE":
                 found = next(((l, v) for rows in tables for l, v in rows if re.search(spec[1][0], l.lower()) and v), None)
                 row["section"] = "Table in the notes / MD&A (not on the face of the statements)"
@@ -312,30 +388,26 @@ def evaluate(which: str, client: EdgarClient) -> pd.DataFrame:
                 if found is None:
                     row["status"] = "NOT READ"
                 else:
-                    row["value_10k"] = found[1][0] * 1e6
-                    row["status"] = "ENGINE MISSING" if engine is None else ("MATCH" if abs(engine - row["value_10k"]) <= 0.051e6 else "MISMATCH")
+                    value = found[1][0] * (1.0 if eps else scale)
+                    value = abs(value) if field in ABSOLUTE else value
             else:
                 name, n = STATEMENTS[spec[0]]
                 row["section"] = f"Item 8, {name}"
                 if statements[spec[0]] is None:
                     row["status"], row["line_in_10k"] = "NOT READ", "statement table not found"
                 else:
-                    value, label = statement_value(statements[spec[0]], spec[1], n)
-                    row["line_in_10k"] = label
-                    if value is None:
+                    raw, row["line_in_10k"] = statement_value(statements[spec[0]], spec[1], n)
+                    if raw is None:
                         row["status"] = "NOT READ"
                     else:
-                        scale = 1.0 if field == "eps_diluted" else 1e6
-                        value = abs(value) * scale if field in ABSOLUTE else value * scale
-                        row["value_10k"] = value
-                        unit = 0.005 if field == "eps_diluted" else 0.051e6
-                        if engine is None:
-                            row["status"] = "ENGINE MISSING"
-                        else:
-                            row["status"] = "MATCH" if abs(engine - value) <= unit else "MISMATCH"
-            if row["status"] == "ENGINE MISSING" and field in today.columns and pd.notna(today[field].get(fy)):
-                unit = 0.005 if field == "eps_diluted" else 0.051e6
-                if abs(today[field].get(fy) - row["value_10k"]) <= unit:
+                        value = (abs(raw) if field in ABSOLUTE else raw) * (1.0 if eps else scale)
+            if value is not None:
+                row["value_10k"] = value
+                row["status"] = "ENGINE MISSING" if engine is None else ("MATCH" if abs(engine - value) <= unit else "MISMATCH")
+            if read_only:
+                row["status"] = "READ" if value is not None else row["status"].replace("OK (absent in both)", "no line")
+            elif row["status"] == "ENGINE MISSING" and field in today.columns and pd.notna(today[field].get(fy)):
+                if abs(today[field].get(fy) - value) <= unit:
                     row["status"] = "MISSING AT FILING DATE, MATCHES TODAY"
             out.append(row)
     return pd.DataFrame(out)
@@ -374,5 +446,16 @@ def render(df: pd.DataFrame, title: str, out_md: Path, command: str) -> None:
     out_md.write_text("\n".join(lines), encoding="utf-8")
 
 
-if __name__ == "__main__":
+def read_only(which: str) -> None:
+    """Imprime solo el lado 10-K, sin valores del motor."""
+    df = evaluate(which, EdgarClient(), read_only=True)
+    for (ticker, end), g in df.groupby(["ticker", "period_end"], sort=False):
+        print(f"## {ticker} {end}")
+        for r in g.itertuples():
+            print(f"  {r.status:9} {r.field:30} {fmt(r.value_10k, r.field):>14}  {r.line_in_10k[:110]}")
+
+
+if __name__ == "__main__" and sys.argv[1] == "read":
+    read_only(sys.argv[2])
+elif __name__ == "__main__":
     main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "")
