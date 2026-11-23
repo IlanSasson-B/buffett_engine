@@ -21,4 +21,5 @@ Los benchmarks salen de: docs/Buffett_Metrics_Guide.xlsx\
 - Al terminar cada fase, haz un commit de git.\
 - "Verificado" requiere evidencia: enlace a la fuente, secci\'f3n, valor de la fuente y valor del motor. Sin eso no se escribe "verificado", "validado" ni "comprobado a mano".\
 - Los resultados vienen de la salida de un script guardado en el repo. No se transcriben de memoria ni a mano.\
-- No se afloja ninguna tolerancia de un test sin mi aprobaci\'f3n expl\'edcita.}
+- No se afloja ninguna tolerancia de un test sin mi aprobaci\'f3n expl\'edcita.\
+- Antes y despu\'e9s de cada cambio del motor corre `python -m scripts.check_regression`: compara las verificaciones contra los 10-K y los conteos de etiquetas con la foto base (tests/test_regression_baseline.py). Toda diferencia se explica; la base solo se actualiza con `--accept "motivo"`, que queda en results/baseline/changes.md.}

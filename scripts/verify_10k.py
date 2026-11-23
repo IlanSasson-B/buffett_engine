@@ -280,13 +280,10 @@ def download(client: EdgarClient, url: str, path: Path) -> None:
     path.write_bytes(response.content)
 
 
-def main(which: str, suffix: str = "") -> None:
+def evaluate(which: str, client: EdgarClient) -> pd.DataFrame:
     cfg = SETS[which]
-    out_csv = ROOT / "results" / "phase8a" / cfg["csv"].replace(".csv", f"{suffix}.csv")
-    out_md = ROOT / "docs" / cfg["md"].replace(".md", f"{suffix}.md")
     CACHE.mkdir(parents=True, exist_ok=True)
-    out_csv.parent.mkdir(parents=True, exist_ok=True)
-    client, tag_map, out = EdgarClient(), load_tag_map(), []
+    tag_map, out = load_tag_map(), []
     for ticker, cik, report_date in cfg["filings"]:
         filing = locate(client, cik, report_date)
         path = CACHE / f"{ticker}_{report_date}.htm"
@@ -341,7 +338,15 @@ def main(which: str, suffix: str = "") -> None:
                 if abs(today[field].get(fy) - row["value_10k"]) <= unit:
                     row["status"] = "MISSING AT FILING DATE, MATCHES TODAY"
             out.append(row)
-    df = pd.DataFrame(out)
+    return pd.DataFrame(out)
+
+
+def main(which: str, suffix: str = "") -> None:
+    cfg = SETS[which]
+    out_csv = ROOT / "results" / "phase8a" / cfg["csv"].replace(".csv", f"{suffix}.csv")
+    out_md = ROOT / "docs" / cfg["md"].replace(".md", f"{suffix}.md")
+    out_csv.parent.mkdir(parents=True, exist_ok=True)
+    df = evaluate(which, EdgarClient())
     df.to_csv(out_csv, index=False)
     print(df["status"].value_counts().to_string())
     render(df, cfg["title"], out_md, f"python -m scripts.verify_10k {which} {suffix}".strip())
