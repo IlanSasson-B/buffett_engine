@@ -1,0 +1,5 @@
+ticker,fiscal_year,field,value_10k,value_engine_before,value_engine,status
+ABT,2022,depreciation_and_amortization,3267000000.0,1254000000.0,3267000000.0,MATCH
+ABT,2025,depreciation_and_amortization,3116000000.0,1434000000.0,3116000000.0,MATCH
+AMD,2022,depreciation_and_amortization,4174000000.0,439000000.0,,ENGINE MISSING
+AMD,2025,depreciation_and_amortization,3004000000.0,521000000.0,2821000000.0,MISMATCH

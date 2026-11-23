@@ -41,23 +41,43 @@ def build() -> str:
     used, used_match, used_bad = tally("10k_verification.csv")
     first, first_match, first_bad = tally("10k_verification_new_firstpass.csv")
     new, new_match, new_bad = tally("10k_verification_new.csv")
-    late = int((new["status"] == "MISSING AT FILING DATE, MATCHES TODAY").sum())
     third, third_match, third_bad = tally("10k_verification_set3_firstpass.csv")
-    unread = third[third["status"] == "NOT READ"]
+    third2, third2_match, third2_bad = tally("10k_verification_set3.csv")
+    c = json.loads((R / "layer1_criterion.json").read_text())
+    fig, inp = c["all_figures"], c["metric_inputs"]
+    effect = pd.read_csv(R / "round_effect_set4.csv")
+    verdict = "**Criterio cumplido: la Capa 1 se cierra como beta.**" if c["met"] else "**Criterio NO cumplido: la Capa 1 no se cierra como beta.** Era la última ronda; el motor no se cambió después de la medición y la decisión es del usuario."
+
+    def row(label, v):
+        st = v["status"]
+        missing = int(st.isin(["ENGINE MISSING", "MISSING AT FILING DATE, MATCHES TODAY"]).sum())
+        correct, wrong, no_line = int((st == "MATCH").sum()), int((st == "MISMATCH").sum()), int((st == "ENGINE VALUE, NO 10-K LINE").sum())
+        unread = int((st == "NOT READ").sum())
+        return f"| {label} | {', '.join(sorted(v.ticker.unique()))} | {correct} | {missing} | {wrong} | {wrong / (correct + wrong):.1%} | {no_line} / {unread} |"
+
     o = ["## 8. Implementation Results & Evaluation", "",
          "Generado por `python -m scripts.update_brief_results` desde `results/phase8a/`. No editar a mano. La versión anterior de esta sección contenía afirmaciones incorrectas; está en `docs/superseded/brief_section8_original.md` y sus errores en las notas de corrección de `docs/phase1_validation.md` a `phase7_validation.md`.", "",
-         "### Capa 1 — motor contra los documentos 10-K", "",
-         "**La Capa 1 no se da por cumplida (decisión del usuario).** Dos años por empresa; coincidencia = igual al redondeo del 10-K.", "",
-         "| Grupo | Empresas | Coinciden | Comparables | % |", "|---|---|---|---|---|",
-         f"| **Tercera tanda (sorteada), primera pasada, sin cambios después** | {', '.join(sorted(third.ticker.unique()))} | {third_match} | {third_match + len(third_bad)} | {third_match / (third_match + len(third_bad)):.1%} |",
-         f"| Segunda tanda, primera pasada (motor `1701564`, sin cambios) | {', '.join(sorted(first.ticker.unique()))} | {first_match} | {first_match + len(first_bad)} | {first_match / (first_match + len(first_bad)):.1%} |",
-         f"| Segunda tanda, después de corregirla con ella misma (además, intereses de PEP y LLY leídos de las notas) | {', '.join(sorted(new.ticker.unique()))} | {new_match} | {new_match + len(new_bad) + late} | {new_match / (new_match + len(new_bad) + late):.1%} |",
-         f"| Primera tanda, usada para corregir | {', '.join(sorted(used.ticker.unique()))} | {used_match} | {used_match + len(used_bad)} | {used_match / (used_match + len(used_bad)):.1%} |", "",
-         "Solo las primeras pasadas estiman la precisión en empresas nuevas. Evidencia por cifra: `docs/phase8a_10k_verification_set3_firstpass.md`, `docs/phase8a_10k_verification_new_firstpass.md`, `docs/phase8a_10k_verification_new.md`, `docs/phase8a_10k_verification.md`. Sorteo: `results/phase8a/verification_draw_3.txt`.", "",
-         f"En la segunda tanda, {late} cifras no estaban en los datos de la SEC a la fecha del 10-K y hoy sí coinciden; no cuentan como coincidencia.", "",
-         f"Diferencias de la tercera tanda (sin corregir). Además, {len(unread)} cifras no se pudieron leer: {', '.join(f'{r.ticker} FY{r.fiscal_year} {r.field} (motor {r.value_engine / 1e6:,.1f})' for r in unread.itertuples())}. ORCL FY2023 impuestos es diferencia de signo de presentación; en CVX la línea del 10-K es neta de ventas de acciones y el motor usa compras brutas.", "", *bad_table(third_bad), "",
-         "Diferencias abiertas de la segunda tanda (el dato no está en companyfacts):", "", *bad_table(new_bad), "",
-         "Diferencias abiertas de la primera tanda (el dato no está en companyfacts):", "", *bad_table(used_bad), ""]
+         "### Capa 1 — motor contra los documentos 10-K", "", verdict, "",
+         "Medición final: cuarta tanda, sorteada con semilla y prerregistrada (`docs/phase8a_final_preregistration.md`), motor congelado, una sola primera pasada, dos 10-K por empresa. Definiciones de cada línea y del criterio: en el prerregistro.", "",
+         "| Alcance | Correcto | Sin dato | Valor equivocado | Ausente en ambos | % equivocado | % sin dato |", "|---|---|---|---|---|---|---|"]
+    for name, x in (("**Todas las cifras**", fig), ("**Entradas de las 14 métricas**", inp), *c["by_company"].items()):
+        o.append(f"| {name} | {x['correct']} | {x['no data']} | {x['wrong']} | {x['absent in both']} | {x['wrong_rate']:.1%} | {x['no_data_rate']:.1%} |")
+    names = {"wrong_rate_all_figures": "≤ 2% equivocados, todas las cifras", "wrong_rate_metric_inputs": "≤ 2% equivocados, entradas de las métricas",
+             "no_color_change": "ningún color cambia", "ten_metrics_in_every_company_year": "≥ 10 de 14 métricas con dato en cada empresa-año"}
+    o += ["", f"Intervalo del % equivocado (todas las cifras): Wilson 95% [{fig['wilson_95'][0]:.1%}, {fig['wilson_95'][1]:.1%}], optimista porque los errores se agrupan por empresa; remuestreando las 5 empresas [{fig['company_bootstrap_95'][0]:.1%}, {fig['company_bootstrap_95'][1]:.1%}].", "",
+          "| Condición | Resultado |", "|---|---|", *[f"| {names[k]} | {'cumple' if v else '**no cumple**'} |" for k, v in c["checks"].items()], "",
+          "Métricas con dato: " + ", ".join(f"{k} {v}" for k, v in c["rated_metrics"].items()) + ". Colores: " + ", ".join(f"{k} {v}" for k, v in c["color_results"].items()) + ".", "",
+          "Colores que cambian: " + (", ".join(f"{x['ticker']} FY{x['fiscal_year']} {x['metric']} (motor {x['engine']}, 10-K {x['document']})" for x in c["color_changes"]) or "ninguno") + ".", "",
+          "| Empresa | Año | Cifra equivocada | 10-K (M) | Motor (M) | Estado |", "|---|---|---|---|---|---|"]
+    m = lambda x: "—" if x is None or pd.isna(x) else f"{x / 1e6:,.1f}"
+    o += [f"| {w['ticker']} | FY{w['fiscal_year']} | {w['field']} | {m(w['value_10k'])} | {m(w['value_engine'])} | {w['status']} |" for w in c["wrong"]]
+    o += ["", "Sin dato: " + ", ".join(f"{w['ticker']} FY{w['fiscal_year']} {w['field']}" for w in c["no_data"]) + ".", "",
+          "Efecto de esta ronda sobre las mismas cifras (motor anterior → congelado): " + "; ".join(f"{r.ticker} FY{r.fiscal_year} {r.field}: {m(r.value_engine_before)} → {m(r.value_engine)} (10-K {m(r.value_10k)})" for r in effect.itertuples()) + f". Cifras de intereses cambiadas por la regla de intereses: {int((effect.field == 'interest_expense').sum())}.", "",
+          "Tandas anteriores, con las definiciones de entonces (no prerregistradas; «equivocado» = distinto del 10-K):", "",
+          "| Grupo | Empresas | Correcto | Sin dato | Valor equivocado | % equivocado | Valor sin línea en el 10-K / no leídas |", "|---|---|---|---|---|---|---|",
+          row("Tercera tanda, primera pasada", third), row("Tercera tanda, después de diseñar las reglas con ella", third2),
+          row("Segunda tanda, primera pasada", first), row("Segunda tanda, después de corregirla con ella misma", new), row("Primera tanda, usada para corregir", used), "",
+          "Solo las primeras pasadas estiman la precisión en empresas nuevas. Evidencia por cifra: `docs/phase8a_10k_verification*.md`; criterio: `docs/phase8a_layer1_criterion.md`; sorteos: `results/phase8a/verification_draw_3.txt`, `verification_draw_4.txt`; causas (posterior a la medición): `results/phase8a/diagnose_set4.csv`.", ""]
     o.pop()
 
     a = json.loads((R / "target_a_results.json").read_text())
@@ -73,7 +93,7 @@ def build() -> str:
                  + " / ".join(wins(c[k]) for k in ("baseline_last_known_label", "baseline_buffett_score", "baseline_random", "baseline_meets_bar_now")) + " |")
     wf, gk = a["as_of"]["walk_forward"], a["as_of"]["group_kfold"]
     d = wf["bootstrap"]["comparisons"]
-    o += ["", f"Regla de mayoría de folds contra los 3 baselines obligatorios: walk-forward **{'pasa' if wf['acceptance_required']['accepted'] else 'no pasa'}**, GroupKFold **{'pasa' if gk['acceptance_required']['accepted'] else 'no pasa'}**. Diferencias de AUC en walk-forward: contra la última etiqueta conocida {ci(d['lightgbm - baseline_last_known_label']['auc'])}; contra el score Buffett {ci(d['lightgbm - baseline_buffett_score']['auc'])}; contra «cumple hoy» {ci(d['lightgbm - baseline_meets_bar_now']['auc'])}. Los intervalos de todas esas diferencias y los cambios entre corridas (`results/phase8a/first_rerun`, `second_rerun`) muestran que el resultado es inestable; la aceptación anunciada en la Fase 6 queda retirada y la decisión es del usuario.", "",
+    o += ["", f"Regla de mayoría de folds contra los 3 baselines obligatorios: walk-forward **{'pasa' if wf['acceptance_required']['accepted'] else 'no pasa'}**, GroupKFold **{'pasa' if gk['acceptance_required']['accepted'] else 'no pasa'}**. Diferencias de AUC en walk-forward: contra la última etiqueta conocida {ci(d['lightgbm - baseline_last_known_label']['auc'])}; contra el score Buffett {ci(d['lightgbm - baseline_buffett_score']['auc'])}; contra «cumple hoy» {ci(d['lightgbm - baseline_meets_bar_now']['auc'])}. Los intervalos de todas esas diferencias y los cambios entre corridas (`results/phase8a/first_rerun`, `second_rerun`, `third_rerun`) muestran que el resultado es inestable; la aceptación anunciada en la Fase 6 queda retirada y la decisión es del usuario.", "",
           "### Sesgo de look-ahead (naive − as-of, LightGBM, mismas filas y folds)", "",
           "| Validación | n | AUC naive | AUC as-of | ΔAUC (sesgo) | Δ log-loss |", "|---|---|---|---|---|---|"]
     for scheme, b in a["look_ahead_bias"].items():
@@ -81,6 +101,7 @@ def build() -> str:
         o.append(f"| {scheme} | {b['n']} | {b['models']['naive']['auc']['estimate']:.3f} | {b['models']['as_of']['auc']['estimate']:.3f} | {ci(c['auc'])} | {ci(c['log_loss'])} |")
     o += ["", "Reemplaza el valor de −0.0072, que venía de un holdout sin purgar y sin intervalo.", "",
           "### Capa 2 — Target B (corrida corregida, retorno en exceso del S&P 500)", "",
+          "Calibración sigmoide en orden temporal. " + "Folds del modelo principal (walk-forward, especificación principal): " + ", ".join(f"{k} ×{v}" for k, v in next(r for r in json.loads((R / "target_b_results.json").read_text()) if r["primary"])["walk_forward"]["calibration_status"].items()) + ". Corrida anterior: `results/phase8a/third_rerun/`.", "",
           "| Especificación | Walk-forward AUC | Folds | ΔAUC vs. solo P/E | Folds ganados a solo P/E | Holdout (ya visto) | GroupKFold |", "|---|---|---|---|---|---|---|"]
     for r in json.loads((R / "target_b_results.json").read_text()):
         w = r["walk_forward"]

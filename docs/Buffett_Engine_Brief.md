@@ -2,7 +2,7 @@
 
 Proyecto: motor que recibe un ticker de EE.UU. (NYSE/NASDAQ), descarga 10 años de datos de la SEC, calcula las métricas del libro *Warren Buffett and the Interpretation of Financial Statements*, las compara contra los benchmarks de Buffett y contra la industria, y entrega un veredicto 🟢🟡🔴 con su evolución a 10 años, 5 años, 1 año y 6 meses.
 
-Estado: Capas 1 y 2 construidas y corregidas en la Fase 8a. Resultados en la sección 8, generados por script.
+Estado: Capas 1 y 2 construidas y corregidas en la Fase 8a. En su última ronda la Capa 1 NO cumplió el criterio prerregistrado y no se cerró como beta. Resultados en la sección 8, generados por script.
 
 ---
 
@@ -163,55 +163,58 @@ Generado por `python -m scripts.update_brief_results` desde `results/phase8a/`. 
 
 ### Capa 1 — motor contra los documentos 10-K
 
-**La Capa 1 no se da por cumplida (decisión del usuario).** Dos años por empresa; coincidencia = igual al redondeo del 10-K.
+**Criterio NO cumplido: la Capa 1 no se cierra como beta.** Era la última ronda; el motor no se cambió después de la medición y la decisión es del usuario.
 
-| Grupo | Empresas | Coinciden | Comparables | % |
-|---|---|---|---|---|
-| **Tercera tanda (sorteada), primera pasada, sin cambios después** | CSCO, CVX, ORCL, SPGI, TXN | 231 | 246 | 93.9% |
-| Segunda tanda, primera pasada (motor `1701564`, sin cambios) | CAT, HD, LLY, PEP, PG | 226 | 241 | 93.8% |
-| Segunda tanda, después de corregirla con ella misma (además, intereses de PEP y LLY leídos de las notas) | CAT, HD, LLY, PEP, PG | 239 | 246 | 97.2% |
-| Primera tanda, usada para corregir | DE, JNJ, KO, WMT, XOM | 231 | 234 | 98.7% |
+Medición final: cuarta tanda, sorteada con semilla y prerregistrada (`docs/phase8a_final_preregistration.md`), motor congelado, una sola primera pasada, dos 10-K por empresa. Definiciones de cada línea y del criterio: en el prerregistro.
 
-Solo las primeras pasadas estiman la precisión en empresas nuevas. Evidencia por cifra: `docs/phase8a_10k_verification_set3_firstpass.md`, `docs/phase8a_10k_verification_new_firstpass.md`, `docs/phase8a_10k_verification_new.md`, `docs/phase8a_10k_verification.md`. Sorteo: `results/phase8a/verification_draw_3.txt`.
+| Alcance | Correcto | Sin dato | Valor equivocado | Ausente en ambos | % equivocado | % sin dato |
+|---|---|---|---|---|---|---|
+| **Todas las cifras** | 229 | 15 | 7 | 19 | 3.0% | 6.0% |
+| **Entradas de las 14 métricas** | 122 | 11 | 5 | 12 | 3.9% | 8.0% |
+| FIVE | 42 | 2 | 0 | 10 | 0.0% | 4.5% |
+| ABT | 54 | 0 | 0 | 0 | 0.0% | 0.0% |
+| AMD | 48 | 3 | 3 | 0 | 5.9% | 5.6% |
+| DIS | 43 | 4 | 4 | 3 | 8.5% | 7.8% |
+| SBUX | 42 | 6 | 0 | 6 | 0.0% | 12.5% |
 
-En la segunda tanda, 3 cifras no estaban en los datos de la SEC a la fecha del 10-K y hoy sí coinciden; no cuentan como coincidencia.
+Intervalo del % equivocado (todas las cifras): Wilson 95% [1.4%, 6.0%], optimista porque los errores se agrupan por empresa; remuestreando las 5 empresas [0.0%, 6.1%].
 
-Diferencias de la tercera tanda (sin corregir). Además, 2 cifras no se pudieron leer: SPGI FY2022 interest_expense (motor 304.0), SPGI FY2025 interest_expense (motor 287.0). ORCL FY2023 impuestos es diferencia de signo de presentación; en CVX la línea del 10-K es neta de ventas de acciones y el motor usa compras brutas.
+| Condición | Resultado |
+|---|---|
+| ≤ 2% equivocados, todas las cifras | **no cumple** |
+| ≤ 2% equivocados, entradas de las métricas | **no cumple** |
+| ningún color cambia | **no cumple** |
+| ≥ 10 de 14 métricas con dato en cada empresa-año | **no cumple** |
 
-| Empresa | Año | Cifra | 10-K (M) | Motor (M) | Estado |
+Métricas con dato: FIVE FY2023 10, FIVE FY2026 10, ABT FY2022 14, ABT FY2025 14, AMD FY2022 12, AMD FY2025 13, DIS FY2023 10, DIS FY2026 10, SBUX FY2023 9, SBUX FY2026 9. Colores: same 109, no data 17, unknown in both 12, CHANGE (no 10-K support) 2.
+
+Colores que cambian: DIS FY2023 interest_expense_pct_of_operating_income (motor green, 10-K unknown), DIS FY2026 interest_expense_pct_of_operating_income (motor green, 10-K unknown).
+
+| Empresa | Año | Cifra equivocada | 10-K (M) | Motor (M) | Estado |
 |---|---|---|---|---|---|
-| TXN | FY2022 | depreciation_and_amortization | 979.0 | 925.0 | MISMATCH |
-| TXN | FY2025 | depreciation_and_amortization | 1,999.0 | 1,918.0 | MISMATCH |
-| ORCL | FY2023 | pretax_income | 9,126.0 | — | ENGINE MISSING |
-| ORCL | FY2023 | income_tax_expense | -623.0 | 623.0 | MISMATCH |
-| ORCL | FY2023 | long_term_debt | 86,420.0 | — | ENGINE MISSING |
-| ORCL | FY2023 | depreciation_and_amortization | 6,108.0 | 2,526.0 | MISMATCH |
-| ORCL | FY2026 | pretax_income | 19,554.0 | — | ENGINE MISSING |
-| ORCL | FY2026 | long_term_debt | 122,342.0 | — | ENGINE MISSING |
-| ORCL | FY2026 | depreciation_and_amortization | 9,294.0 | 7,623.0 | MISMATCH |
-| CSCO | FY2023 | depreciation_and_amortization | 1,726.0 | 700.0 | MISMATCH |
-| CSCO | FY2026 | depreciation_and_amortization | 2,540.0 | 700.0 | MISMATCH |
-| CVX | FY2022 | receivables_net | 20,456.0 | 18,200.0 | MISMATCH |
-| CVX | FY2022 | stock_repurchases | 5,417.0 | 11,255.0 | MISMATCH |
-| CVX | FY2025 | receivables_net | 18,075.0 | 15,986.0 | MISMATCH |
-| CVX | FY2025 | stock_repurchases | 11,855.0 | 12,079.0 | MISMATCH |
+| AMD | FY2022 | pretax_income | 1,184.0 | 1,198.0 | MISMATCH |
+| AMD | FY2025 | pretax_income | 4,140.0 | 4,166.0 | MISMATCH |
+| AMD | FY2025 | depreciation_and_amortization | 3,004.0 | 2,821.0 | MISMATCH |
+| DIS | FY2023 | interest_expense | 1,973.0 | -1,973.0 | MISMATCH |
+| DIS | FY2023 | operating_income | — | 12,863.0 | ENGINE VALUE, NO 10-K LINE |
+| DIS | FY2026 | interest_expense | 1,906.0 | -1,906.0 | MISMATCH |
+| DIS | FY2026 | operating_income | — | 19,728.0 | ENGINE VALUE, NO 10-K LINE |
 
-Diferencias abiertas de la segunda tanda (el dato no está en companyfacts):
+Sin dato: FIVE FY2023 preferred_stock_value, FIVE FY2026 preferred_stock_value, AMD FY2022 preferred_stock_value, AMD FY2022 depreciation_and_amortization, AMD FY2025 preferred_stock_value, DIS FY2023 cost_of_revenue, DIS FY2023 gross_profit, DIS FY2026 cost_of_revenue, DIS FY2026 gross_profit, SBUX FY2023 cost_of_revenue, SBUX FY2023 gross_profit, SBUX FY2023 preferred_stock_value, SBUX FY2026 cost_of_revenue, SBUX FY2026 gross_profit, SBUX FY2026 preferred_stock_value.
 
-| Empresa | Año | Cifra | 10-K (M) | Motor (M) | Estado |
-|---|---|---|---|---|---|
-| PEP | FY2022 | interest_expense | 1,119.0 | — | ENGINE MISSING |
-| PEP | FY2025 | interest_expense | 1,840.0 | — | ENGINE MISSING |
-| CAT | FY2022 | interest_expense | 1,008.0 | — | ENGINE MISSING |
-| CAT | FY2025 | interest_expense | 1,861.0 | — | ENGINE MISSING |
+Efecto de esta ronda sobre las mismas cifras (motor anterior → congelado): ABT FY2022 depreciation_and_amortization: 1,254.0 → 3,267.0 (10-K 3,267.0); ABT FY2025 depreciation_and_amortization: 1,434.0 → 3,116.0 (10-K 3,116.0); AMD FY2022 depreciation_and_amortization: 439.0 → — (10-K 4,174.0); AMD FY2025 depreciation_and_amortization: 521.0 → 2,821.0 (10-K 3,004.0). Cifras de intereses cambiadas por la regla de intereses: 0.
 
-Diferencias abiertas de la primera tanda (el dato no está en companyfacts):
+Tandas anteriores, con las definiciones de entonces (no prerregistradas; «equivocado» = distinto del 10-K):
 
-| Empresa | Año | Cifra | 10-K (M) | Motor (M) | Estado |
-|---|---|---|---|---|---|
-| DE | FY2016 | long_term_debt | 23,759.7 | — | ENGINE MISSING |
-| DE | FY2025 | cost_of_revenue | 28,159.0 | — | ENGINE MISSING |
-| DE | FY2025 | long_term_debt | 43,544.0 | — | ENGINE MISSING |
+| Grupo | Empresas | Correcto | Sin dato | Valor equivocado | % equivocado | Valor sin línea en el 10-K / no leídas |
+|---|---|---|---|---|---|---|
+| Tercera tanda, primera pasada | CSCO, CVX, ORCL, SPGI, TXN | 231 | 4 | 11 | 4.5% | 4 / 2 |
+| Tercera tanda, después de diseñar las reglas con ella | CSCO, CVX, ORCL, SPGI, TXN | 235 | 5 | 6 | 2.5% | 4 / 2 |
+| Segunda tanda, primera pasada | CAT, HD, LLY, PEP, PG | 226 | 9 | 6 | 2.6% | 9 / 1 |
+| Segunda tanda, después de corregirla con ella misma | CAT, HD, LLY, PEP, PG | 239 | 7 | 0 | 0.0% | 5 / 0 |
+| Primera tanda, usada para corregir | DE, JNJ, KO, WMT, XOM | 231 | 3 | 0 | 0.0% | 3 / 0 |
+
+Solo las primeras pasadas estiman la precisión en empresas nuevas. Evidencia por cifra: `docs/phase8a_10k_verification*.md`; criterio: `docs/phase8a_layer1_criterion.md`; sorteos: `results/phase8a/verification_draw_3.txt`, `verification_draw_4.txt`; causas (posterior a la medición): `results/phase8a/diagnose_set4.csv`.
 
 ### Capa 2 — Target A (corrida corregida)
 
@@ -219,31 +222,33 @@ Etiquetas con dato faltante excluidas: 201 de 964 (137 de ellas tenían además 
 
 | Validación (as-of) | LightGBM AUC | Última etiqueta conocida | Score Buffett | Cumple hoy | Folds ganados por AUC: última etiqueta / Buffett / aleatorio / cumple hoy |
 |---|---|---|---|---|---|
-| Walk-forward, n=337 | 0.813 [0.709, 0.895] | 0.726 [0.612, 0.825] | 0.758 [0.643, 0.852] | 0.823 [0.732, 0.890] | 6/7 / 6/7 / 7/7 / 4/7 |
-| GroupKFold, n=564 | 0.831 [0.744, 0.898] | 0.767 [0.668, 0.851] | 0.775 [0.685, 0.852] | 0.846 [0.779, 0.903] | 3/5 / 3/5 / 5/5 / 2/5 |
-| Holdout (ya visto), n=66 | 0.890 [0.747, 1.000] | 0.893 [0.786, 1.000] | 0.842 [0.674, 1.000] | 0.848 [0.715, 1.000] | 0/1 / 1/1 / 1/1 / 1/1 |
+| Walk-forward, n=337 | 0.812 [0.714, 0.892] | 0.726 [0.612, 0.825] | 0.754 [0.632, 0.852] | 0.823 [0.732, 0.890] | 6/7 / 6/7 / 7/7 / 4/7 |
+| GroupKFold, n=564 | 0.837 [0.746, 0.904] | 0.767 [0.668, 0.851] | 0.772 [0.678, 0.851] | 0.846 [0.779, 0.903] | 3/5 / 3/5 / 5/5 / 2/5 |
+| Holdout (ya visto), n=66 | 0.884 [0.737, 1.000] | 0.893 [0.786, 1.000] | 0.851 [0.697, 1.000] | 0.848 [0.715, 1.000] | 0/1 / 1/1 / 1/1 / 1/1 |
 
-Regla de mayoría de folds contra los 3 baselines obligatorios: walk-forward **pasa**, GroupKFold **pasa**. Diferencias de AUC en walk-forward: contra la última etiqueta conocida 0.086 [-0.039, 0.206]; contra el score Buffett 0.055 [-0.048, 0.172]; contra «cumple hoy» -0.010 [-0.093, 0.069]. Los intervalos de todas esas diferencias y los cambios entre corridas (`results/phase8a/first_rerun`, `second_rerun`) muestran que el resultado es inestable; la aceptación anunciada en la Fase 6 queda retirada y la decisión es del usuario.
+Regla de mayoría de folds contra los 3 baselines obligatorios: walk-forward **pasa**, GroupKFold **pasa**. Diferencias de AUC en walk-forward: contra la última etiqueta conocida 0.086 [-0.034, 0.200]; contra el score Buffett 0.058 [-0.043, 0.176]; contra «cumple hoy» -0.011 [-0.087, 0.066]. Los intervalos de todas esas diferencias y los cambios entre corridas (`results/phase8a/first_rerun`, `second_rerun`, `third_rerun`) muestran que el resultado es inestable; la aceptación anunciada en la Fase 6 queda retirada y la decisión es del usuario.
 
 ### Sesgo de look-ahead (naive − as-of, LightGBM, mismas filas y folds)
 
 | Validación | n | AUC naive | AUC as-of | ΔAUC (sesgo) | Δ log-loss |
 |---|---|---|---|---|---|
-| walk_forward | 337 | 0.844 | 0.813 | 0.031 [-0.016, 0.085] | -0.053 [-0.155, 0.026] |
-| holdout | 66 | 0.903 | 0.890 | 0.013 [-0.024, 0.062] | 0.029 [-0.077, 0.156] |
+| walk_forward | 337 | 0.852 | 0.812 | 0.040 [-0.001, 0.084] | -0.071 [-0.160, -0.002] |
+| holdout | 66 | 0.895 | 0.884 | 0.011 [-0.037, 0.093] | 0.024 [-0.084, 0.148] |
 
 Reemplaza el valor de −0.0072, que venía de un holdout sin purgar y sin intervalo.
 
 ### Capa 2 — Target B (corrida corregida, retorno en exceso del S&P 500)
 
+Calibración sigmoide en orden temporal. Folds del modelo principal (walk-forward, especificación principal): calibrated ×5, uncalibrated: no inner folds ×2, uncalibrated: non-positive slope ×2. Corrida anterior: `results/phase8a/third_rerun/`.
+
 | Especificación | Walk-forward AUC | Folds | ΔAUC vs. solo P/E | Folds ganados a solo P/E | Holdout (ya visto) | GroupKFold |
 |---|---|---|---|---|---|---|
-| **annual_12m (principal)** | 0.532 [0.426, 0.635] | 9 | -0.021 [-0.160, 0.120] | 5/9 | 0.400 [0.201, 0.590] | 0.507 [0.419, 0.596] |
-| annual_36m | 0.602 [0.475, 0.730] | 5 | 0.104 [-0.077, 0.279] | 3/5 | 0.496 [0.311, 0.678] | 0.603 [0.485, 0.719] |
-| annual_60m | 0.485 [0.309, 0.678] | 1 | -0.068 [-0.273, 0.137] | 0/1 | 0.464 [0.270, 0.640] | 0.724 [0.584, 0.850] |
-| quarterly_12m | 0.511 [0.437, 0.590] | 10 | -0.085 [-0.161, 0.009] | 0/10 | 0.536 [0.367, 0.715] | 0.511 [0.428, 0.598] |
-| quarterly_36m | 0.575 [0.462, 0.696] | 6 | 0.045 [-0.076, 0.173] | 4/6 | 0.563 [0.350, 0.759] | 0.591 [0.485, 0.710] |
-| quarterly_60m | 0.508 [0.342, 0.683] | 1 | -0.063 [-0.258, 0.140] | 0/1 | 0.489 [0.330, 0.667] | 0.743 [0.619, 0.851] |
+| **annual_12m (principal)** | 0.548 [0.434, 0.649] | 9 | -0.006 [-0.138, 0.133] | 3/9 | 0.459 [0.284, 0.620] | 0.503 [0.424, 0.585] |
+| annual_36m | 0.627 [0.481, 0.761] | 5 | 0.129 [-0.078, 0.313] | 3/5 | 0.449 [0.263, 0.643] | 0.522 [0.395, 0.667] |
+| annual_60m | 0.440 [0.262, 0.634] | 1 | -0.112 [-0.303, 0.095] | 0/1 | 0.483 [0.295, 0.664] | 0.660 [0.507, 0.809] |
+| quarterly_12m | 0.538 [0.451, 0.614] | 10 | -0.058 [-0.137, 0.027] | 1/10 | 0.460 [0.267, 0.666] | 0.522 [0.441, 0.603] |
+| quarterly_36m | 0.558 [0.441, 0.677] | 6 | 0.028 [-0.098, 0.159] | 4/6 | 0.562 [0.373, 0.739] | 0.615 [0.515, 0.720] |
+| quarterly_60m | 0.526 [0.348, 0.701] | 1 | -0.046 [-0.216, 0.145] | 0/1 | 0.429 [0.265, 0.585] | 0.718 [0.594, 0.830] |
 
 Todas las tablas: `docs/phase8a_target_a_tables.md`, `docs/phase8a_target_b_tables.md`, `docs/phase8a_scorecards.md`.
 <!-- phase8a:end -->
@@ -284,6 +289,8 @@ Todas las tablas: `docs/phase8a_target_a_tables.md`, `docs/phase8a_target_b_tabl
 - **Target de la Capa 2:** se usa el Target B (retorno futuro con precios), con técnicas para reducir ruido: retorno en exceso frente al índice o sector, target por rangos (tercio superior vs inferior), ventanas de 5 años sin solapamiento, P/E de entrada como feature e intervalos de confianza. Se espera una señal modesta. El Target A queda como prueba de depuración del pipeline.
 - **Formato de salida:** página web sencilla donde el usuario escribe el ticker y recibe un reporte con tarjetas, semáforos 🟢🟡🔴 y gráficas de tendencia (10Y/5Y/1Y/6M). Beta en **Streamlit**; migración posterior a FastAPI + front-end si hace falta.
 - **Historial:** base de datos **SQLite** (un archivo, sin servidor) con dos tablas principales: caché de datos de EDGAR y reportes guardados por ticker y fecha. Si complica la beta, se difiere.
+- **Veredicto:** solo se emite con al menos 10 de las 14 métricas con dato; si no, "insufficient data".
+- **Criterio de la Capa 1:** máximo 2% de valores equivocados, ninguno que cambie un color, y al menos 10 de 14 métricas con dato por empresa.
 - **Hosting:** aplazado por el usuario.
 
 ## 12. Pendientes

@@ -23,3 +23,280 @@ After: verification {'MATCH': 705, 'OK (absent in both)': 47, 'DERIVED (no 10-K 
 - verification/set3/ORCL/2026/depreciation_and_amortization: MISMATCH -> MATCH
 - verification/set3/TXN/2022/depreciation_and_amortization: MISMATCH -> MATCH
 - verification/set3/TXN/2025/depreciation_and_amortization: MISMATCH -> MATCH
+
+## 2026-11-23 — Se agrega la cuarta tanda de verificacion (primera pasada, motor b6d18ef sin cambios); nada de las tandas 1-3 ni de etiquetas cambia.
+
+Before: verification {'MATCH': 705, 'OK (absent in both)': 47, 'DERIVED (no 10-K line)': 13, 'ENGINE MISSING': 12, 'ENGINE VALUE, NO 10-K LINE': 12, 'MISMATCH': 6, 'MISSING AT FILING DATE, MATCHES TODAY': 3, 'NOT READ': 2}; labels {'labelled': 763, 'positive': 263}; metric values 15111
+
+After: verification {'MATCH': 934, 'OK (absent in both)': 66, 'ENGINE MISSING': 27, 'ENGINE VALUE, NO 10-K LINE': 14, 'DERIVED (no 10-K line)': 13, 'MISMATCH': 11, 'MISSING AT FILING DATE, MATCHES TODAY': 3, 'NOT READ': 2}; labels {'labelled': 763, 'positive': 263}; metric values 15111
+
+- verification/set4/ABT/2022/capex: None -> MATCH
+- verification/set4/ABT/2022/cost_of_revenue: None -> MATCH
+- verification/set4/ABT/2022/current_assets: None -> MATCH
+- verification/set4/ABT/2022/current_liabilities: None -> MATCH
+- verification/set4/ABT/2022/depreciation_and_amortization: None -> MATCH
+- verification/set4/ABT/2022/eps_diluted: None -> MATCH
+- verification/set4/ABT/2022/financing_cash_flow: None -> MATCH
+- verification/set4/ABT/2022/gross_profit: None -> MATCH
+- verification/set4/ABT/2022/income_tax_expense: None -> MATCH
+- verification/set4/ABT/2022/interest_expense: None -> MATCH
+- verification/set4/ABT/2022/investing_cash_flow: None -> MATCH
+- verification/set4/ABT/2022/long_term_debt: None -> MATCH
+- verification/set4/ABT/2022/net_income: None -> MATCH
+- verification/set4/ABT/2022/operating_cash_flow: None -> MATCH
+- verification/set4/ABT/2022/operating_income: None -> MATCH
+- verification/set4/ABT/2022/preferred_stock_value: None -> MATCH
+- verification/set4/ABT/2022/pretax_income: None -> MATCH
+- verification/set4/ABT/2022/receivables_net: None -> MATCH
+- verification/set4/ABT/2022/research_and_development: None -> MATCH
+- verification/set4/ABT/2022/retained_earnings: None -> MATCH
+- verification/set4/ABT/2022/revenue: None -> MATCH
+- verification/set4/ABT/2022/sga_expense: None -> MATCH
+- verification/set4/ABT/2022/stock_repurchases: None -> MATCH
+- verification/set4/ABT/2022/stockholders_equity: None -> MATCH
+- verification/set4/ABT/2022/total_assets: None -> MATCH
+- verification/set4/ABT/2022/total_liabilities: None -> MATCH
+- verification/set4/ABT/2022/treasury_stock_value: None -> MATCH
+- verification/set4/ABT/2025/capex: None -> MATCH
+- verification/set4/ABT/2025/cost_of_revenue: None -> MATCH
+- verification/set4/ABT/2025/current_assets: None -> MATCH
+- verification/set4/ABT/2025/current_liabilities: None -> MATCH
+- verification/set4/ABT/2025/depreciation_and_amortization: None -> MATCH
+- verification/set4/ABT/2025/eps_diluted: None -> MATCH
+- verification/set4/ABT/2025/financing_cash_flow: None -> MATCH
+- verification/set4/ABT/2025/gross_profit: None -> MATCH
+- verification/set4/ABT/2025/income_tax_expense: None -> MATCH
+- verification/set4/ABT/2025/interest_expense: None -> MATCH
+- verification/set4/ABT/2025/investing_cash_flow: None -> MATCH
+- verification/set4/ABT/2025/long_term_debt: None -> MATCH
+- verification/set4/ABT/2025/net_income: None -> MATCH
+- verification/set4/ABT/2025/operating_cash_flow: None -> MATCH
+- verification/set4/ABT/2025/operating_income: None -> MATCH
+- verification/set4/ABT/2025/preferred_stock_value: None -> MATCH
+- verification/set4/ABT/2025/pretax_income: None -> MATCH
+- verification/set4/ABT/2025/receivables_net: None -> MATCH
+- verification/set4/ABT/2025/research_and_development: None -> MATCH
+- verification/set4/ABT/2025/retained_earnings: None -> MATCH
+- verification/set4/ABT/2025/revenue: None -> MATCH
+- verification/set4/ABT/2025/sga_expense: None -> MATCH
+- verification/set4/ABT/2025/stock_repurchases: None -> MATCH
+- verification/set4/ABT/2025/stockholders_equity: None -> MATCH
+- verification/set4/ABT/2025/total_assets: None -> MATCH
+- verification/set4/ABT/2025/total_liabilities: None -> MATCH
+- verification/set4/ABT/2025/treasury_stock_value: None -> MATCH
+- verification/set4/AMD/2022/capex: None -> MATCH
+- verification/set4/AMD/2022/cost_of_revenue: None -> MATCH
+- verification/set4/AMD/2022/current_assets: None -> MATCH
+- verification/set4/AMD/2022/current_liabilities: None -> MATCH
+- verification/set4/AMD/2022/depreciation_and_amortization: None -> ENGINE MISSING
+- verification/set4/AMD/2022/eps_diluted: None -> MATCH
+- verification/set4/AMD/2022/financing_cash_flow: None -> MATCH
+- verification/set4/AMD/2022/gross_profit: None -> MATCH
+- verification/set4/AMD/2022/income_tax_expense: None -> MATCH
+- verification/set4/AMD/2022/interest_expense: None -> MATCH
+- verification/set4/AMD/2022/investing_cash_flow: None -> MATCH
+- verification/set4/AMD/2022/long_term_debt: None -> MATCH
+- verification/set4/AMD/2022/net_income: None -> MATCH
+- verification/set4/AMD/2022/operating_cash_flow: None -> MATCH
+- verification/set4/AMD/2022/operating_income: None -> MATCH
+- verification/set4/AMD/2022/preferred_stock_value: None -> ENGINE MISSING
+- verification/set4/AMD/2022/pretax_income: None -> MISMATCH
+- verification/set4/AMD/2022/receivables_net: None -> MATCH
+- verification/set4/AMD/2022/research_and_development: None -> MATCH
+- verification/set4/AMD/2022/retained_earnings: None -> MATCH
+- verification/set4/AMD/2022/revenue: None -> MATCH
+- verification/set4/AMD/2022/sga_expense: None -> MATCH
+- verification/set4/AMD/2022/stock_repurchases: None -> MATCH
+- verification/set4/AMD/2022/stockholders_equity: None -> MATCH
+- verification/set4/AMD/2022/total_assets: None -> MATCH
+- verification/set4/AMD/2022/total_liabilities: None -> MATCH
+- verification/set4/AMD/2022/treasury_stock_value: None -> MATCH
+- verification/set4/AMD/2025/capex: None -> MATCH
+- verification/set4/AMD/2025/cost_of_revenue: None -> MATCH
+- verification/set4/AMD/2025/current_assets: None -> MATCH
+- verification/set4/AMD/2025/current_liabilities: None -> MATCH
+- verification/set4/AMD/2025/depreciation_and_amortization: None -> MISMATCH
+- verification/set4/AMD/2025/eps_diluted: None -> MATCH
+- verification/set4/AMD/2025/financing_cash_flow: None -> MATCH
+- verification/set4/AMD/2025/gross_profit: None -> MATCH
+- verification/set4/AMD/2025/income_tax_expense: None -> MATCH
+- verification/set4/AMD/2025/interest_expense: None -> MATCH
+- verification/set4/AMD/2025/investing_cash_flow: None -> MATCH
+- verification/set4/AMD/2025/long_term_debt: None -> MATCH
+- verification/set4/AMD/2025/net_income: None -> MATCH
+- verification/set4/AMD/2025/operating_cash_flow: None -> MATCH
+- verification/set4/AMD/2025/operating_income: None -> MATCH
+- verification/set4/AMD/2025/preferred_stock_value: None -> ENGINE MISSING
+- verification/set4/AMD/2025/pretax_income: None -> MISMATCH
+- verification/set4/AMD/2025/receivables_net: None -> MATCH
+- verification/set4/AMD/2025/research_and_development: None -> MATCH
+- verification/set4/AMD/2025/retained_earnings: None -> MATCH
+- verification/set4/AMD/2025/revenue: None -> MATCH
+- verification/set4/AMD/2025/sga_expense: None -> MATCH
+- verification/set4/AMD/2025/stock_repurchases: None -> MATCH
+- verification/set4/AMD/2025/stockholders_equity: None -> MATCH
+- verification/set4/AMD/2025/total_assets: None -> MATCH
+- verification/set4/AMD/2025/total_liabilities: None -> MATCH
+- verification/set4/AMD/2025/treasury_stock_value: None -> MATCH
+- verification/set4/DIS/2023/capex: None -> MATCH
+- verification/set4/DIS/2023/cost_of_revenue: None -> ENGINE MISSING
+- verification/set4/DIS/2023/current_assets: None -> MATCH
+- verification/set4/DIS/2023/current_liabilities: None -> MATCH
+- verification/set4/DIS/2023/depreciation_and_amortization: None -> MATCH
+- verification/set4/DIS/2023/eps_diluted: None -> MATCH
+- verification/set4/DIS/2023/financing_cash_flow: None -> MATCH
+- verification/set4/DIS/2023/gross_profit: None -> ENGINE MISSING
+- verification/set4/DIS/2023/income_tax_expense: None -> MATCH
+- verification/set4/DIS/2023/interest_expense: None -> MISMATCH
+- verification/set4/DIS/2023/investing_cash_flow: None -> MATCH
+- verification/set4/DIS/2023/long_term_debt: None -> MATCH
+- verification/set4/DIS/2023/net_income: None -> MATCH
+- verification/set4/DIS/2023/operating_cash_flow: None -> MATCH
+- verification/set4/DIS/2023/operating_income: None -> ENGINE VALUE, NO 10-K LINE
+- verification/set4/DIS/2023/preferred_stock_value: None -> MATCH
+- verification/set4/DIS/2023/pretax_income: None -> MATCH
+- verification/set4/DIS/2023/receivables_net: None -> MATCH
+- verification/set4/DIS/2023/research_and_development: None -> OK (absent in both)
+- verification/set4/DIS/2023/retained_earnings: None -> MATCH
+- verification/set4/DIS/2023/revenue: None -> MATCH
+- verification/set4/DIS/2023/sga_expense: None -> MATCH
+- verification/set4/DIS/2023/stock_repurchases: None -> OK (absent in both)
+- verification/set4/DIS/2023/stockholders_equity: None -> MATCH
+- verification/set4/DIS/2023/total_assets: None -> MATCH
+- verification/set4/DIS/2023/total_liabilities: None -> MATCH
+- verification/set4/DIS/2023/treasury_stock_value: None -> MATCH
+- verification/set4/DIS/2026/capex: None -> MATCH
+- verification/set4/DIS/2026/cost_of_revenue: None -> ENGINE MISSING
+- verification/set4/DIS/2026/current_assets: None -> MATCH
+- verification/set4/DIS/2026/current_liabilities: None -> MATCH
+- verification/set4/DIS/2026/depreciation_and_amortization: None -> MATCH
+- verification/set4/DIS/2026/eps_diluted: None -> MATCH
+- verification/set4/DIS/2026/financing_cash_flow: None -> MATCH
+- verification/set4/DIS/2026/gross_profit: None -> ENGINE MISSING
+- verification/set4/DIS/2026/income_tax_expense: None -> MATCH
+- verification/set4/DIS/2026/interest_expense: None -> MISMATCH
+- verification/set4/DIS/2026/investing_cash_flow: None -> MATCH
+- verification/set4/DIS/2026/long_term_debt: None -> MATCH
+- verification/set4/DIS/2026/net_income: None -> MATCH
+- verification/set4/DIS/2026/operating_cash_flow: None -> MATCH
+- verification/set4/DIS/2026/operating_income: None -> ENGINE VALUE, NO 10-K LINE
+- verification/set4/DIS/2026/preferred_stock_value: None -> MATCH
+- verification/set4/DIS/2026/pretax_income: None -> MATCH
+- verification/set4/DIS/2026/receivables_net: None -> MATCH
+- verification/set4/DIS/2026/research_and_development: None -> OK (absent in both)
+- verification/set4/DIS/2026/retained_earnings: None -> MATCH
+- verification/set4/DIS/2026/revenue: None -> MATCH
+- verification/set4/DIS/2026/sga_expense: None -> MATCH
+- verification/set4/DIS/2026/stock_repurchases: None -> MATCH
+- verification/set4/DIS/2026/stockholders_equity: None -> MATCH
+- verification/set4/DIS/2026/total_assets: None -> MATCH
+- verification/set4/DIS/2026/total_liabilities: None -> MATCH
+- verification/set4/DIS/2026/treasury_stock_value: None -> MATCH
+- verification/set4/FIVE/2023/capex: None -> MATCH
+- verification/set4/FIVE/2023/cost_of_revenue: None -> MATCH
+- verification/set4/FIVE/2023/current_assets: None -> MATCH
+- verification/set4/FIVE/2023/current_liabilities: None -> MATCH
+- verification/set4/FIVE/2023/depreciation_and_amortization: None -> MATCH
+- verification/set4/FIVE/2023/eps_diluted: None -> MATCH
+- verification/set4/FIVE/2023/financing_cash_flow: None -> MATCH
+- verification/set4/FIVE/2023/gross_profit: None -> MATCH
+- verification/set4/FIVE/2023/income_tax_expense: None -> MATCH
+- verification/set4/FIVE/2023/interest_expense: None -> OK (absent in both)
+- verification/set4/FIVE/2023/investing_cash_flow: None -> MATCH
+- verification/set4/FIVE/2023/long_term_debt: None -> OK (absent in both)
+- verification/set4/FIVE/2023/net_income: None -> MATCH
+- verification/set4/FIVE/2023/operating_cash_flow: None -> MATCH
+- verification/set4/FIVE/2023/operating_income: None -> MATCH
+- verification/set4/FIVE/2023/preferred_stock_value: None -> ENGINE MISSING
+- verification/set4/FIVE/2023/pretax_income: None -> MATCH
+- verification/set4/FIVE/2023/receivables_net: None -> OK (absent in both)
+- verification/set4/FIVE/2023/research_and_development: None -> OK (absent in both)
+- verification/set4/FIVE/2023/retained_earnings: None -> MATCH
+- verification/set4/FIVE/2023/revenue: None -> MATCH
+- verification/set4/FIVE/2023/sga_expense: None -> MATCH
+- verification/set4/FIVE/2023/stock_repurchases: None -> MATCH
+- verification/set4/FIVE/2023/stockholders_equity: None -> MATCH
+- verification/set4/FIVE/2023/total_assets: None -> MATCH
+- verification/set4/FIVE/2023/total_liabilities: None -> MATCH
+- verification/set4/FIVE/2023/treasury_stock_value: None -> OK (absent in both)
+- verification/set4/FIVE/2026/capex: None -> MATCH
+- verification/set4/FIVE/2026/cost_of_revenue: None -> MATCH
+- verification/set4/FIVE/2026/current_assets: None -> MATCH
+- verification/set4/FIVE/2026/current_liabilities: None -> MATCH
+- verification/set4/FIVE/2026/depreciation_and_amortization: None -> MATCH
+- verification/set4/FIVE/2026/eps_diluted: None -> MATCH
+- verification/set4/FIVE/2026/financing_cash_flow: None -> MATCH
+- verification/set4/FIVE/2026/gross_profit: None -> MATCH
+- verification/set4/FIVE/2026/income_tax_expense: None -> MATCH
+- verification/set4/FIVE/2026/interest_expense: None -> OK (absent in both)
+- verification/set4/FIVE/2026/investing_cash_flow: None -> MATCH
+- verification/set4/FIVE/2026/long_term_debt: None -> OK (absent in both)
+- verification/set4/FIVE/2026/net_income: None -> MATCH
+- verification/set4/FIVE/2026/operating_cash_flow: None -> MATCH
+- verification/set4/FIVE/2026/operating_income: None -> MATCH
+- verification/set4/FIVE/2026/preferred_stock_value: None -> ENGINE MISSING
+- verification/set4/FIVE/2026/pretax_income: None -> MATCH
+- verification/set4/FIVE/2026/receivables_net: None -> OK (absent in both)
+- verification/set4/FIVE/2026/research_and_development: None -> OK (absent in both)
+- verification/set4/FIVE/2026/retained_earnings: None -> MATCH
+- verification/set4/FIVE/2026/revenue: None -> MATCH
+- verification/set4/FIVE/2026/sga_expense: None -> MATCH
+- verification/set4/FIVE/2026/stock_repurchases: None -> MATCH
+- verification/set4/FIVE/2026/stockholders_equity: None -> MATCH
+- verification/set4/FIVE/2026/total_assets: None -> MATCH
+- verification/set4/FIVE/2026/total_liabilities: None -> MATCH
+- verification/set4/FIVE/2026/treasury_stock_value: None -> OK (absent in both)
+- verification/set4/SBUX/2023/capex: None -> MATCH
+- verification/set4/SBUX/2023/cost_of_revenue: None -> ENGINE MISSING
+- verification/set4/SBUX/2023/current_assets: None -> MATCH
+- verification/set4/SBUX/2023/current_liabilities: None -> MATCH
+- verification/set4/SBUX/2023/depreciation_and_amortization: None -> MATCH
+- verification/set4/SBUX/2023/eps_diluted: None -> MATCH
+- verification/set4/SBUX/2023/financing_cash_flow: None -> MATCH
+- verification/set4/SBUX/2023/gross_profit: None -> ENGINE MISSING
+- verification/set4/SBUX/2023/income_tax_expense: None -> MATCH
+- verification/set4/SBUX/2023/interest_expense: None -> MATCH
+- verification/set4/SBUX/2023/investing_cash_flow: None -> MATCH
+- verification/set4/SBUX/2023/long_term_debt: None -> MATCH
+- verification/set4/SBUX/2023/net_income: None -> MATCH
+- verification/set4/SBUX/2023/operating_cash_flow: None -> MATCH
+- verification/set4/SBUX/2023/operating_income: None -> MATCH
+- verification/set4/SBUX/2023/preferred_stock_value: None -> ENGINE MISSING
+- verification/set4/SBUX/2023/pretax_income: None -> MATCH
+- verification/set4/SBUX/2023/receivables_net: None -> MATCH
+- verification/set4/SBUX/2023/research_and_development: None -> OK (absent in both)
+- verification/set4/SBUX/2023/retained_earnings: None -> MATCH
+- verification/set4/SBUX/2023/revenue: None -> MATCH
+- verification/set4/SBUX/2023/sga_expense: None -> OK (absent in both)
+- verification/set4/SBUX/2023/stock_repurchases: None -> MATCH
+- verification/set4/SBUX/2023/stockholders_equity: None -> MATCH
+- verification/set4/SBUX/2023/total_assets: None -> MATCH
+- verification/set4/SBUX/2023/total_liabilities: None -> MATCH
+- verification/set4/SBUX/2023/treasury_stock_value: None -> OK (absent in both)
+- verification/set4/SBUX/2026/capex: None -> MATCH
+- verification/set4/SBUX/2026/cost_of_revenue: None -> ENGINE MISSING
+- verification/set4/SBUX/2026/current_assets: None -> MATCH
+- verification/set4/SBUX/2026/current_liabilities: None -> MATCH
+- verification/set4/SBUX/2026/depreciation_and_amortization: None -> MATCH
+- verification/set4/SBUX/2026/eps_diluted: None -> MATCH
+- verification/set4/SBUX/2026/financing_cash_flow: None -> MATCH
+- verification/set4/SBUX/2026/gross_profit: None -> ENGINE MISSING
+- verification/set4/SBUX/2026/income_tax_expense: None -> MATCH
+- verification/set4/SBUX/2026/interest_expense: None -> MATCH
+- verification/set4/SBUX/2026/investing_cash_flow: None -> MATCH
+- verification/set4/SBUX/2026/long_term_debt: None -> MATCH
+- verification/set4/SBUX/2026/net_income: None -> MATCH
+- verification/set4/SBUX/2026/operating_cash_flow: None -> MATCH
+- verification/set4/SBUX/2026/operating_income: None -> MATCH
+- verification/set4/SBUX/2026/preferred_stock_value: None -> ENGINE MISSING
+- verification/set4/SBUX/2026/pretax_income: None -> MATCH
+- verification/set4/SBUX/2026/receivables_net: None -> MATCH
+- verification/set4/SBUX/2026/research_and_development: None -> OK (absent in both)
+- verification/set4/SBUX/2026/retained_earnings: None -> MATCH
+- verification/set4/SBUX/2026/revenue: None -> MATCH
+- verification/set4/SBUX/2026/sga_expense: None -> OK (absent in both)
+- verification/set4/SBUX/2026/stock_repurchases: None -> MATCH
+- verification/set4/SBUX/2026/stockholders_equity: None -> MATCH
+- verification/set4/SBUX/2026/total_assets: None -> MATCH
+- verification/set4/SBUX/2026/total_liabilities: None -> MATCH
+- verification/set4/SBUX/2026/treasury_stock_value: None -> OK (absent in both)
