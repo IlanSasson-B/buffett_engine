@@ -295,7 +295,7 @@ Todas las tablas: `docs/phase8a_target_a_tables.md`, `docs/phase8a_target_b_tabl
 - **Historial:** base de datos **SQLite** (un archivo, sin servidor) con dos tablas principales: caché de datos de EDGAR y reportes guardados por ticker y fecha. Si complica la beta, se difiere.
 - **Veredicto:** solo se emite con al menos 10 de las 14 métricas con dato; si no, "insufficient data".
 - **Criterio de la Capa 1:** máximo 2% de valores equivocados, ninguno que cambie un color, y al menos 10 de 14 métricas con dato por empresa.
-- **Industria:** los colores salen siempre del umbral fijo de la guía; la comparación con pares es solo informativa y no decide ningún color, puntaje ni veredicto. Es un cambio de regla, no una corrección de datos (`docs/fixed_threshold_rule_change.md`).
+- **Industria:** los colores salen siempre del umbral fijo de la guía; la comparación con pares es solo informativa y no decide ningún color, puntaje ni veredicto. Es un cambio de regla, no una corrección de datos (`docs/fixed_threshold_rule_change.md`). La app no la ofrece: solo 12 de las 60 empresas tendrían 5 pares de su industria y tamaño (`docs/industry_peers_measurement.md`).
 - **Hosting:** aplazado por el usuario.
 
 ## 12. Pendientes

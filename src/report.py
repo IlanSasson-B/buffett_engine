@@ -181,12 +181,16 @@ def build_company_report(
     ticker: str,
     edgar_client: EdgarClient,
     price_provider: PriceProvider | None = None,
-    compute_industry: bool = True,
+    compute_industry: bool = False,
     benchmarks: dict | None = None,
     explanations: dict | None = None,
     company: dict | None = None,
 ) -> dict:
-    """Construye el reporte completo para un ticker. `company`: de `src.company.load_company`."""
+    """Construye el reporte completo para un ticker. `company`: de `src.company.load_company`.
+
+    `compute_industry` agrega la comparación informativa con pares; la app no la usa
+    (docs/industry_peers_measurement.md) y no cambia ningún color.
+    """
     benchmarks = benchmarks or load_benchmarks()
     explanations = explanations or load_explanations()
 

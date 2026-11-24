@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import sqlite3
 from pathlib import Path
 from unittest.mock import MagicMock
 
@@ -31,6 +32,8 @@ def client(monkeypatch):
     prices = MagicMock()
     prices.get_daily_history.side_effect = RuntimeError("network down")
     monkeypatch.setattr("src.edgar_client.EdgarClient", lambda: mock)
+    mock.pruned = MagicMock()
+    monkeypatch.setattr("src.cache_policy.prune", mock.pruned)
     monkeypatch.setattr("src.prices.YFinancePriceProvider", lambda: prices)
     return mock
 
@@ -77,6 +80,19 @@ def test_full_report(app, history):
     assert len([e for e in app.expander]) == 14
     assert "Not checked: Price/earnings ratio" in text and "eps_no_clear" not in text and "eps\\_no" not in text
     assert len(history.list_recent()) == 1 and "older engine" not in "".join(b.label for b in app.button)
+
+
+def test_there_is_no_industry_comparison(app):
+    assert not app.checkbox
+    _analyze(app, "ko")
+    assert "Industry:" not in _text(app)
+
+
+def test_cache_is_limited_after_each_analysis_and_a_busy_cache_is_not_an_error(app, client):
+    client.pruned.side_effect = sqlite3.OperationalError("database is locked")
+    _analyze(app, "ko")
+    client.pruned.assert_called_once_with(client.cache)
+    assert not app.error and "COCA COLA CO" in _text(app)
 
 
 def test_missing_data_is_listed_once(app):

@@ -22,8 +22,12 @@ Run with `python3 -m streamlit run app.py` (only reachable from this computer, s
 - 6M (TTM) is not in the app: quarterly figures have not been checked against 10-Q filings.
 
 ## Known limits
-- Colors always come from the guide's fixed thresholds. Industry peers are informative and decide no color (`docs/fixed_threshold_rule_change.md`).
-  The percentile is hidden below 5 peers.
-- Peers are looked for in the SEC frame of December of the report's fiscal year. Companies whose fiscal year is already labelled with
-  a year not yet closed (for example AAPL FY2026 in November 2026) are not in that frame and get no peers until it exists.
-- The industry comparison is slow the first time and depends on yfinance.
+- Colors always come from the guide's fixed thresholds (`docs/fixed_threshold_rule_change.md`).
+- There is no industry comparison in the app: only 12 of the 60 companies would have 5 peers of their industry and size
+  (`docs/industry_peers_measurement.md`). `src/industry.py` remains, unused by the app.
+
+## Local cache
+- Downloads are limited to 200 MB (`config/cache_policy.json`), oldest deleted first, after each analysis. To clean and shrink the file
+  by hand: `python -m scripts.clean_cache` (`--dry-run` to see what it would delete).
+- Never deleted: the data of the 60 study companies (the regression check depends on it), saved reports and `.cache/filings` (evidence
+  of the 10-K verifications). They are not counted in the limit.

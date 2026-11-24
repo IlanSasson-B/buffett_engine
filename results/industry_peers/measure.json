@@ -1,0 +1,776 @@
+{
+ "run_on": "2026-11-24",
+ "filers": 6698,
+ "with_ticker": 5754,
+ "sic_failed": 0,
+ "cap_failed": [],
+ "upper_bound": 12,
+ "sic_only": 50,
+ "reach": null,
+ "companies": {
+  "AAPL": {
+   "sic": "3571",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 7,
+   "no_cap": 0,
+   "peers": []
+  },
+  "MSFT": {
+   "sic": "7372",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 251,
+   "no_cap": 6,
+   "peers": [
+    "PLTR",
+    "ORCL",
+    "CRWD"
+   ]
+  },
+  "GOOGL": {
+   "sic": "7370",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 81,
+   "no_cap": 2,
+   "peers": [
+    "SPCX",
+    "META"
+   ]
+  },
+  "META": {
+   "sic": "7370",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 81,
+   "no_cap": 2,
+   "peers": [
+    "SPCX",
+    "GOOGL"
+   ]
+  },
+  "ORCL": {
+   "sic": "7372",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 251,
+   "no_cap": 6,
+   "peers": [
+    "PLTR",
+    "CRWD",
+    "MSFT"
+   ]
+  },
+  "ADBE": {
+   "sic": "7372",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 251,
+   "no_cap": 6,
+   "peers": [
+    "CHKP",
+    "CRM",
+    "NTES",
+    "DOCU",
+    "RBLX",
+    "NOW",
+    "VEEV",
+    "SSNC",
+    "TWLO",
+    "NET",
+    "XYZ",
+    "DDOG",
+    "PAYC",
+    "SHOP",
+    "SNOW",
+    "TEAM",
+    "OKTA",
+    "CRWV",
+    "DT",
+    "U",
+    "SAIL",
+    "NTSK",
+    "ADSK",
+    "CDNS",
+    "GEN",
+    "PTC",
+    "TYL",
+    "SNPS",
+    "INTU",
+    "TTWO",
+    "BSY",
+    "MANH",
+    "HUBS",
+    "MDB",
+    "GWRE",
+    "PCOR",
+    "NTNX",
+    "FROG",
+    "RBRK"
+   ]
+  },
+  "CRM": {
+   "sic": "7372",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 251,
+   "no_cap": 6,
+   "peers": [
+    "CHKP",
+    "NTES",
+    "DOCU",
+    "RBLX",
+    "NOW",
+    "VEEV",
+    "SSNC",
+    "TWLO",
+    "NET",
+    "XYZ",
+    "DDOG",
+    "PAYC",
+    "SHOP",
+    "SNOW",
+    "TEAM",
+    "OKTA",
+    "CRWV",
+    "DT",
+    "U",
+    "SAIL",
+    "NTSK",
+    "ADSK",
+    "ADBE",
+    "CDNS",
+    "GEN",
+    "PTC",
+    "TYL",
+    "SNPS",
+    "INTU",
+    "TTWO",
+    "BSY",
+    "MANH",
+    "HUBS",
+    "MDB",
+    "GWRE",
+    "PCOR",
+    "NTNX",
+    "FROG",
+    "RBRK"
+   ]
+  },
+  "INTC": {
+   "sic": "3674",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 96,
+   "no_cap": 1,
+   "peers": [
+    "NVDA",
+    "AVGO",
+    "AMD",
+    "AMAT",
+    "MU",
+    "TXN"
+   ]
+  },
+  "CSCO": {
+   "sic": "3576",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 14,
+   "no_cap": 0,
+   "peers": [
+    "ANET"
+   ]
+  },
+  "IBM": {
+   "sic": "3570",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 2,
+   "no_cap": 0,
+   "peers": []
+  },
+  "TXN": {
+   "sic": "3674",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 96,
+   "no_cap": 1,
+   "peers": [
+    "NVDA",
+    "AVGO",
+    "AMD",
+    "INTC",
+    "AMAT",
+    "MU"
+   ]
+  },
+  "QCOM": {
+   "sic": "3663",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 21,
+   "no_cap": 0,
+   "peers": [
+    "UI",
+    "MSI"
+   ]
+  },
+  "AVGO": {
+   "sic": "3674",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 96,
+   "no_cap": 1,
+   "peers": [
+    "NVDA",
+    "AMD",
+    "INTC",
+    "AMAT",
+    "MU",
+    "TXN"
+   ]
+  },
+  "NVDA": {
+   "sic": "3674",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 96,
+   "no_cap": 1,
+   "peers": [
+    "AVGO",
+    "AMD",
+    "INTC",
+    "AMAT",
+    "MU",
+    "TXN"
+   ]
+  },
+  "AMD": {
+   "sic": "3674",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 96,
+   "no_cap": 1,
+   "peers": [
+    "NVDA",
+    "AVGO",
+    "INTC",
+    "AMAT",
+    "MU",
+    "TXN"
+   ]
+  },
+  "KO": {
+   "sic": "2080",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 23,
+   "no_cap": 0,
+   "peers": []
+  },
+  "PEP": {
+   "sic": "2080",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 23,
+   "no_cap": 0,
+   "peers": [
+    "KDP",
+    "BF-B",
+    "STZ"
+   ]
+  },
+  "MCD": {
+   "sic": "5812",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 42,
+   "no_cap": 1,
+   "peers": [
+    "YUM",
+    "CMG",
+    "ARMK",
+    "QSR",
+    "YUMC",
+    "DRI",
+    "TXRH"
+   ]
+  },
+  "SBUX": {
+   "sic": "5810",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 9,
+   "no_cap": 0,
+   "peers": [
+    "LKNCY"
+   ]
+  },
+  "NKE": {
+   "sic": "3021",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 2,
+   "no_cap": 0,
+   "peers": [
+    "DECK"
+   ]
+  },
+  "PG": {
+   "sic": "2840",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 7,
+   "no_cap": 1,
+   "peers": []
+  },
+  "CL": {
+   "sic": "2844",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 16,
+   "no_cap": 1,
+   "peers": [
+    "EL"
+   ]
+  },
+  "KMB": {
+   "sic": "2670",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 4,
+   "no_cap": 0,
+   "peers": [
+    "AVY"
+   ]
+  },
+  "EL": {
+   "sic": "2844",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 16,
+   "no_cap": 1,
+   "peers": [
+    "CL"
+   ]
+  },
+  "YUM": {
+   "sic": "5812",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 42,
+   "no_cap": 1,
+   "peers": [
+    "CMG",
+    "ARMK",
+    "QSR",
+    "YUMC",
+    "MCD",
+    "DRI",
+    "TXRH"
+   ]
+  },
+  "WMT": {
+   "sic": "5331",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 8,
+   "no_cap": 0,
+   "peers": [
+    "COST"
+   ]
+  },
+  "COST": {
+   "sic": "5331",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 8,
+   "no_cap": 0,
+   "peers": [
+    "WMT"
+   ]
+  },
+  "TGT": {
+   "sic": "5331",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 8,
+   "no_cap": 0,
+   "peers": [
+    "FIVE",
+    "BJ",
+    "DG",
+    "DLTR"
+   ]
+  },
+  "HD": {
+   "sic": "5211",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 4,
+   "no_cap": 0,
+   "peers": []
+  },
+  "LOW": {
+   "sic": "5211",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 4,
+   "no_cap": 0,
+   "peers": []
+  },
+  "TJX": {
+   "sic": "5651",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 9,
+   "no_cap": 1,
+   "peers": [
+    "ROST"
+   ]
+  },
+  "ROST": {
+   "sic": "5651",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 9,
+   "no_cap": 1,
+   "peers": [
+    "TJX"
+   ]
+  },
+  "JNJ": {
+   "sic": "2834",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 481,
+   "no_cap": 3,
+   "peers": [
+    "ABBV",
+    "MRK",
+    "LLY"
+   ]
+  },
+  "PFE": {
+   "sic": "2834",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 481,
+   "no_cap": 3,
+   "peers": [
+    "BMRN",
+    "UTHR",
+    "ALNY",
+    "JAZZ",
+    "BMY",
+    "ZTS",
+    "ROIV",
+    "ONC",
+    "ELAN",
+    "VTRS",
+    "ABT",
+    "RPRX",
+    "TEVA",
+    "REGN",
+    "VRTX",
+    "TGTX",
+    "INSM",
+    "BBIO"
+   ]
+  },
+  "MRK": {
+   "sic": "2834",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 481,
+   "no_cap": 3,
+   "peers": [
+    "ABBV",
+    "JNJ",
+    "LLY"
+   ]
+  },
+  "ABT": {
+   "sic": "2834",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 481,
+   "no_cap": 3,
+   "peers": [
+    "BMRN",
+    "UTHR",
+    "ALNY",
+    "JAZZ",
+    "BMY",
+    "ZTS",
+    "ROIV",
+    "ONC",
+    "ELAN",
+    "VTRS",
+    "RPRX",
+    "PFE",
+    "TEVA",
+    "REGN",
+    "VRTX",
+    "TGTX",
+    "INSM",
+    "BBIO"
+   ]
+  },
+  "LLY": {
+   "sic": "2834",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 481,
+   "no_cap": 3,
+   "peers": [
+    "ABBV",
+    "JNJ",
+    "MRK"
+   ]
+  },
+  "ABBV": {
+   "sic": "2834",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 481,
+   "no_cap": 3,
+   "peers": [
+    "JNJ",
+    "MRK",
+    "LLY"
+   ]
+  },
+  "GE": {
+   "sic": "3600",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 6,
+   "no_cap": 0,
+   "peers": []
+  },
+  "HON": {
+   "sic": "3724",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 6,
+   "no_cap": 0,
+   "peers": [
+    "HONA",
+    "HEI"
+   ]
+  },
+  "MMM": {
+   "sic": "3841",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 136,
+   "no_cap": 0,
+   "peers": [
+    "BAX",
+    "WST",
+    "BDX",
+    "PEN",
+    "SOLV",
+    "MDLN",
+    "SYK",
+    "BSX",
+    "RMD",
+    "DXCM",
+    "GKOS"
+   ]
+  },
+  "CAT": {
+   "sic": "3531",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 7,
+   "no_cap": 0,
+   "peers": []
+  },
+  "DE": {
+   "sic": "3523",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 5,
+   "no_cap": 1,
+   "peers": []
+  },
+  "BA": {
+   "sic": "3721",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 13,
+   "no_cap": 0,
+   "peers": []
+  },
+  "VZ": {
+   "sic": "4813",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 15,
+   "no_cap": 2,
+   "peers": [
+    "T"
+   ]
+  },
+  "T": {
+   "sic": "4813",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 15,
+   "no_cap": 2,
+   "peers": [
+    "VZ"
+   ]
+  },
+  "TMUS": {
+   "sic": "4812",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 5,
+   "no_cap": 0,
+   "peers": []
+  },
+  "XOM": {
+   "sic": "2911",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 12,
+   "no_cap": 0,
+   "peers": [
+    "CVX"
+   ]
+  },
+  "CVX": {
+   "sic": "2911",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 12,
+   "no_cap": 0,
+   "peers": [
+    "XOM"
+   ]
+  },
+  "DIS": {
+   "sic": "7990",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 27,
+   "no_cap": 0,
+   "peers": []
+  },
+  "NFLX": {
+   "sic": "7841",
+   "bucket": "blue_chip",
+   "in_index": true,
+   "same_sic": 2,
+   "no_cap": 0,
+   "peers": []
+  },
+  "MCO": {
+   "sic": "7320",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 4,
+   "no_cap": 0,
+   "peers": [
+    "TRU",
+    "EFX",
+    "SPGI"
+   ]
+  },
+  "SPGI": {
+   "sic": "7320",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 4,
+   "no_cap": 0,
+   "peers": [
+    "MCO",
+    "TRU",
+    "EFX"
+   ]
+  },
+  "EFX": {
+   "sic": "7320",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 4,
+   "no_cap": 0,
+   "peers": [
+    "MCO",
+    "TRU",
+    "SPGI"
+   ]
+  },
+  "TRU": {
+   "sic": "7320",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 4,
+   "no_cap": 0,
+   "peers": [
+    "MCO",
+    "EFX",
+    "SPGI"
+   ]
+  },
+  "MNST": {
+   "sic": "2086",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 7,
+   "no_cap": 1,
+   "peers": [
+    "COKE"
+   ]
+  },
+  "CELH": {
+   "sic": "2086",
+   "bucket": "mid_cap",
+   "in_index": true,
+   "same_sic": 7,
+   "no_cap": 1,
+   "peers": [
+    "FIZZ"
+   ]
+  },
+  "DPZ": {
+   "sic": "5140",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 5,
+   "no_cap": 0,
+   "peers": [
+    "USFD",
+    "SYY"
+   ]
+  },
+  "ULTA": {
+   "sic": "5990",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 19,
+   "no_cap": 0,
+   "peers": [
+    "JD"
+   ]
+  },
+  "FIVE": {
+   "sic": "5331",
+   "bucket": "large_cap",
+   "in_index": true,
+   "same_sic": 8,
+   "no_cap": 0,
+   "peers": [
+    "BJ",
+    "TGT",
+    "DG",
+    "DLTR"
+   ]
+  }
+ }
+}

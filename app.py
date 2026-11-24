@@ -8,11 +8,13 @@ con cifras nuevas.
 """
 from __future__ import annotations
 
+import sqlite3
 import tempfile
 from pathlib import Path
 
 import streamlit as st
 
+from src.cache_policy import CannotPrune, prune
 from src.company import CannotReport, clean_ticker, explain_error, load_company
 from src.db import ReportHistory
 from src.edgar_client import EdgarClient, TickerNotFound
@@ -42,7 +44,15 @@ def _get_history() -> ReportHistory:
     return ReportHistory()
 
 
-def _analyze(text: str, compute_industry: bool) -> None:
+def _limit_cache(client: EdgarClient) -> None:
+    """Mantiene la caché bajo su límite. Si no puede (base ocupada), se reintenta en el próximo análisis."""
+    try:
+        prune(client.cache)
+    except (CannotPrune, sqlite3.Error):
+        pass
+
+
+def _analyze(text: str) -> None:
     """Construye y guarda un reporte; si no se puede, deja el motivo en la sesión."""
     st.session_state.pop("report", None)
     st.session_state.pop("error", None)
@@ -52,9 +62,10 @@ def _analyze(text: str, compute_industry: bool) -> None:
             client = _get_edgar_client()
             company = load_company(client, ticker)
             report = build_company_report(
-                ticker, client, _get_price_provider(), compute_industry=compute_industry, company=company
+                ticker, client, _get_price_provider(), compute_industry=False, company=company
             )
             _get_history().save(report)
+            _limit_cache(client)
         st.session_state["report"] = report
     except Exception as exc:
         detail = None if isinstance(exc, (CannotReport, TickerNotFound)) else f"{type(exc).__name__}: {exc}"
@@ -175,7 +186,7 @@ def _render_version(report: dict) -> None:
         return
     st.warning(f"{stamp} The engine has changed since then: these results may differ from today's.")
     if st.button("Regenerate with the current engine", key="regenerate"):
-        _analyze(report["ticker"], report.get("industry_compared", False))
+        _analyze(report["ticker"])
         st.rerun()
 
 
@@ -209,10 +220,9 @@ def main() -> None:
 
     with st.form("analyze"):
         ticker = st.text_input("Ticker", placeholder="KO")
-        compute_industry = st.checkbox("Compare against industry peers (slower)")
         submitted = st.form_submit_button("Analyze", type="primary")
     if submitted:
-        _analyze(ticker, compute_industry)
+        _analyze(ticker)
 
     with st.sidebar:
         st.subheader("Saved reports")
