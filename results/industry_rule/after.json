@@ -1,0 +1,5247 @@
+{
+ "engine_version": "beta-324810d6",
+ "commit": "c125fc3",
+ "run_on": "2026-11-24",
+ "companies": {
+  "AAPL": {
+   "fiscal_year": 2026,
+   "verdict": "green",
+   "score": {
+    "points": 21,
+    "max_points": 24,
+    "pct": 0.875
+   },
+   "verdict_without_industry": "green",
+   "score_without_industry": {
+    "points": 21,
+    "max_points": 24,
+    "pct": 0.875
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "3571",
+    "bucket": "blue_chip",
+    "cause": "the company is not in the SEC frame CY2026Q4I",
+    "filers_in_frame": 1
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.1959101377556699,
+     "formatted": "19.6%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "No industry peers with this figure found; at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "MSFT": {
+   "fiscal_year": 2026,
+   "verdict": "green",
+   "score": {
+    "points": 21,
+    "max_points": 26,
+    "pct": 0.8076923076923077
+   },
+   "verdict_without_industry": "green",
+   "score_without_industry": {
+    "points": 21,
+    "max_points": 26,
+    "pct": 0.8076923076923077
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "7372",
+    "bucket": "blue_chip",
+    "cause": "the company is not in the SEC frame CY2026Q4I",
+    "filers_in_frame": 1
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "red",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "green",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "red",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "green",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.15772736344887234,
+     "formatted": "15.8%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "No industry peers with this figure found; at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "GOOGL": {
+   "fiscal_year": 2025,
+   "verdict": "green",
+   "score": {
+    "points": 21,
+    "max_points": 24,
+    "pct": 0.875
+   },
+   "verdict_without_industry": "green",
+   "score_without_industry": {
+    "points": 21,
+    "max_points": 24,
+    "pct": 0.875
+   },
+   "peers": [
+    {
+     "ticker": "SPCX",
+     "cik": "1181412",
+     "sic": "7370",
+     "market_cap": 1714609293261.25,
+     "bucket": "blue_chip"
+    }
+   ],
+   "search_error": null,
+   "search": {
+    "sic": "7370",
+    "bucket": "blue_chip",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 244,
+    "sic_failed": 0,
+    "same_sic": [
+     "METAM",
+     "SPCX",
+     "BAIDF"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "green",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "green",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.25421034452624003,
+     "formatted": "25.4%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "No industry peers with this figure found; at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "META": {
+   "fiscal_year": 2025,
+   "verdict": "green",
+   "score": {
+    "points": 21,
+    "max_points": 26,
+    "pct": 0.8076923076923077
+   },
+   "verdict_without_industry": "green",
+   "score_without_industry": {
+    "points": 21,
+    "max_points": 26,
+    "pct": 0.8076923076923077
+   },
+   "peers": [
+    {
+     "ticker": "SPCX",
+     "cik": "1181412",
+     "sic": "7370",
+     "market_cap": 1714609293261.25,
+     "bucket": "blue_chip"
+    }
+   ],
+   "search_error": null,
+   "search": {
+    "sic": "7370",
+    "bucket": "blue_chip",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 242,
+    "sic_failed": 0,
+    "same_sic": [
+     "GOOGM",
+     "SPCX",
+     "BAIDF"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "red",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "green",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "red",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "green",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.34815008101170575,
+     "formatted": "34.8%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "No industry peers with this figure found; at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": NaN,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "ORCL": {
+   "fiscal_year": 2026,
+   "verdict": "insufficient_data",
+   "score": {
+    "points": 9,
+    "max_points": 18,
+    "pct": 0.5
+   },
+   "verdict_without_industry": "insufficient_data",
+   "score_without_industry": {
+    "points": 9,
+    "max_points": 18,
+    "pct": 0.5
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "7372",
+    "bucket": "blue_chip",
+    "cause": "the company is not in the SEC frame CY2026Q4I",
+    "filers_in_frame": 1
+   },
+   "ratings": {
+    "gross_profit_margin": "unknown",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "yellow",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "unknown",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "yellow",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "red",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "unknown",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "yellow",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "unknown",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "yellow",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "red",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": 4954000000.0,
+     "formatted": "$4.95B",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": "No industry peers with this figure found; at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "ADBE": {
+   "fiscal_year": 2025,
+   "verdict": "green",
+   "score": {
+    "points": 24,
+    "max_points": 28,
+    "pct": 0.8571428571428571
+   },
+   "verdict_without_industry": "green",
+   "score_without_industry": {
+    "points": 24,
+    "max_points": 28,
+    "pct": 0.8571428571428571
+   },
+   "peers": [
+    {
+     "ticker": "NETTF",
+     "cik": "1110646",
+     "sic": "7372",
+     "market_cap": 67325938329.03001,
+     "bucket": "large_cap"
+    },
+    {
+     "ticker": "NOW",
+     "cik": "1373715",
+     "sic": "7372",
+     "market_cap": 95343056253.49426,
+     "bucket": "large_cap"
+    },
+    {
+     "ticker": "INTU",
+     "cik": "896878",
+     "sic": "7372",
+     "market_cap": 74584237500.0,
+     "bucket": "large_cap"
+    },
+    {
+     "ticker": "SSNC",
+     "cik": "1402436",
+     "sic": "7372",
+     "market_cap": 18413092228.495415,
+     "bucket": "large_cap"
+    },
+    {
+     "ticker": "BSQKZ",
+     "cik": "1512673",
+     "sic": "7372",
+     "market_cap": 51088154220.0,
+     "bucket": "large_cap"
+    }
+   ],
+   "search_error": null,
+   "search": {
+    "sic": "7372",
+    "bucket": "large_cap",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 267,
+    "sic_failed": 0,
+    "same_sic": [
+     "NETTF",
+     "NOW",
+     "INTU",
+     "SSNC",
+     "BSQKZ"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.20237534169101706,
+     "formatted": "20.2%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "Only 4 industry peers with this figure found (NOW, INTU, SSNC, BSQKZ); at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": 0.23319332036362972,
+     "n_peers": 4,
+     "peer_values": {
+      "NOW": 0.2875182127246236,
+      "INTU": 0.19661150512214343,
+      "SSNC": 0.1679573735769129,
+      "BSQKZ": 0.280686190030839
+     }
+    },
+    "preferred_stock_value": {
+     "value": 0.0,
+     "formatted": "$0",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": "Zero is green whatever the industry.",
+     "peer_average": 0.0,
+     "n_peers": 4,
+     "peer_values": {
+      "NOW": 0.0,
+      "INTU": 0.0,
+      "SSNC": 0.0,
+      "BSQKZ": 0.0
+     }
+    }
+   }
+  },
+  "CRM": {
+   "fiscal_year": 2026,
+   "verdict": "green",
+   "score": {
+    "points": 21,
+    "max_points": 28,
+    "pct": 0.75
+   },
+   "verdict_without_industry": "green",
+   "score_without_industry": {
+    "points": 21,
+    "max_points": 28,
+    "pct": 0.75
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "7372",
+    "bucket": "large_cap",
+    "cause": "the company is not in the SEC frame CY2026Q4I",
+    "filers_in_frame": 1
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "yellow",
+    "return_on_equity": "yellow",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "yellow",
+    "return_on_equity": "yellow",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.18580065106185087,
+     "formatted": "18.6%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "No industry peers with this figure found; at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": 0.0,
+     "formatted": "$0",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": "Zero is green whatever the industry.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "INTC": {
+   "fiscal_year": 2025,
+   "verdict": "red",
+   "score": {
+    "points": 7,
+    "max_points": 20,
+    "pct": 0.35
+   },
+   "verdict_without_industry": "red",
+   "score_without_industry": {
+    "points": 7,
+    "max_points": 20,
+    "pct": 0.35
+   },
+   "peers": [
+    {
+     "ticker": "NVDA",
+     "cik": "1045810",
+     "sic": "3674",
+     "market_cap": 3703063081832.8857,
+     "bucket": "blue_chip"
+    },
+    {
+     "ticker": "AVGO",
+     "cik": "1730168",
+     "sic": "3674",
+     "market_cap": 1446958769911.9958,
+     "bucket": "blue_chip"
+    },
+    {
+     "ticker": "MU",
+     "cik": "723125",
+     "sic": "3674",
+     "market_cap": 716620839541.0874,
+     "bucket": "blue_chip"
+    },
+    {
+     "ticker": "AMD",
+     "cik": "2488",
+     "sic": "3674",
+     "market_cap": 682631815787.2871,
+     "bucket": "blue_chip"
+    }
+   ],
+   "search_error": null,
+   "search": {
+    "sic": "3674",
+    "bucket": "blue_chip",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 245,
+    "sic_failed": 0,
+    "same_sic": [
+     "NVDA",
+     "AVGO",
+     "MU",
+     "AMD",
+     "ADI"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "red",
+    "depreciation_pct_of_gross_profit": "red",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "unknown",
+    "total_debt_to_equity": "green",
+    "return_on_equity": "red",
+    "return_on_assets": "red",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "unknown",
+    "free_cash_flow": "red",
+    "operating_cf_to_net_income": "unknown"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "red",
+    "depreciation_pct_of_gross_profit": "red",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "unknown",
+    "total_debt_to_equity": "green",
+    "return_on_equity": "red",
+    "return_on_assets": "red",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "unknown",
+    "free_cash_flow": "red",
+    "operating_cf_to_net_income": "unknown"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.7496054421768708,
+     "formatted": "75.0%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "Only 4 industry peers with this figure found (NVDA, AVGO, MU, AMD); at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": 0.22458895143416507,
+     "n_peers": 4,
+     "peer_values": {
+      "NVDA": 0.12053068166268091,
+      "AVGO": 0.2535455259389292,
+      "MU": 0.05255618395594582,
+      "AMD": 0.47172341417910446
+     }
+    },
+    "preferred_stock_value": {
+     "value": 0.0,
+     "formatted": "$0",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": "Zero is green whatever the industry.",
+     "peer_average": 0.0,
+     "n_peers": 1,
+     "peer_values": {
+      "AVGO": 0.0
+     }
+    }
+   }
+  },
+  "CSCO": {
+   "fiscal_year": 2026,
+   "verdict": "green",
+   "score": {
+    "points": 22,
+    "max_points": 26,
+    "pct": 0.8461538461538461
+   },
+   "verdict_without_industry": "green",
+   "score_without_industry": {
+    "points": 22,
+    "max_points": 26,
+    "pct": 0.8461538461538461
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "3576",
+    "bucket": "blue_chip",
+    "cause": "the company is not in the SEC frame CY2026Q4I",
+    "filers_in_frame": 1
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.23404307391091533,
+     "formatted": "23.4%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "No industry peers with this figure found; at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": 0.0,
+     "formatted": "$0",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": "Zero is green whatever the industry.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "IBM": {
+   "fiscal_year": 2025,
+   "verdict": "yellow",
+   "score": {
+    "points": 15,
+    "max_points": 24,
+    "pct": 0.625
+   },
+   "verdict_without_industry": "yellow",
+   "score_without_industry": {
+    "points": 15,
+    "max_points": 24,
+    "pct": 0.625
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "3570",
+    "bucket": "blue_chip",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 244,
+    "sic_failed": 0,
+    "same_sic": [
+     "HPE-PC",
+     "HPQ"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.21161920757309718,
+     "formatted": "21.2%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "No industry peers with this figure found; at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "TXN": {
+   "fiscal_year": 2025,
+   "verdict": "green",
+   "score": {
+    "points": 22,
+    "max_points": 28,
+    "pct": 0.7857142857142857
+   },
+   "verdict_without_industry": "green",
+   "score_without_industry": {
+    "points": 22,
+    "max_points": 28,
+    "pct": 0.7857142857142857
+   },
+   "peers": [
+    {
+     "ticker": "AMAT",
+     "cik": "6951",
+     "sic": "3674",
+     "market_cap": 256966842355.9312,
+     "bucket": "blue_chip"
+    }
+   ],
+   "search_error": null,
+   "search": {
+    "sic": "3674",
+    "bucket": "blue_chip",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 264,
+    "sic_failed": 0,
+    "same_sic": [
+     "AMAT",
+     "NXPI",
+     "STMEF",
+     "MRVL",
+     "ADI"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "red",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "yellow",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "red",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "yellow",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.20658534166418724,
+     "formatted": "20.7%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "Only 1 industry peer with this figure found (AMAT); at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": 0.25854577056778677,
+     "n_peers": 1,
+     "peer_values": {
+      "AMAT": 0.25854577056778677
+     }
+    },
+    "preferred_stock_value": {
+     "value": 0.0,
+     "formatted": "$0",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": "Zero is green whatever the industry.",
+     "peer_average": 0.0,
+     "n_peers": 1,
+     "peer_values": {
+      "AMAT": 0.0
+     }
+    }
+   }
+  },
+  "QCOM": {
+   "fiscal_year": 2026,
+   "verdict": "green",
+   "score": {
+    "points": 24,
+    "max_points": 28,
+    "pct": 0.8571428571428571
+   },
+   "verdict_without_industry": "green",
+   "score_without_industry": {
+    "points": 24,
+    "max_points": 28,
+    "pct": 0.8571428571428571
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "3663",
+    "bucket": "large_cap",
+    "cause": "the company is not in the SEC frame CY2026Q4I",
+    "filers_in_frame": 1
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "red",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "yellow",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "yellow"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "red",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "yellow",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "yellow"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.4457594549742336,
+     "formatted": "44.6%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "No industry peers with this figure found; at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": 0.0,
+     "formatted": "$0",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": "Zero is green whatever the industry.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "AVGO": {
+   "fiscal_year": 2025,
+   "verdict": "green",
+   "score": {
+    "points": 24,
+    "max_points": 28,
+    "pct": 0.8571428571428571
+   },
+   "verdict_without_industry": "green",
+   "score_without_industry": {
+    "points": 24,
+    "max_points": 28,
+    "pct": 0.8571428571428571
+   },
+   "peers": [
+    {
+     "ticker": "NVDA",
+     "cik": "1045810",
+     "sic": "3674",
+     "market_cap": 3703063081832.8857,
+     "bucket": "blue_chip"
+    },
+    {
+     "ticker": "INTC",
+     "cik": "50863",
+     "sic": "3674",
+     "market_cap": 293946076622.0093,
+     "bucket": "blue_chip"
+    },
+    {
+     "ticker": "MU",
+     "cik": "723125",
+     "sic": "3674",
+     "market_cap": 716620839541.0874,
+     "bucket": "blue_chip"
+    },
+    {
+     "ticker": "AMD",
+     "cik": "2488",
+     "sic": "3674",
+     "market_cap": 682631815787.2871,
+     "bucket": "blue_chip"
+    }
+   ],
+   "search_error": null,
+   "search": {
+    "sic": "3674",
+    "bucket": "blue_chip",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 244,
+    "sic_failed": 0,
+    "same_sic": [
+     "NVDA",
+     "INTC",
+     "MU",
+     "AMD",
+     "ADI"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "red",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "yellow",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "red",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "yellow",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.2535455259389292,
+     "formatted": "25.4%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "Only 4 industry peers with this figure found (NVDA, INTC, MU, AMD); at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": 0.34860393049365046,
+     "n_peers": 4,
+     "peer_values": {
+      "NVDA": 0.12053068166268091,
+      "INTC": 0.7496054421768708,
+      "MU": 0.05255618395594582,
+      "AMD": 0.47172341417910446
+     }
+    },
+    "preferred_stock_value": {
+     "value": 0.0,
+     "formatted": "$0",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": "Zero is green whatever the industry.",
+     "peer_average": 0.0,
+     "n_peers": 1,
+     "peer_values": {
+      "INTC": 0.0
+     }
+    }
+   }
+  },
+  "NVDA": {
+   "fiscal_year": 2026,
+   "verdict": "green",
+   "score": {
+    "points": 25,
+    "max_points": 26,
+    "pct": 0.9615384615384616
+   },
+   "verdict_without_industry": "green",
+   "score_without_industry": {
+    "points": 25,
+    "max_points": 26,
+    "pct": 0.9615384615384616
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "3674",
+    "bucket": "blue_chip",
+    "cause": "the company is not in the SEC frame CY2026Q4I",
+    "filers_in_frame": 1
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "green",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "green",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "yellow"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "green",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "green",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "yellow"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.12053068166268091,
+     "formatted": "12.1%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "No industry peers with this figure found; at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "AMD": {
+   "fiscal_year": 2025,
+   "verdict": "yellow",
+   "score": {
+    "points": 18,
+    "max_points": 26,
+    "pct": 0.6923076923076923
+   },
+   "verdict_without_industry": "yellow",
+   "score_without_industry": {
+    "points": 18,
+    "max_points": 26,
+    "pct": 0.6923076923076923
+   },
+   "peers": [
+    {
+     "ticker": "MU",
+     "cik": "723125",
+     "sic": "3674",
+     "market_cap": 716620839541.0874,
+     "bucket": "blue_chip"
+    },
+    {
+     "ticker": "AMAT",
+     "cik": "6951",
+     "sic": "3674",
+     "market_cap": 256966842355.9312,
+     "bucket": "blue_chip"
+    },
+    {
+     "ticker": "TXN",
+     "cik": "97476",
+     "sic": "3674",
+     "market_cap": 241811043184.84912,
+     "bucket": "blue_chip"
+    }
+   ],
+   "search_error": null,
+   "search": {
+    "sic": "3674",
+    "bucket": "blue_chip",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 257,
+    "sic_failed": 0,
+    "same_sic": [
+     "MU",
+     "ADI",
+     "AMAT",
+     "TXN"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "red",
+    "depreciation_pct_of_gross_profit": "red",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "green",
+    "return_on_equity": "red",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "red",
+    "depreciation_pct_of_gross_profit": "red",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "green",
+    "return_on_equity": "red",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.47172341417910446,
+     "formatted": "47.2%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "Only 3 industry peers with this figure found (MU, AMAT, TXN); at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": 0.1725624320626399,
+     "n_peers": 3,
+     "peer_values": {
+      "MU": 0.05255618395594582,
+      "AMAT": 0.25854577056778677,
+      "TXN": 0.20658534166418724
+     }
+    },
+    "preferred_stock_value": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": 0.0,
+     "n_peers": 2,
+     "peer_values": {
+      "AMAT": 0.0,
+      "TXN": 0.0
+     }
+    }
+   }
+  },
+  "KO": {
+   "fiscal_year": 2025,
+   "verdict": "green",
+   "score": {
+    "points": 18,
+    "max_points": 24,
+    "pct": 0.75
+   },
+   "verdict_without_industry": "green",
+   "score_without_industry": {
+    "points": 18,
+    "max_points": 24,
+    "pct": 0.75
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "2080",
+    "bucket": "blue_chip",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 246,
+    "sic_failed": 0,
+    "same_sic": [
+     "PEP",
+     "KDP"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "yellow",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "red"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "yellow",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "red"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "PEP": {
+   "fiscal_year": 2025,
+   "verdict": "yellow",
+   "score": {
+    "points": 14,
+    "max_points": 24,
+    "pct": 0.5833333333333334
+   },
+   "verdict_without_industry": "yellow",
+   "score_without_industry": {
+    "points": 14,
+    "max_points": 24,
+    "pct": 0.5833333333333334
+   },
+   "peers": [
+    {
+     "ticker": "KDP",
+     "cik": "1418135",
+     "sic": "2080",
+     "market_cap": 51643972150.79118,
+     "bucket": "large_cap"
+    }
+   ],
+   "search_error": null,
+   "search": {
+    "sic": "2080",
+    "bucket": "large_cap",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 246,
+    "sic_failed": 0,
+    "same_sic": [
+     "KO",
+     "KDP"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "green",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "green",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.01649658860771938,
+     "formatted": "1.6%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "Only 1 industry peer with this figure found (KDP); at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": 0.00777864207134126,
+     "n_peers": 1,
+     "peer_values": {
+      "KDP": 0.00777864207134126
+     }
+    },
+    "preferred_stock_value": {
+     "value": NaN,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": 0.0,
+     "n_peers": 1,
+     "peer_values": {
+      "KDP": 0.0
+     }
+    }
+   }
+  },
+  "MCD": {
+   "fiscal_year": 2025,
+   "verdict": "insufficient_data",
+   "score": {
+    "points": 13,
+    "max_points": 16,
+    "pct": 0.8125
+   },
+   "verdict_without_industry": "insufficient_data",
+   "score_without_industry": {
+    "points": 13,
+    "max_points": 16,
+    "pct": 0.8125
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "5812",
+    "bucket": "large_cap",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 266,
+    "sic_failed": 0,
+    "same_sic": []
+   },
+   "ratings": {
+    "gross_profit_margin": "unknown",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "unknown",
+    "return_on_equity": "unknown",
+    "return_on_assets": "green",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "unknown",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "unknown",
+    "return_on_equity": "unknown",
+    "return_on_assets": "green",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": 0.0,
+     "formatted": "$0",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": "Zero is green whatever the industry.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "SBUX": {
+   "fiscal_year": 2026,
+   "verdict": "insufficient_data",
+   "score": {
+    "points": 8,
+    "max_points": 14,
+    "pct": 0.5714285714285714
+   },
+   "verdict_without_industry": "insufficient_data",
+   "score_without_industry": {
+    "points": 8,
+    "max_points": 14,
+    "pct": 0.5714285714285714
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "5810",
+    "bucket": "large_cap",
+    "cause": "the company is not in the SEC frame CY2026Q4I",
+    "filers_in_frame": 1
+   },
+   "ratings": {
+    "gross_profit_margin": "unknown",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "unknown",
+    "return_on_equity": "unknown",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "unknown",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "unknown",
+    "return_on_equity": "unknown",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "NKE": {
+   "fiscal_year": 2026,
+   "verdict": "yellow",
+   "score": {
+    "points": 15,
+    "max_points": 22,
+    "pct": 0.6818181818181818
+   },
+   "verdict_without_industry": "yellow",
+   "score_without_industry": {
+    "points": 15,
+    "max_points": 22,
+    "pct": 0.6818181818181818
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "3021",
+    "bucket": "large_cap",
+    "cause": "the company is not in the SEC frame CY2026Q4I",
+    "filers_in_frame": 1
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "red",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "yellow"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "red",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "yellow"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "PG": {
+   "fiscal_year": 2026,
+   "verdict": "green",
+   "score": {
+    "points": 23,
+    "max_points": 28,
+    "pct": 0.8214285714285714
+   },
+   "verdict_without_industry": "green",
+   "score_without_industry": {
+    "points": 23,
+    "max_points": 28,
+    "pct": 0.8214285714285714
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "2840",
+    "bucket": "blue_chip",
+    "cause": "the company is not in the SEC frame CY2026Q4I",
+    "filers_in_frame": 1
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "green",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "yellow",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "yellow",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "green",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "yellow",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "yellow",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.04808793221891459,
+     "formatted": "4.8%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "No industry peers with this figure found; at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": 756000000.0,
+     "formatted": "$756M",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": "No industry peers with this figure found; at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "CL": {
+   "fiscal_year": 2025,
+   "verdict": "green",
+   "score": {
+    "points": 18,
+    "max_points": 22,
+    "pct": 0.8181818181818182
+   },
+   "verdict_without_industry": "green",
+   "score_without_industry": {
+    "points": 18,
+    "max_points": 22,
+    "pct": 0.8181818181818182
+   },
+   "peers": [
+    {
+     "ticker": "EL",
+     "cik": "1001250",
+     "sic": "2844",
+     "market_cap": 38936030899.87656,
+     "bucket": "large_cap"
+    }
+   ],
+   "search_error": null,
+   "search": {
+    "sic": "2844",
+    "bucket": "large_cap",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 270,
+    "sic_failed": 0,
+    "same_sic": [
+     "EL"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "green",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "yellow",
+    "total_debt_to_equity": "unknown",
+    "return_on_equity": "unknown",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "green",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "yellow",
+    "total_debt_to_equity": "unknown",
+    "return_on_equity": "unknown",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.029875112235735857,
+     "formatted": "3.0%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "Only 1 industry peer with this figure found (EL); at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": 0.017921594443057225,
+     "n_peers": 1,
+     "peer_values": {
+      "EL": 0.017921594443057225
+     }
+    },
+    "preferred_stock_value": {
+     "value": NaN,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "KMB": {
+   "fiscal_year": 2025,
+   "verdict": "yellow",
+   "score": {
+    "points": 18,
+    "max_points": 26,
+    "pct": 0.6923076923076923
+   },
+   "verdict_without_industry": "yellow",
+   "score_without_industry": {
+    "points": 18,
+    "max_points": 26,
+    "pct": 0.6923076923076923
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "2670",
+    "bucket": "large_cap",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 273,
+    "sic_failed": 0,
+    "same_sic": []
+   },
+   "ratings": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "green",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "yellow",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "green",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "yellow",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.05503967583994597,
+     "formatted": "5.5%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "No industry peers with this figure found; at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": 0.0,
+     "formatted": "$0",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": "Zero is green whatever the industry.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "EL": {
+   "fiscal_year": 2026,
+   "verdict": "red",
+   "score": {
+    "points": 8,
+    "max_points": 24,
+    "pct": 0.3333333333333333
+   },
+   "verdict_without_industry": "red",
+   "score_without_industry": {
+    "points": 8,
+    "max_points": 24,
+    "pct": 0.3333333333333333
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "2844",
+    "bucket": "large_cap",
+    "cause": "the company is not in the SEC frame CY2026Q4I",
+    "filers_in_frame": 1
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "red",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "red",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "red",
+    "return_on_assets": "red",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "red",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "red",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "red",
+    "return_on_assets": "red",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "YUM": {
+   "fiscal_year": 2025,
+   "verdict": "insufficient_data",
+   "score": {
+    "points": 14,
+    "max_points": 18,
+    "pct": 0.7777777777777778
+   },
+   "verdict_without_industry": "insufficient_data",
+   "score_without_industry": {
+    "points": 14,
+    "max_points": 18,
+    "pct": 0.7777777777777778
+   },
+   "peers": [
+    {
+     "ticker": "CMG",
+     "cik": "1058090",
+     "sic": "5812",
+     "market_cap": 47227840466.8808,
+     "bucket": "large_cap"
+    }
+   ],
+   "search_error": null,
+   "search": {
+    "sic": "5812",
+    "bucket": "large_cap",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 263,
+    "sic_failed": 0,
+    "same_sic": [
+     "JMKE",
+     "CMG"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "yellow",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "unknown",
+    "return_on_equity": "unknown",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "yellow",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "unknown",
+    "return_on_equity": "unknown",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": 0.0,
+     "n_peers": 1,
+     "peer_values": {
+      "CMG": 0.0
+     }
+    }
+   }
+  },
+  "WMT": {
+   "fiscal_year": 2026,
+   "verdict": "yellow",
+   "score": {
+    "points": 14,
+    "max_points": 24,
+    "pct": 0.5833333333333334
+   },
+   "verdict_without_industry": "yellow",
+   "score_without_industry": {
+    "points": 14,
+    "max_points": 24,
+    "pct": 0.5833333333333334
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "5331",
+    "bucket": "blue_chip",
+    "cause": "the company is not in the SEC frame CY2026Q4I",
+    "filers_in_frame": 1
+   },
+   "ratings": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "red",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "red",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": NaN,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "COST": {
+   "fiscal_year": 2026,
+   "verdict": "yellow",
+   "score": {
+    "points": 18,
+    "max_points": 26,
+    "pct": 0.6923076923076923
+   },
+   "verdict_without_industry": "yellow",
+   "score_without_industry": {
+    "points": 18,
+    "max_points": 26,
+    "pct": 0.6923076923076923
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "5331",
+    "bucket": "blue_chip",
+    "cause": "the company is not in the SEC frame CY2026Q4I",
+    "filers_in_frame": 1
+   },
+   "ratings": {
+    "gross_profit_margin": "red",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "yellow",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "red",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "yellow",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": 0.0,
+     "formatted": "$0",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": "Zero is green whatever the industry.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "TGT": {
+   "fiscal_year": 2026,
+   "verdict": "yellow",
+   "score": {
+    "points": 13,
+    "max_points": 24,
+    "pct": 0.5416666666666666
+   },
+   "verdict_without_industry": "yellow",
+   "score_without_industry": {
+    "points": 13,
+    "max_points": 24,
+    "pct": 0.5416666666666666
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "5331",
+    "bucket": "large_cap",
+    "cause": "the company is not in the SEC frame CY2026Q4I",
+    "filers_in_frame": 1
+   },
+   "ratings": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "yellow",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "yellow",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "HD": {
+   "fiscal_year": 2026,
+   "verdict": "yellow",
+   "score": {
+    "points": 16,
+    "max_points": 24,
+    "pct": 0.6666666666666666
+   },
+   "verdict_without_industry": "yellow",
+   "score_without_industry": {
+    "points": 16,
+    "max_points": 24,
+    "pct": 0.6666666666666666
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "5211",
+    "bucket": "blue_chip",
+    "cause": "the company is not in the SEC frame CY2026Q4I",
+    "filers_in_frame": 1
+   },
+   "ratings": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "yellow",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "yellow",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "LOW": {
+   "fiscal_year": 2026,
+   "verdict": "insufficient_data",
+   "score": {
+    "points": 11,
+    "max_points": 18,
+    "pct": 0.6111111111111112
+   },
+   "verdict_without_industry": "insufficient_data",
+   "score_without_industry": {
+    "points": 11,
+    "max_points": 18,
+    "pct": 0.6111111111111112
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "5211",
+    "bucket": "large_cap",
+    "cause": "the company is not in the SEC frame CY2026Q4I",
+    "filers_in_frame": 1
+   },
+   "ratings": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "unknown",
+    "return_on_equity": "unknown",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "unknown",
+    "return_on_equity": "unknown",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "TJX": {
+   "fiscal_year": 2026,
+   "verdict": "yellow",
+   "score": {
+    "points": 17,
+    "max_points": 24,
+    "pct": 0.7083333333333334
+   },
+   "verdict_without_industry": "yellow",
+   "score_without_industry": {
+    "points": 17,
+    "max_points": 24,
+    "pct": 0.7083333333333334
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "5651",
+    "bucket": "large_cap",
+    "cause": "the company is not in the SEC frame CY2026Q4I",
+    "filers_in_frame": 1
+   },
+   "ratings": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": 0.0,
+     "formatted": "$0",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": "Zero is green whatever the industry.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "ROST": {
+   "fiscal_year": 2026,
+   "verdict": "yellow",
+   "score": {
+    "points": 14,
+    "max_points": 22,
+    "pct": 0.6363636363636364
+   },
+   "verdict_without_industry": "yellow",
+   "score_without_industry": {
+    "points": 14,
+    "max_points": 22,
+    "pct": 0.6363636363636364
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "5651",
+    "bucket": "large_cap",
+    "cause": "the company is not in the SEC frame CY2026Q4I",
+    "filers_in_frame": 1
+   },
+   "ratings": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "JNJ": {
+   "fiscal_year": 2025,
+   "verdict": "green",
+   "score": {
+    "points": 21,
+    "max_points": 26,
+    "pct": 0.8076923076923077
+   },
+   "verdict_without_industry": "green",
+   "score_without_industry": {
+    "points": 21,
+    "max_points": 26,
+    "pct": 0.8076923076923077
+   },
+   "peers": [
+    {
+     "ticker": "MRK",
+     "cik": "310158",
+     "sic": "2834",
+     "market_cap": 345775346656.881,
+     "bucket": "blue_chip"
+    },
+    {
+     "ticker": "ABBV",
+     "cik": "1551152",
+     "sic": "2834",
+     "market_cap": 529701602154.10223,
+     "bucket": "blue_chip"
+    },
+    {
+     "ticker": "LLY",
+     "cik": "59478",
+     "sic": "2834",
+     "market_cap": 1255318099532.7178,
+     "bucket": "blue_chip"
+    }
+   ],
+   "search_error": null,
+   "search": {
+    "sic": "2834",
+    "bucket": "blue_chip",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 245,
+    "sic_failed": 0,
+    "same_sic": [
+     "PFE",
+     "MRK",
+     "ABBV",
+     "LLY",
+     "CELG-RI",
+     "ABT"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "yellow",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "yellow"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "yellow",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "yellow"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.22936640755743937,
+     "formatted": "22.9%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "Only 3 industry peers with this figure found (MRK, ABBV, LLY); at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": 0.26094544756860283,
+     "n_peers": 3,
+     "peer_values": {
+      "MRK": 0.3246828024429867,
+      "ABBV": 0.21175155973554335,
+      "LLY": 0.24640198052727844
+     }
+    },
+    "preferred_stock_value": {
+     "value": 0.0,
+     "formatted": "$0",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": "Zero is green whatever the industry.",
+     "peer_average": 2500000000.0,
+     "n_peers": 1,
+     "peer_values": {
+      "MRK": 2500000000.0
+     }
+    }
+   }
+  },
+  "PFE": {
+   "fiscal_year": 2025,
+   "verdict": "yellow",
+   "score": {
+    "points": 13,
+    "max_points": 24,
+    "pct": 0.5416666666666666
+   },
+   "verdict_without_industry": "yellow",
+   "score_without_industry": {
+    "points": 13,
+    "max_points": 24,
+    "pct": 0.5416666666666666
+   },
+   "peers": [
+    {
+     "ticker": "ABT",
+     "cik": "1800",
+     "sic": "2834",
+     "market_cap": 183810957357.21033,
+     "bucket": "large_cap"
+    }
+   ],
+   "search_error": null,
+   "search": {
+    "sic": "2834",
+    "bucket": "large_cap",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 245,
+    "sic_failed": 0,
+    "same_sic": [
+     "JNJ",
+     "MRK",
+     "ABBV",
+     "LLY",
+     "CELG-RI",
+     "ABT"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "yellow",
+    "return_on_equity": "red",
+    "return_on_assets": "red",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "yellow",
+    "return_on_equity": "red",
+    "return_on_assets": "red",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.2243937048503612,
+     "formatted": "22.4%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "Only 1 industry peer with this figure found (ABT); at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": 0.1176376504458395,
+     "n_peers": 1,
+     "peer_values": {
+      "ABT": 0.1176376504458395
+     }
+    },
+    "preferred_stock_value": {
+     "value": NaN,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": 0.0,
+     "n_peers": 1,
+     "peer_values": {
+      "ABT": 0.0
+     }
+    }
+   }
+  },
+  "MRK": {
+   "fiscal_year": 2025,
+   "verdict": "green",
+   "score": {
+    "points": 18,
+    "max_points": 24,
+    "pct": 0.75
+   },
+   "verdict_without_industry": "green",
+   "score_without_industry": {
+    "points": 18,
+    "max_points": 24,
+    "pct": 0.75
+   },
+   "peers": [
+    {
+     "ticker": "ABBV",
+     "cik": "1551152",
+     "sic": "2834",
+     "market_cap": 529701602154.10223,
+     "bucket": "blue_chip"
+    },
+    {
+     "ticker": "LLY",
+     "cik": "59478",
+     "sic": "2834",
+     "market_cap": 1255318099532.7178,
+     "bucket": "blue_chip"
+    },
+    {
+     "ticker": "JNJ",
+     "cik": "200406",
+     "sic": "2834",
+     "market_cap": 664899124855.3116,
+     "bucket": "blue_chip"
+    }
+   ],
+   "search_error": null,
+   "search": {
+    "sic": "2834",
+    "bucket": "blue_chip",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 244,
+    "sic_failed": 0,
+    "same_sic": [
+     "ABBV",
+     "LLY",
+     "CELG-RI",
+     "ABT",
+     "JNJ",
+     "PFE",
+     "TEVA",
+     "REGN"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "red",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "yellow"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "red",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "yellow"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.3246828024429867,
+     "formatted": "32.5%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "Only 3 industry peers with this figure found (ABBV, LLY, JNJ); at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": 0.22917331594008705,
+     "n_peers": 3,
+     "peer_values": {
+      "ABBV": 0.21175155973554335,
+      "LLY": 0.24640198052727844,
+      "JNJ": 0.22936640755743937
+     }
+    },
+    "preferred_stock_value": {
+     "value": NaN,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": 0.0,
+     "n_peers": 1,
+     "peer_values": {
+      "JNJ": 0.0
+     }
+    }
+   }
+  },
+  "ABT": {
+   "fiscal_year": 2025,
+   "verdict": "green",
+   "score": {
+    "points": 22,
+    "max_points": 28,
+    "pct": 0.7857142857142857
+   },
+   "verdict_without_industry": "green",
+   "score_without_industry": {
+    "points": 22,
+    "max_points": 28,
+    "pct": 0.7857142857142857
+   },
+   "peers": [
+    {
+     "ticker": "TEVA",
+     "cik": "818686",
+     "sic": "2834",
+     "market_cap": 47268151061.359985,
+     "bucket": "large_cap"
+    },
+    {
+     "ticker": "REGN",
+     "cik": "872589",
+     "sic": "2834",
+     "market_cap": 101087178099.94525,
+     "bucket": "large_cap"
+    },
+    {
+     "ticker": "VTRS",
+     "cik": "1792044",
+     "sic": "2834",
+     "market_cap": 22785787738.875,
+     "bucket": "large_cap"
+    }
+   ],
+   "search_error": null,
+   "search": {
+    "sic": "2834",
+    "bucket": "large_cap",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 256,
+    "sic_failed": 0,
+    "same_sic": [
+     "CELG-RI",
+     "LLY",
+     "TEVA",
+     "REGN",
+     "ABBV",
+     "VTRS",
+     "MRK"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "green",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "green",
+    "return_on_equity": "yellow",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "green",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "green",
+    "return_on_equity": "yellow",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.1176376504458395,
+     "formatted": "11.8%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "Only 3 industry peers with this figure found (TEVA, REGN, VTRS); at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": 0.2346864785093182,
+     "n_peers": 3,
+     "peer_values": {
+      "TEVA": 0.11333631684940702,
+      "REGN": 0.3980633001884708,
+      "VTRS": 0.1926598184900768
+     }
+    },
+    "preferred_stock_value": {
+     "value": 0.0,
+     "formatted": "$0",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": "Zero is green whatever the industry.",
+     "peer_average": 1815500000.0,
+     "n_peers": 2,
+     "peer_values": {
+      "TEVA": 3631000000.0,
+      "REGN": 0.0
+     }
+    }
+   }
+  },
+  "LLY": {
+   "fiscal_year": 2025,
+   "verdict": "green",
+   "score": {
+    "points": 19,
+    "max_points": 24,
+    "pct": 0.7916666666666666
+   },
+   "verdict_without_industry": "green",
+   "score_without_industry": {
+    "points": 19,
+    "max_points": 24,
+    "pct": 0.7916666666666666
+   },
+   "peers": [
+    {
+     "ticker": "ABBV",
+     "cik": "1551152",
+     "sic": "2834",
+     "market_cap": 529701602154.10223,
+     "bucket": "blue_chip"
+    },
+    {
+     "ticker": "MRK",
+     "cik": "310158",
+     "sic": "2834",
+     "market_cap": 345775346656.881,
+     "bucket": "blue_chip"
+    }
+   ],
+   "search_error": null,
+   "search": {
+    "sic": "2834",
+    "bucket": "blue_chip",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 245,
+    "sic_failed": 0,
+    "same_sic": [
+     "ABBV",
+     "CELG-RI",
+     "MRK",
+     "ABT",
+     "TEVA",
+     "REGN",
+     "VTRS"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "yellow"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "yellow"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.24640198052727844,
+     "formatted": "24.6%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "Only 2 industry peers with this figure found (ABBV, MRK); at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": 0.268217181089265,
+     "n_peers": 2,
+     "peer_values": {
+      "ABBV": 0.21175155973554335,
+      "MRK": 0.3246828024429867
+     }
+    },
+    "preferred_stock_value": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": 2500000000.0,
+     "n_peers": 1,
+     "peer_values": {
+      "MRK": 2500000000.0
+     }
+    }
+   }
+  },
+  "ABBV": {
+   "fiscal_year": 2025,
+   "verdict": "red",
+   "score": {
+    "points": 10,
+    "max_points": 22,
+    "pct": 0.45454545454545453
+   },
+   "verdict_without_industry": "red",
+   "score_without_industry": {
+    "points": 10,
+    "max_points": 22,
+    "pct": 0.45454545454545453
+   },
+   "peers": [
+    {
+     "ticker": "MRK",
+     "cik": "310158",
+     "sic": "2834",
+     "market_cap": 345775346656.881,
+     "bucket": "blue_chip"
+    },
+    {
+     "ticker": "LLY",
+     "cik": "59478",
+     "sic": "2834",
+     "market_cap": 1255318099532.7178,
+     "bucket": "blue_chip"
+    },
+    {
+     "ticker": "JNJ",
+     "cik": "200406",
+     "sic": "2834",
+     "market_cap": 664899124855.3116,
+     "bucket": "blue_chip"
+    }
+   ],
+   "search_error": null,
+   "search": {
+    "sic": "2834",
+    "bucket": "blue_chip",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 245,
+    "sic_failed": 0,
+    "same_sic": [
+     "MRK",
+     "LLY",
+     "CELG-RI",
+     "ABT",
+     "JNJ",
+     "PFE",
+     "TEVA",
+     "REGN"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "red",
+    "interest_expense_pct_of_operating_income": "yellow",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "unknown",
+    "return_on_equity": "unknown",
+    "return_on_assets": "red",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "red",
+    "interest_expense_pct_of_operating_income": "yellow",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "unknown",
+    "return_on_equity": "unknown",
+    "return_on_assets": "red",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.21175155973554335,
+     "formatted": "21.2%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "Only 3 industry peers with this figure found (MRK, LLY, JNJ); at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": 0.26681706350923484,
+     "n_peers": 3,
+     "peer_values": {
+      "MRK": 0.3246828024429867,
+      "LLY": 0.24640198052727844,
+      "JNJ": 0.22936640755743937
+     }
+    },
+    "preferred_stock_value": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": 1250000000.0,
+     "n_peers": 2,
+     "peer_values": {
+      "MRK": 2500000000.0,
+      "JNJ": 0.0
+     }
+    }
+   }
+  },
+  "GE": {
+   "fiscal_year": 2025,
+   "verdict": "insufficient_data",
+   "score": {
+    "points": 11,
+    "max_points": 16,
+    "pct": 0.6875
+   },
+   "verdict_without_industry": "insufficient_data",
+   "score_without_industry": {
+    "points": 11,
+    "max_points": 16,
+    "pct": 0.6875
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "3600",
+    "bucket": "blue_chip",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 245,
+    "sic_failed": 0,
+    "same_sic": [
+     "GEV",
+     "EMR"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "unknown",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "yellow"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "unknown",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "yellow"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": NaN,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "HON": {
+   "fiscal_year": 2025,
+   "verdict": "yellow",
+   "score": {
+    "points": 16,
+    "max_points": 26,
+    "pct": 0.6153846153846154
+   },
+   "verdict_without_industry": "yellow",
+   "score_without_industry": {
+    "points": 16,
+    "max_points": 26,
+    "pct": 0.6153846153846154
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "3724",
+    "bucket": "large_cap",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 257,
+    "sic_failed": 0,
+    "same_sic": []
+   },
+   "ratings": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "green",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "yellow",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "green",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "yellow",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.13102899703521584,
+     "formatted": "13.1%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "No industry peers with this figure found; at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "MMM": {
+   "fiscal_year": 2025,
+   "verdict": "yellow",
+   "score": {
+    "points": 13,
+    "max_points": 24,
+    "pct": 0.5416666666666666
+   },
+   "verdict_without_industry": "yellow",
+   "score_without_industry": {
+    "points": 13,
+    "max_points": 24,
+    "pct": 0.5416666666666666
+   },
+   "peers": [
+    {
+     "ticker": "MDLN",
+     "cik": "2046386",
+     "sic": "3841",
+     "market_cap": 34276410240.753307,
+     "bucket": "large_cap"
+    },
+    {
+     "ticker": "BSX",
+     "cik": "885725",
+     "sic": "3841",
+     "market_cap": 63733339340.71649,
+     "bucket": "large_cap"
+    },
+    {
+     "ticker": "SYK",
+     "cik": "310764",
+     "sic": "3841",
+     "market_cap": 123359116189.13489,
+     "bucket": "large_cap"
+    },
+    {
+     "ticker": "BDX",
+     "cik": "10795",
+     "sic": "3841",
+     "market_cap": 60356830906.7688,
+     "bucket": "large_cap"
+    }
+   ],
+   "search_error": null,
+   "search": {
+    "sic": "3841",
+    "bucket": "large_cap",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 264,
+    "sic_failed": 0,
+    "same_sic": [
+     "MDLN",
+     "BSX",
+     "SYK",
+     "BDX"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "yellow",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "yellow",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "red"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "yellow",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "yellow",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "red"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": 0.09681004810360261,
+     "n_peers": 4,
+     "peer_values": {
+      "MDLN": 0.010641127959563713,
+      "BSX": 0.14811606756171503,
+      "SYK": 0.10102707749766573,
+      "BDX": 0.127455919395466
+     }
+    },
+    "preferred_stock_value": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": 0.0,
+     "n_peers": 3,
+     "peer_values": {
+      "MDLN": 0.0,
+      "BSX": 0.0,
+      "BDX": 0.0
+     }
+    }
+   }
+  },
+  "CAT": {
+   "fiscal_year": 2025,
+   "verdict": "yellow",
+   "score": {
+    "points": 16,
+    "max_points": 24,
+    "pct": 0.6666666666666666
+   },
+   "verdict_without_industry": "yellow",
+   "score_without_industry": {
+    "points": 16,
+    "max_points": 24,
+    "pct": 0.6666666666666666
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "3531",
+    "bucket": "blue_chip",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 247,
+    "sic_failed": 0,
+    "same_sic": [
+     "CNH"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "green",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "yellow",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "green",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "yellow",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.09405788851425319,
+     "formatted": "9.4%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "No industry peers with this figure found; at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "DE": {
+   "fiscal_year": 2025,
+   "verdict": "insufficient_data",
+   "score": {
+    "points": 9,
+    "max_points": 14,
+    "pct": 0.6428571428571429
+   },
+   "verdict_without_industry": "insufficient_data",
+   "score_without_industry": {
+    "points": 9,
+    "max_points": 14,
+    "pct": 0.6428571428571429
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "3523",
+    "bucket": "large_cap",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 247,
+    "sic_failed": 0,
+    "same_sic": []
+   },
+   "ratings": {
+    "gross_profit_margin": "unknown",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "unknown",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "unknown",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "unknown",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "BA": {
+   "fiscal_year": 2025,
+   "verdict": "red",
+   "score": {
+    "points": 2,
+    "max_points": 24,
+    "pct": 0.08333333333333333
+   },
+   "verdict_without_industry": "red",
+   "score_without_industry": {
+    "points": 2,
+    "max_points": 24,
+    "pct": 0.08333333333333333
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "3721",
+    "bucket": "large_cap",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 244,
+    "sic_failed": 0,
+    "same_sic": []
+   },
+   "ratings": {
+    "gross_profit_margin": "red",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "red",
+    "depreciation_pct_of_gross_profit": "red",
+    "interest_expense_pct_of_operating_income": "red",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "red",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "red",
+    "operating_cf_to_net_income": "red"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "red",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "red",
+    "depreciation_pct_of_gross_profit": "red",
+    "interest_expense_pct_of_operating_income": "red",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "red",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "red",
+    "operating_cf_to_net_income": "red"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.8428538120774073,
+     "formatted": "84.3%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "No industry peers with this figure found; at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "VZ": {
+   "fiscal_year": 2025,
+   "verdict": "insufficient_data",
+   "score": {
+    "points": 9,
+    "max_points": 16,
+    "pct": 0.5625
+   },
+   "verdict_without_industry": "insufficient_data",
+   "score_without_industry": {
+    "points": 9,
+    "max_points": 16,
+    "pct": 0.5625
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "4813",
+    "bucket": "large_cap",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 244,
+    "sic_failed": 0,
+    "same_sic": [
+     "T-PC"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "unknown",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "yellow",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "unknown",
+    "free_cash_flow": "unknown",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "unknown",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "yellow",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "unknown",
+    "free_cash_flow": "unknown",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": 0.0,
+     "formatted": "$0",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": "Zero is green whatever the industry.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "T": {
+   "fiscal_year": 2025,
+   "verdict": "insufficient_data",
+   "score": {
+    "points": 9,
+    "max_points": 18,
+    "pct": 0.5
+   },
+   "verdict_without_industry": "insufficient_data",
+   "score_without_industry": {
+    "points": 9,
+    "max_points": 18,
+    "pct": 0.5
+   },
+   "peers": [
+    {
+     "ticker": "VZ",
+     "cik": "732712",
+     "sic": "4813",
+     "market_cap": 196267452304.03345,
+     "bucket": "large_cap"
+    }
+   ],
+   "search_error": null,
+   "search": {
+    "sic": "4813",
+    "bucket": "large_cap",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 244,
+    "sic_failed": 0,
+    "same_sic": [
+     "VZ"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "unknown",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "yellow",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "unknown",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "yellow",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": NaN,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": 0.0,
+     "n_peers": 1,
+     "peer_values": {
+      "VZ": 0.0
+     }
+    }
+   }
+  },
+  "TMUS": {
+   "fiscal_year": 2025,
+   "verdict": "insufficient_data",
+   "score": {
+    "points": 8,
+    "max_points": 16,
+    "pct": 0.5
+   },
+   "verdict_without_industry": "insufficient_data",
+   "score_without_industry": {
+    "points": 8,
+    "max_points": 16,
+    "pct": 0.5
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "4812",
+    "bucket": "large_cap",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 244,
+    "sic_failed": 0,
+    "same_sic": []
+   },
+   "ratings": {
+    "gross_profit_margin": "unknown",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "unknown",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": NaN,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "XOM": {
+   "fiscal_year": 2025,
+   "verdict": "insufficient_data",
+   "score": {
+    "points": 10,
+    "max_points": 16,
+    "pct": 0.625
+   },
+   "verdict_without_industry": "insufficient_data",
+   "score_without_industry": {
+    "points": 10,
+    "max_points": 16,
+    "pct": 0.625
+   },
+   "peers": [
+    {
+     "ticker": "CVX",
+     "cik": "93410",
+     "sic": "2911",
+     "market_cap": 409724240649.6249,
+     "bucket": "blue_chip"
+    }
+   ],
+   "search_error": null,
+   "search": {
+    "sic": "2911",
+    "bucket": "blue_chip",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 244,
+    "sic_failed": 0,
+    "same_sic": [
+     "CVX",
+     "COP",
+     "MPC",
+     "PSX",
+     "VLO"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "unknown",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "green",
+    "return_on_equity": "yellow",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "unknown",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "green",
+    "return_on_equity": "yellow",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": 0.005283541829070616,
+     "n_peers": 1,
+     "peer_values": {
+      "CVX": 0.005283541829070616
+     }
+    },
+    "preferred_stock_value": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": 0.0,
+     "n_peers": 1,
+     "peer_values": {
+      "CVX": 0.0
+     }
+    }
+   }
+  },
+  "CVX": {
+   "fiscal_year": 2025,
+   "verdict": "yellow",
+   "score": {
+    "points": 15,
+    "max_points": 26,
+    "pct": 0.5769230769230769
+   },
+   "verdict_without_industry": "yellow",
+   "score_without_industry": {
+    "points": 15,
+    "max_points": 26,
+    "pct": 0.5769230769230769
+   },
+   "peers": [
+    {
+     "ticker": "XOM",
+     "cik": "2115436",
+     "sic": "2911",
+     "market_cap": 648270023331.2007,
+     "bucket": "blue_chip"
+    }
+   ],
+   "search_error": null,
+   "search": {
+    "sic": "2911",
+    "bucket": "blue_chip",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 242,
+    "sic_failed": 0,
+    "same_sic": [
+     "XOM",
+     "COP",
+     "MPC",
+     "PSX",
+     "VLO"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "green",
+    "depreciation_pct_of_gross_profit": "red",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "yellow",
+    "total_debt_to_equity": "green",
+    "return_on_equity": "red",
+    "return_on_assets": "red",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "green",
+    "depreciation_pct_of_gross_profit": "red",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "yellow",
+    "total_debt_to_equity": "green",
+    "return_on_equity": "red",
+    "return_on_assets": "red",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.005283541829070616,
+     "formatted": "0.5%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "No industry peers with this figure found; at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": 0.0,
+     "formatted": "$0",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": "Zero is green whatever the industry.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "DIS": {
+   "fiscal_year": 2026,
+   "verdict": "insufficient_data",
+   "score": {
+    "points": 10,
+    "max_points": 18,
+    "pct": 0.5555555555555556
+   },
+   "verdict_without_industry": "insufficient_data",
+   "score_without_industry": {
+    "points": 10,
+    "max_points": 18,
+    "pct": 0.5555555555555556
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "7990",
+    "bucket": "blue_chip",
+    "cause": "the company is not in the SEC frame CY2026Q4I",
+    "filers_in_frame": 1
+   },
+   "ratings": {
+    "gross_profit_margin": "unknown",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "yellow",
+    "total_debt_to_equity": "green",
+    "return_on_equity": "red",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "unknown",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "yellow",
+    "total_debt_to_equity": "green",
+    "return_on_equity": "red",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": 0.0,
+     "formatted": "$0",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": "Zero is green whatever the industry.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "NFLX": {
+   "fiscal_year": 2025,
+   "verdict": "green",
+   "score": {
+    "points": 25,
+    "max_points": 28,
+    "pct": 0.8928571428571429
+   },
+   "verdict_without_industry": "green",
+   "score_without_industry": {
+    "points": 25,
+    "max_points": 28,
+    "pct": 0.8928571428571429
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "7841",
+    "bucket": "blue_chip",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 266,
+    "sic_failed": 0,
+    "same_sic": []
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "yellow",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "yellow"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "green",
+    "rnd_pct_of_gross_profit": "yellow",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "yellow",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "yellow"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.15480351275466667,
+     "formatted": "15.5%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "No industry peers with this figure found; at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": 0.0,
+     "formatted": "$0",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": "Zero is green whatever the industry.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "MCO": {
+   "fiscal_year": 2025,
+   "verdict": "green",
+   "score": {
+    "points": 20,
+    "max_points": 24,
+    "pct": 0.8333333333333334
+   },
+   "verdict_without_industry": "green",
+   "score_without_industry": {
+    "points": 20,
+    "max_points": 24,
+    "pct": 0.8333333333333334
+   },
+   "peers": [
+    {
+     "ticker": "EFX",
+     "cik": "33185",
+     "sic": "7320",
+     "market_cap": 21005752261.945465,
+     "bucket": "large_cap"
+    }
+   ],
+   "search_error": null,
+   "search": {
+    "sic": "7320",
+    "bucket": "large_cap",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 272,
+    "sic_failed": 0,
+    "same_sic": [
+     "EFX"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": 0.0,
+     "formatted": "$0",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": "Zero is green whatever the industry.",
+     "peer_average": 0.0,
+     "n_peers": 1,
+     "peer_values": {
+      "EFX": 0.0
+     }
+    }
+   }
+  },
+  "SPGI": {
+   "fiscal_year": 2025,
+   "verdict": "green",
+   "score": {
+    "points": 19,
+    "max_points": 24,
+    "pct": 0.7916666666666666
+   },
+   "verdict_without_industry": "green",
+   "score_without_industry": {
+    "points": 19,
+    "max_points": 24,
+    "pct": 0.7916666666666666
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "7320",
+    "bucket": "large_cap",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 266,
+    "sic_failed": 0,
+    "same_sic": []
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "yellow",
+    "return_on_equity": "yellow",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "green",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "green",
+    "total_debt_to_equity": "yellow",
+    "return_on_equity": "yellow",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "EFX": {
+   "fiscal_year": 2025,
+   "verdict": "yellow",
+   "score": {
+    "points": 10,
+    "max_points": 20,
+    "pct": 0.5
+   },
+   "verdict_without_industry": "yellow",
+   "score_without_industry": {
+    "points": 10,
+    "max_points": 20,
+    "pct": 0.5
+   },
+   "peers": [
+    {
+     "ticker": "TRU",
+     "cik": "1552033",
+     "sic": "7320",
+     "market_cap": 14922275000.0,
+     "bucket": "large_cap"
+    }
+   ],
+   "search_error": null,
+   "search": {
+    "sic": "7320",
+    "bucket": "large_cap",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 263,
+    "sic_failed": 0,
+    "same_sic": [
+     "TRU"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "unknown",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "yellow",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "yellow",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "unknown",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "yellow",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "yellow",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": 0.0,
+     "formatted": "$0",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": "Zero is green whatever the industry.",
+     "peer_average": 0.0,
+     "n_peers": 1,
+     "peer_values": {
+      "TRU": 0.0
+     }
+    }
+   }
+  },
+  "TRU": {
+   "fiscal_year": 2025,
+   "verdict": "yellow",
+   "score": {
+    "points": 10,
+    "max_points": 20,
+    "pct": 0.5
+   },
+   "verdict_without_industry": "yellow",
+   "score_without_industry": {
+    "points": 10,
+    "max_points": 20,
+    "pct": 0.5
+   },
+   "peers": [
+    {
+     "ticker": "EFX",
+     "cik": "33185",
+     "sic": "7320",
+     "market_cap": 21005752261.945465,
+     "bucket": "large_cap"
+    }
+   ],
+   "search_error": null,
+   "search": {
+    "sic": "7320",
+    "bucket": "large_cap",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 263,
+    "sic_failed": 0,
+    "same_sic": [
+     "EFX"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "unknown",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "yellow",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "yellow",
+    "return_on_equity": "yellow",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "unknown",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "unknown",
+    "interest_expense_pct_of_operating_income": "yellow",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "yellow",
+    "return_on_equity": "yellow",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "red",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": 0.0,
+     "formatted": "$0",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": "Zero is green whatever the industry.",
+     "peer_average": 0.0,
+     "n_peers": 1,
+     "peer_values": {
+      "EFX": 0.0
+     }
+    }
+   }
+  },
+  "MNST": {
+   "fiscal_year": 2025,
+   "verdict": "insufficient_data",
+   "score": {
+    "points": 18,
+    "max_points": 18,
+    "pct": 1.0
+   },
+   "verdict_without_industry": "insufficient_data",
+   "score_without_industry": {
+    "points": 18,
+    "max_points": 18,
+    "pct": 1.0
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "2086",
+    "bucket": "large_cap",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 259,
+    "sic_failed": 0,
+    "same_sic": []
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "unknown",
+    "total_debt_to_equity": "green",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "green",
+    "long_term_debt_years_to_pay": "unknown",
+    "total_debt_to_equity": "green",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "CELH": {
+   "fiscal_year": 2025,
+   "verdict": "red",
+   "score": {
+    "points": 12,
+    "max_points": 26,
+    "pct": 0.46153846153846156
+   },
+   "verdict_without_industry": "red",
+   "score_without_industry": {
+    "points": 12,
+    "max_points": 26,
+    "pct": 0.46153846153846156
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "2086",
+    "bucket": "mid_cap",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 271,
+    "sic_failed": 0,
+    "same_sic": [
+     "COKE"
+    ]
+   },
+   "ratings": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "green",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "red",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "red",
+    "return_on_assets": "red",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "green",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "green",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "red",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "red",
+    "return_on_equity": "red",
+    "return_on_assets": "red",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": 0.0018937406348607667,
+     "formatted": "0.2%",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": "No industry peers with this figure found; at least 5 are required, so the guide's fixed threshold was used.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": NaN,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "DPZ": {
+   "fiscal_year": 2025,
+   "verdict": "green",
+   "score": {
+    "points": 15,
+    "max_points": 20,
+    "pct": 0.75
+   },
+   "verdict_without_industry": "green",
+   "score_without_industry": {
+    "points": 15,
+    "max_points": 20,
+    "pct": 0.75
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "5140",
+    "bucket": "large_cap",
+    "cause": null,
+    "filers_in_frame": 6240,
+    "scanned": 300,
+    "with_ticker": 262,
+    "sic_failed": 0,
+    "same_sic": []
+   },
+   "ratings": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "yellow",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "unknown",
+    "return_on_equity": "unknown",
+    "return_on_assets": "green",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "unknown",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "yellow",
+    "net_profit_margin": "yellow",
+    "long_term_debt_years_to_pay": "red",
+    "total_debt_to_equity": "unknown",
+    "return_on_equity": "unknown",
+    "return_on_assets": "green",
+    "preferred_stock_value": "green",
+    "capex_pct_of_net_earnings": "green",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": 0.0,
+     "formatted": "$0",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": "Zero is green whatever the industry.",
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "ULTA": {
+   "fiscal_year": 2026,
+   "verdict": "yellow",
+   "score": {
+    "points": 14,
+    "max_points": 20,
+    "pct": 0.7
+   },
+   "verdict_without_industry": "yellow",
+   "score_without_industry": {
+    "points": 14,
+    "max_points": 20,
+    "pct": 0.7
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "5990",
+    "bucket": "large_cap",
+    "cause": "the company is not in the SEC frame CY2026Q4I",
+    "filers_in_frame": 1
+   },
+   "ratings": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "unknown",
+    "total_debt_to_equity": "yellow",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "green",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "unknown",
+    "total_debt_to_equity": "yellow",
+    "return_on_equity": "green",
+    "return_on_assets": "green",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  },
+  "FIVE": {
+   "fiscal_year": 2026,
+   "verdict": "yellow",
+   "score": {
+    "points": 12,
+    "max_points": 20,
+    "pct": 0.6
+   },
+   "verdict_without_industry": "yellow",
+   "score_without_industry": {
+    "points": 12,
+    "max_points": 20,
+    "pct": 0.6
+   },
+   "peers": [],
+   "search_error": null,
+   "search": {
+    "sic": "5331",
+    "bucket": "large_cap",
+    "cause": "the company is not in the SEC frame CY2026Q4I",
+    "filers_in_frame": 1
+   },
+   "ratings": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "unknown",
+    "total_debt_to_equity": "yellow",
+    "return_on_equity": "green",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "ratings_without_industry": {
+    "gross_profit_margin": "yellow",
+    "sga_pct_of_gross_profit": "yellow",
+    "rnd_pct_of_gross_profit": "unknown",
+    "depreciation_pct_of_gross_profit": "yellow",
+    "interest_expense_pct_of_operating_income": "unknown",
+    "net_profit_margin": "red",
+    "long_term_debt_years_to_pay": "unknown",
+    "total_debt_to_equity": "yellow",
+    "return_on_equity": "green",
+    "return_on_assets": "yellow",
+    "preferred_stock_value": "unknown",
+    "capex_pct_of_net_earnings": "yellow",
+    "free_cash_flow": "green",
+    "operating_cf_to_net_income": "green"
+   },
+   "relative": {
+    "rnd_pct_of_gross_profit": {
+     "value": null,
+     "formatted": "N/A",
+     "thresholds": "Green at or below 15%, red above 30%, yellow in between",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    },
+    "preferred_stock_value": {
+     "value": NaN,
+     "formatted": "N/A",
+     "thresholds": "Green at $0; any balance is yellow",
+     "note": null,
+     "peer_average": null,
+     "n_peers": 0,
+     "peer_values": {}
+    }
+   }
+  }
+ }
+}

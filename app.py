@@ -17,7 +17,7 @@ from src.company import CannotReport, clean_ticker, explain_error, load_company
 from src.db import ReportHistory
 from src.edgar_client import EdgarClient, TickerNotFound
 from src.prices import YFinancePriceProvider
-from src.report import build_company_report, company_warnings, measured_error_notice, score_pct_text, to_excel, to_html, to_json
+from src.report import build_company_report, company_warnings, measured_error_notice, score_pct_text, threshold_text, to_excel, to_html, to_json
 from src.scorer import INSUFFICIENT_DATA
 from src.ui import (
     CHECK_LABELS, EMOJI, GROUPS, VERDICT_MEANING, badge, generated_text, group_summary, history_label,
@@ -111,6 +111,10 @@ def _render_alerts(report: dict) -> None:
             f"- **{plain(CHECK_LABELS.get(c['check'], c['check']))}**: {plain(c['detail'])}" for c in report["data_checks"]
         ))
 
+    if report.get("fixed_threshold_notes"):
+        st.subheader("Industry comparison not used")
+        st.markdown("\n".join(f"- {plain(note)}" for note in report["fixed_threshold_notes"]))
+
     st.subheader("Red flags")
     if report["red_flags"]:
         st.markdown("\n".join(
@@ -132,7 +136,7 @@ def _render_metric(metric: dict, report: dict) -> None:
         with text:
             if metric["rating"] == "unknown":
                 st.markdown(f"**Why there is no data:** {plain(metric['unknown_reason'])}")
-            st.markdown(f"**Thresholds:** {plain(metric['thresholds']['text'])}")
+            st.markdown(f"**Thresholds:** {plain(threshold_text(metric))}")
             if metric["marked_inputs"]:
                 st.markdown(f"⚠️ Figures to check: {plain(', '.join(metric['marked_inputs']).replace('_', ' '))}")
             if metric["formula"]:

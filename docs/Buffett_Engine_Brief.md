@@ -295,6 +295,7 @@ Todas las tablas: `docs/phase8a_target_a_tables.md`, `docs/phase8a_target_b_tabl
 - **Historial:** base de datos **SQLite** (un archivo, sin servidor) con dos tablas principales: caché de datos de EDGAR y reportes guardados por ticker y fecha. Si complica la beta, se difiere.
 - **Veredicto:** solo se emite con al menos 10 de las 14 métricas con dato; si no, "insufficient data".
 - **Criterio de la Capa 1:** máximo 2% de valores equivocados, ninguno que cambie un color, y al menos 10 de 14 métricas con dato por empresa.
+- **Industria:** el promedio de pares decide el color de R&D y acciones preferentes solo con al menos 5 pares con la cifra; si no, umbral fijo de la guía y el reporte lo dice. Es un cambio de regla, no una corrección de datos (`docs/industry_rule_change.md`).
 - **Hosting:** aplazado por el usuario.
 
 ## 12. Pendientes

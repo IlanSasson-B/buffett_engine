@@ -8,7 +8,7 @@ import plotly.graph_objects as go
 
 from src.formatting import format_dollars
 from src.report import DOLLAR_METRICS, PERCENTAGE_METRICS, YEARS_METRICS, format_metric_value, format_threshold
-from src.scorer import INSUFFICIENT_DATA, MIN_METRICS_FOR_VERDICT
+from src.scorer import INSUFFICIENT_DATA, MIN_METRICS_FOR_VERDICT, MIN_PEERS
 from src.version import REPORT_FORMAT, engine_version
 
 EMOJI = {"green": "🟢", "yellow": "🟡", "red": "🔴", "unknown": "⚪", INSUFFICIENT_DATA: "⚪"}
@@ -26,7 +26,6 @@ CHECK_LABELS = {
     "free cash flow = operating cash flow - capex": "Free cash flow does not match its parts",
     "extreme year-over-year change": "Unusually large change from the year before",
 }
-MIN_PEERS_FOR_PERCENTILE = 5
 LINE_COLOR, GOOD, CRITICAL = "#2a78d6", "#0ca30c", "#d03b3b"
 
 
@@ -114,8 +113,8 @@ def industry_text(metric: dict, compared: bool) -> str | None:
     n = industry.get("n_peers") or 0
     if not n:
         return "Industry: no comparable peers with this figure." if compared else None
-    names = ", ".join(industry["peer_tickers"][:5])
-    if n < MIN_PEERS_FOR_PERCENTILE:
+    names = ", ".join(industry.get("value_tickers", industry["peer_tickers"])[:5])
+    if n < MIN_PEERS:
         return f"Industry: only {n} comparable peer{'s' if n > 1 else ''} with this figure ({names}), too few for a percentile."
     pct = industry.get("percentile")
     return f"Industry: {'no percentile' if pct is None else f'percentile {pct:.0f} of 100'} among {n} peers ({names})."

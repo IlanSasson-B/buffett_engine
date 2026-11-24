@@ -5,8 +5,8 @@ puntos máximos (2 × 14).
 Para las métricas marcadas `relative_to_industry` en `config/benchmarks.json`
 (R&D, Preferred Stock — ver conversación con el usuario), se compara contra
 el promedio de peers (`src/industry.py`) en vez del umbral absoluto, siempre
-que haya suficientes peers; si no, se usa el umbral absoluto como respaldo
-para que el scorer nunca se quede sin poder puntuar una métrica.
+que al menos MIN_PEERS peers tengan esa cifra; si no, se usa el umbral fijo de
+la guía.
 
 El score es un FILTRO (como advierte la guía), no una recomendación de
 compra: ver `flag_buyback_distortion` para las advertencias de contexto que
@@ -26,6 +26,9 @@ BENCHMARKS_PATH = Path(__file__).resolve().parent.parent / "config" / "benchmark
 # mínimo de métricas con dato para emitir veredicto (decisión del usuario, 8a)
 MIN_METRICS_FOR_VERDICT = 10
 INSUFFICIENT_DATA = "insufficient_data"
+
+# mínimo de pares CON la cifra para que su promedio decida un color (decisión del usuario)
+MIN_PEERS = 5
 
 POINTS = {"green": 2, "yellow": 1, "red": 0, "unknown": 0}
 
@@ -136,15 +139,18 @@ def score_company(
     row: pd.Series,
     benchmarks: dict | None = None,
     peer_averages: dict[str, float] | None = None,
+    peer_counts: dict[str, int] | None = None,
 ) -> dict:
     """Puntúa una fila (periodo anual) contra el checklist completo.
 
     `peer_averages` es opcional: {metric_key: promedio_de_peers}, de
-    `src/industry.py`. Si no se da, las métricas `relative_to_industry`
-    caen a su umbral absoluto.
+    `src/industry.py`, y `peer_counts` cuántos pares hay detrás de cada uno.
+    Sin promedio, o con menos de MIN_PEERS pares (o sin decir cuántos), las
+    métricas `relative_to_industry` usan el umbral fijo.
     """
     benchmarks = benchmarks or load_benchmarks()
-    peer_averages = peer_averages or {}
+    peer_counts = peer_counts or {}
+    peer_averages = {k: v for k, v in (peer_averages or {}).items() if peer_counts.get(k, 0) >= MIN_PEERS}
 
     results: dict[str, dict] = {}
     total_points = 0

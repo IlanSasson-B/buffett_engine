@@ -150,6 +150,77 @@ def test_format_metric_value_unformatted_metric_passthrough():
     assert format_metric_value("preferred_stock_value", 0.0) == "$0"
 
 
+# --- Mínimo de pares de industria ----------------------------------------------
+
+def _report_with_peers(monkeypatch, client, n, company_rnd=0.2, peer_rnd=1.0, error=None):
+    from src import report as report_module
+
+    peers = [{"ticker": f"P{i}"} for i in range(n)]
+
+    def find(*args, **kwargs):
+        if error:
+            raise error
+        return peers
+
+    monkeypatch.setattr(report_module, "find_peer_candidates", find)
+    monkeypatch.setattr(report_module, "compute_peer_values", lambda c, p, key: {x["ticker"]: peer_rnd for x in p} if key == "rnd_pct_of_gross_profit" else {})
+    real = report_module.build_annual_table
+
+    def table(facts):
+        t = real(facts)
+        t["research_and_development"] = t["gross_profit"] * company_rnd
+        t["preferred_stock_value"] = 1e9
+        return t
+
+    monkeypatch.setattr(report_module, "build_annual_table", table)
+    prices = MagicMock()
+    prices.get_daily_history.side_effect = RuntimeError("no network in tests")
+    report = build_company_report("KO", client, prices, compute_industry=True)
+    return report, next(m for m in report["metrics"] if m["key"] == "rnd_pct_of_gross_profit")
+
+
+def test_four_peers_fall_back_to_the_fixed_threshold_and_the_report_says_so(monkeypatch, fake_client, tmp_path):
+    report, rnd = _report_with_peers(monkeypatch, fake_client, 4)
+    assert rnd["rating"] == "yellow" and rnd["thresholds"]["green"] == 0.15
+    note = "Only 4 industry peers with this figure found (P0, P1, P2, P3); at least 5 are required, so the guide's fixed threshold was used."
+    assert rnd["threshold_note"] == note
+    assert any(note in n for n in report["fixed_threshold_notes"])
+    assert any(n.startswith("Preferred Stock: No industry peers") for n in report["fixed_threshold_notes"])
+    assert html.escape(note) in to_html(report) and "Industry comparison not used" in to_html(report)
+    to_excel(report, tmp_path / "r.xlsx")
+    wb = openpyxl.load_workbook(tmp_path / "r.xlsx")
+    assert any(note in str(r[1].value) for r in wb["Summary"].iter_rows(max_col=2))
+    assert any(note in str(r[7].value) for r in wb["Scorecard"].iter_rows(max_col=8))
+
+
+def test_five_peers_use_the_industry_average(monkeypatch, fake_client):
+    report, rnd = _report_with_peers(monkeypatch, fake_client, 5)
+    assert rnd["rating"] == "green" and rnd["thresholds"]["green"] == 0.5
+    assert rnd["threshold_note"] == "Compared with the average of 5 industry peers (P0, P1, P2, P3, P4)."
+    assert not any(n.startswith("R&D") for n in report["fixed_threshold_notes"])
+
+
+@pytest.mark.parametrize("n, kwargs, text", [
+    (1, {}, "Only 1 industry peer with this figure found (P0)"),
+    (5, {"peer_rnd": 0.0}, "The average of 5 industry peers is not above zero"),
+    (5, {"error": ConnectionError("x")}, "The search for industry peers failed (ConnectionError)"),
+    (5, {"company_rnd": 0.0}, "Zero is green whatever the industry."),
+])
+def test_threshold_note_gives_the_reason(monkeypatch, fake_client, n, kwargs, text):
+    _, rnd = _report_with_peers(monkeypatch, fake_client, n, **kwargs)
+    assert text in rnd["threshold_note"]
+
+
+def test_threshold_note_only_for_rated_industry_relative_metrics(report):
+    from src.report import threshold_note
+    from src.scorer import load_benchmarks
+
+    assert all(m["threshold_note"] is None for m in report["metrics"])  # KO no reporta R&D ni preferentes
+    assert report["fixed_threshold_notes"] == [] and "Industry comparison not used" not in to_html(report)
+    spec = load_benchmarks()["rnd_pct_of_gross_profit"]
+    assert "were not compared" in threshold_note(spec, 0.2, None, None, False)
+
+
 def test_report_states_how_many_metrics_lack_data(report):
     missing = report["missing_data"]
     unknown = [m["label"] for m in report["metrics"] if m["rating"] == "unknown"]

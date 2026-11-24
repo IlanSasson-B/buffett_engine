@@ -15,6 +15,7 @@ import pytest
 
 from src.normalizer import build_annual_table
 from src.scorer import (
+    MIN_PEERS,
     flag_buyback_distortion,
     load_benchmarks,
     overall_verdict,
@@ -167,11 +168,31 @@ def test_overall_verdict_bands():
 def test_score_company_uses_peer_averages():
     row = pd.Series({"revenue": 100.0, "gross_profit": 60.0, "research_and_development": 10.0})
     benchmarks = load_benchmarks()
-    result = score_company(row, benchmarks, peer_averages={"rnd_pct_of_gross_profit": 0.50})
+    result = score_company(row, benchmarks, peer_averages={"rnd_pct_of_gross_profit": 0.50},
+                           peer_counts={"rnd_pct_of_gross_profit": MIN_PEERS})
     # R&D/GP = 10/60 = 0.1667; 0.1667 / 0.50 = 0.33 <= 0.5 -> green (relativo),
     # aunque en términos absolutos (0.1667, entre 0.15 y 0.30) hubiera sido amarillo.
     assert result["metrics"]["rnd_pct_of_gross_profit"]["rating"] == "green"
     assert result["metrics"]["rnd_pct_of_gross_profit"]["used_peer_average"] == 0.50
+
+
+@pytest.mark.parametrize("counts", [{"rnd_pct_of_gross_profit": MIN_PEERS - 1}, {}, None])
+def test_average_of_too_few_peers_is_ignored(counts):
+    row = pd.Series({"revenue": 100.0, "gross_profit": 60.0, "research_and_development": 10.0})
+    metric = score_company(row, peer_averages={"rnd_pct_of_gross_profit": 0.50}, peer_counts=counts)["metrics"]["rnd_pct_of_gross_profit"]
+    # 0.1667: verde frente al promedio 0.50, amarillo con el umbral fijo (0.15-0.30)
+    assert (metric["rating"], metric["used_peer_average"]) == ("yellow", None)
+
+
+@pytest.mark.parametrize("n, rating", [(MIN_PEERS - 1, "yellow"), (MIN_PEERS, "red")])
+def test_preferred_stock_needs_the_same_number_of_peers(n, rating):
+    row = pd.Series({"preferred_stock_value": 1000.0})
+    result = score_company(row, peer_averages={"preferred_stock_value": 500.0}, peer_counts={"preferred_stock_value": n})
+    assert result["metrics"]["preferred_stock_value"]["rating"] == rating
+
+
+def test_minimum_number_of_peers_is_five():
+    assert MIN_PEERS == 5
 
 
 def test_missing_data_is_unknown_for_every_metric(benchmarks):
