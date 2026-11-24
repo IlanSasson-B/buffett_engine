@@ -1,5 +1,5 @@
 {
-  "_comment": "Límite de la caché local de datos descargados (src/cache_policy.py). No cuenta ni borra los datos del estudio (empresas de ml_universe.json, sus CIK anteriores y el índice de mercado): las pruebas de regresión dependen de ellos. Tampoco los reportes guardados ni .cache/filings (evidencia de las verificaciones).",
+  "_comment": "Límite de la caché local de datos descargados (src/cache_policy.py). No cuenta ni borra los datos del estudio (empresas de ml_universe.json, sus CIK anteriores y el índice de mercado): los usan los scripts de las Capas 1 y 2 (la regresión usa su propia copia, frozen/regression). Tampoco los reportes guardados ni .cache/filings (evidencia de las verificaciones).",
   "max_mb": 200,
   "protected_prices": ["SPY"]
 }

@@ -4,7 +4,8 @@ Correr antes y después de CADA cambio del motor (regla de CLAUDE.md):
     python -m scripts.check_regression                  # compara; falla si algo cambió
     python -m scripts.check_regression --accept "motivo" # fija la nueva base y anota el motivo
 
-Usa solo la caché local, para que una diferencia venga del código y no de datos nuevos.
+Usa solo la copia congelada (frozen/regression, src/frozen.py) y los 10-K de .cache/filings, para que una
+diferencia venga del código y no de datos nuevos. No lee la caché de la app.
 """
 from __future__ import annotations
 
@@ -19,9 +20,9 @@ sys.path.insert(0, str(ROOT))
 import pandas as pd
 
 from src import metrics
-from src.db import EdgarCache
 from src.edgar_client import EdgarClient
 from src.features import FEATURE_METRICS, build_target_a_labels
+from src.frozen import FrozenCache
 from src.normalizer import build_annual_table
 from scripts.verify_10k import SETS, evaluate
 
@@ -30,8 +31,8 @@ CHANGES = ROOT / "results" / "baseline" / "changes.md"
 OFFLINE_TTL = 10**10
 
 
-def snapshot() -> dict:
-    client = EdgarClient(cache=EdgarCache(ttl_seconds=OFFLINE_TTL))
+def snapshot(cache=None) -> dict:
+    client = EdgarClient(cache=cache or FrozenCache())
     verification = {}
     for which in SETS:
         for r in evaluate(which, client).itertuples():

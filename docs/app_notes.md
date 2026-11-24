@@ -29,5 +29,7 @@ Run with `python3 -m streamlit run app.py` (only reachable from this computer, s
 ## Local cache
 - Downloads are limited to 200 MB (`config/cache_policy.json`), oldest deleted first, after each analysis. To clean and shrink the file
   by hand: `python -m scripts.clean_cache` (`--dry-run` to see what it would delete).
-- Never deleted: the data of the 60 study companies (the regression check depends on it), saved reports and `.cache/filings` (evidence
+- Never deleted: the data of the 60 study companies (the study scripts read it), saved reports and `.cache/filings` (evidence
   of the 10-K verifications). They are not counted in the limit.
+- The regression check reads its own read-only copy, `frozen/regression/` (`src/frozen.py`), and the 10-K documents in `.cache/filings`:
+  using the app cannot change its result. To replace the copy, delete it and run `python -m scripts.freeze_regression_data "reason"`.

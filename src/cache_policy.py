@@ -1,7 +1,7 @@
 """Límite de la caché local: borra primero lo descargado hace más tiempo.
 
 Todo lo que borra se puede volver a descargar. Nunca toca los datos del estudio
-(de ellos depende scripts/check_regression.py), los reportes guardados ni .cache/filings.
+(los usan los scripts de las Capas 1 y 2; la regresión tiene su copia en frozen/), los reportes guardados ni .cache/filings.
 """
 from __future__ import annotations
 
