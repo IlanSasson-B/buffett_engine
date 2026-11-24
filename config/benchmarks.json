@@ -1,5 +1,5 @@
 {
-  "_comment": "Umbrales del checklist de Buffett (guía, hoja Checklist). 2pts=verde, 1pt=amarillo, 0pts=rojo. relative_to_industry=true usa el promedio de peers (src/industry.py) en vez del umbral absoluto cuando al menos 5 peers tienen la cifra (MIN_PEERS en src/scorer.py); si no, se usa el umbral fijo.",
+  "_comment": "Umbrales del checklist de Buffett (guía, hoja Checklist). 2pts=verde, 1pt=amarillo, 0pts=rojo. Los colores salen siempre de estos umbrales fijos; la comparación con la industria es informativa.",
   "gross_profit_margin": {
     "category": "income_statement",
     "direction": "higher_is_better",
@@ -16,9 +16,7 @@
     "category": "income_statement",
     "direction": "lower_is_better",
     "green": 0.15,
-    "red": 0.30,
-    "relative_to_industry": true,
-    "zero_is_optimal": true
+    "red": 0.30
   },
   "depreciation_pct_of_gross_profit": {
     "category": "income_statement",
@@ -67,8 +65,7 @@
     "direction": "lower_is_better",
     "green": 0,
     "red": 0,
-    "special": "preferred_stock",
-    "relative_to_industry": true
+    "special": "preferred_stock"
   },
   "capex_pct_of_net_earnings": {
     "category": "cash_flow",

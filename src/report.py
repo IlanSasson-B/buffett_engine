@@ -25,7 +25,7 @@ from src.coherence import check_coherence, failures
 from src.normalizer import build_annual_table
 from src.prices import PriceProvider
 from src.red_flags import scan_red_flags
-from src.scorer import INSUFFICIENT_DATA, MIN_METRICS_FOR_VERDICT, MIN_PEERS, flag_buyback_distortion, get_metric_value, load_benchmarks, score_company
+from src.scorer import INSUFFICIENT_DATA, MIN_METRICS_FOR_VERDICT, flag_buyback_distortion, get_metric_value, load_benchmarks, score_company
 from src.version import REPORT_FORMAT, engine_version
 
 MEASURED_ERROR_PATH = Path(__file__).resolve().parent.parent / "config" / "measured_error.json"
@@ -161,46 +161,20 @@ def format_threshold(metric_key: str, value: float) -> str:
     return format_metric_value(metric_key, value).replace(".0%", "%").replace(".0 years", " years")
 
 
-def metric_thresholds(metric_key: str, spec: dict, peer_average: float | None = None) -> dict:
+def metric_thresholds(metric_key: str, spec: dict) -> dict:
     """Umbrales que se aplicaron de verdad (los mismos que src/scorer.py) y su texto."""
     fmt = lambda v: format_threshold(metric_key, v)
     special, direction = spec.get("special"), spec.get("direction")
     if special == "binary_positive":
         return {"green": 0.0, "red": 0.0, "direction": direction, "text": "Green above $0, red otherwise"}
     if special == "preferred_stock":
-        text = "Green at $0; any balance is yellow"
-        if peer_average is not None and peer_average > 0:
-            text += f", or red above the industry average ({fmt(peer_average)})"
-        return {"green": 0.0, "red": None, "direction": direction, "text": text}
-    green, red, basis = spec["green"], spec["red"], ""
-    if spec.get("relative_to_industry") and peer_average is not None and peer_average > 0:
-        green, red, basis = 0.5 * peer_average, peer_average, " (relative to industry peers)"
+        return {"green": 0.0, "red": None, "direction": direction, "text": "Green at $0; any balance is yellow"}
+    green, red = spec["green"], spec["red"]
     better, worse = ("at or above", "below") if direction == "higher_is_better" else ("at or below", "above")
     return {
         "green": green, "red": red, "direction": direction,
-        "text": f"Green {better} {fmt(green)}, red {worse} {fmt(red)}, yellow in between{basis}",
+        "text": f"Green {better} {fmt(green)}, red {worse} {fmt(red)}, yellow in between",
     }
-
-
-def threshold_note(spec: dict, value, industry: dict | None, search_error: str | None, compared: bool) -> str | None:
-    """Para las métricas relativas a la industria: qué umbral decidió el color y por qué."""
-    if not spec.get("relative_to_industry") or value is None or pd.isna(value):
-        return None
-    if value == 0:
-        return "Zero is green whatever the industry."
-    fixed = "the guide's fixed threshold was used"
-    if not compared:
-        return f"Industry peers were not compared, so {fixed}."
-    if search_error:
-        return f"The search for industry peers failed ({search_error}), so {fixed}."
-    n = (industry or {}).get("n_peers", 0)
-    names = f" ({', '.join(industry['value_tickers'])})" if n else ""
-    if n < MIN_PEERS:
-        found = f"Only {n} industry peer{'s' if n > 1 else ''} with this figure found{names}" if n else "No industry peers with this figure found"
-        return f"{found}; at least {MIN_PEERS} are required, so {fixed}."
-    if industry["peer_average"] <= 0:
-        return f"The average of {n} industry peers is not above zero{names}, so {fixed}."
-    return f"Compared with the average of {n} industry peers{names}."
 
 
 def build_company_report(
@@ -224,15 +198,12 @@ def build_company_report(
     latest_fy = table.index[-1]
     row = table.loc[latest_fy]
 
-    peer_averages: dict[str, float] = {}
-    peer_counts: dict[str, int] = {}
     industry_info: dict[str, dict] = {}
-    search_error: str | None = None
     if compute_industry and price_provider is not None:
         try:
             peers = find_peer_candidates(edgar_client, price_provider, ticker, int(latest_fy))
-        except Exception as exc:
-            peers, search_error = [], type(exc).__name__
+        except Exception:
+            peers = []
 
         peer_tickers = [p["ticker"] for p in peers]
         for metric_key, spec in benchmarks.items():
@@ -253,11 +224,8 @@ def build_company_report(
                 "peer_average": peer_average,
                 "percentile": percentile,
             }
-            if spec.get("relative_to_industry") and peer_average is not None:
-                peer_averages[metric_key] = peer_average
-                peer_counts[metric_key] = len(peer_values)
 
-    score_result = score_company(row, benchmarks, peer_averages=peer_averages, peer_counts=peer_counts)
+    score_result = score_company(row, benchmarks)
     compared = bool(compute_industry and price_provider is not None)
 
     marks = failures(check_coherence(facts, table), int(latest_fy))
@@ -276,10 +244,7 @@ def build_company_report(
                 "rating": metric_result["rating"],
                 "points": metric_result["points"],
                 "category": metric_result["category"],
-                "thresholds": metric_thresholds(metric_key, benchmarks[metric_key], metric_result["used_peer_average"]),
-                "threshold_note": threshold_note(
-                    benchmarks[metric_key], metric_result["value"], industry_info.get(metric_key), search_error, compared
-                ),
+                "thresholds": metric_thresholds(metric_key, benchmarks[metric_key]),
                 "history": metric_history(table, metric_key),
                 "unknown_reason": unknown_reason(metric_key, row, rejected) if metric_result["rating"] == "unknown" else None,
                 "marked_inputs": sorted(marked_figures & set(metrics_module.METRIC_INPUTS.get(metric_key, ()))),
@@ -305,10 +270,6 @@ def build_company_report(
         "ticker": ticker.upper(),
         "company": profile,
         "industry_compared": compared,
-        "fixed_threshold_notes": [
-            f"{b['label']}: {b['threshold_note']}" for b in metric_blocks
-            if compared and "fixed threshold" in (b["threshold_note"] or "")
-        ],
         "fiscal_year": int(latest_fy),
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "verdict": score_result["verdict"],
@@ -350,12 +311,6 @@ def company_lines(report: dict) -> list[tuple[str, str]]:
 def company_warnings(report: dict) -> list[str]:
     company = report.get("company") or {}
     return [*company.get("warnings", []), *(company.get("annual_filing") or {}).get("warnings", [])]
-
-
-def threshold_text(metric: dict) -> str:
-    """Umbrales aplicados y, en las métricas relativas a la industria, de dónde salieron."""
-    note = metric.get("threshold_note")
-    return metric["thresholds"]["text"] + (f". {note}" if note else "")
 
 
 def verdict_text(verdict: str) -> str:
@@ -402,14 +357,12 @@ def to_excel(report: dict, path: Path | str) -> None:
         summary.append(["Without data", f"{label}: {reason}"])
     for check in report["data_checks"]:
         summary.append(["Figure to check", f"{check['check']}: {check['detail']}"])
-    for note in report["fixed_threshold_notes"]:
-        summary.append(["Industry comparison", note])
     summary.append(["Measured error", report["measured_error"]])
     for row_cells in summary.iter_rows(min_row=1, max_row=4, min_col=1, max_col=1):
         row_cells[0].font = Font(bold=True)
 
     scorecard = wb.create_sheet("Scorecard")
-    scorecard.append(["Metric", "Value", "Formatted", "Rating", "Points", "What it means", "Why Buffett cares", "Thresholds applied"])
+    scorecard.append(["Metric", "Value", "Formatted", "Rating", "Points", "What it means", "Why Buffett cares", "Thresholds"])
     for cell in scorecard[1]:
         cell.font = Font(bold=True)
     for metric in report["metrics"]:
@@ -422,7 +375,7 @@ def to_excel(report: dict, path: Path | str) -> None:
                 metric["points"],
                 metric["what_it_means"],
                 metric["why_buffett_cares"],
-                threshold_text(metric),
+                metric["thresholds"]["text"],
             ]
         )
         fill = PatternFill(start_color=RATING_COLORS[metric["rating"]], fill_type="solid")
@@ -462,14 +415,13 @@ def to_html(report: dict) -> str:
         rows.append(
             f"<tr>"
             f"<td>{html.escape(metric['label'])}{' ⚠ check inputs' if metric['marked_inputs'] else ''}</td>"
-            f"<td>{html.escape(metric['formatted_value'])}<br><small>{html.escape(threshold_text(metric))}</small></td>"
+            f"<td>{html.escape(metric['formatted_value'])}<br><small>{html.escape(metric['thresholds']['text'])}</small></td>"
             f"<td>{_rating_badge_html(metric['rating'])}</td>"
             f"<td>{metric['points']}</td>"
             f"<td>{html.escape(metric['why_buffett_cares'] or '')}</td>"
             f"</tr>"
         )
 
-    industry_items = "".join(f"<li>{html.escape(note)}</li>" for note in report["fixed_threshold_notes"])
     missing_items = "".join(
         f"<li>{html.escape(label)}: {html.escape(reason)}</li>" for label, reason in report["missing_data"]["reasons"].items()
     )
@@ -503,7 +455,6 @@ def to_html(report: dict) -> str:
 <p><b>{html.escape(report['measured_error'])}</b></p>
 <h2>Figures that do not add up</h2>
 <ul>{check_items or '<li>None in the latest fiscal year.</li>'}</ul>
-{f'<h2>Industry comparison not used</h2><ul>{industry_items}</ul>' if industry_items else ''}
 <h2>Scorecard</h2>
 <table border="1" cellpadding="6">
 <tr><th>Metric</th><th>Value</th><th>Rating</th><th>Points</th><th>Why Buffett cares</th></tr>

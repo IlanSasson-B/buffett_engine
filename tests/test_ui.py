@@ -15,27 +15,24 @@ from src.version import engine_version
 def _metric(key="gross_profit_margin", history=None, trend=None, **kwargs):
     spec = load_benchmarks()[key]
     return {"key": key, "label": key, "history": history or {}, "trend": trend or {}, "rating": "green",
-            "thresholds": metric_thresholds(key, spec, kwargs.get("peer"))}
+            "thresholds": metric_thresholds(key, spec)}
 
 
-@pytest.mark.parametrize("key, peer", [(k, p) for k in load_benchmarks() for p in (None, 0.2)])
-def test_thresholds_shown_are_the_ones_the_scorer_applies(key, peer):
+@pytest.mark.parametrize("key", list(load_benchmarks()))
+def test_thresholds_shown_are_the_ones_the_scorer_applies(key):
     spec = load_benchmarks()[key]
-    if not spec.get("relative_to_industry"):
-        peer = None
-    limits = metric_thresholds(key, spec, peer)
-    assert score_metric(key, limits["green"] + (1 if spec.get("special") == "binary_positive" else 0), spec, peer)[0] == "green"
+    limits = metric_thresholds(key, spec)
+    assert score_metric(key, limits["green"] + (1 if spec.get("special") == "binary_positive" else 0), spec)[0] == "green"
     if limits["red"] is not None:
         worse = -1e-6 if limits["direction"] == "higher_is_better" else 1e-6
-        assert score_metric(key, limits["red"] + worse, spec, peer)[0] == "red"
+        assert score_metric(key, limits["red"] + worse, spec)[0] == "red"
 
 
 def test_threshold_text():
     benchmarks = load_benchmarks()
     assert metric_thresholds("gross_profit_margin", benchmarks["gross_profit_margin"])["text"] == "Green at or above 40%, red below 20%, yellow in between"
     assert "Green at or below 3 years, red above 4 years" in metric_thresholds("long_term_debt_years_to_pay", benchmarks["long_term_debt_years_to_pay"])["text"]
-    relative = metric_thresholds("rnd_pct_of_gross_profit", benchmarks["rnd_pct_of_gross_profit"], 0.2)
-    assert relative["green"] == 0.1 and relative["red"] == 0.2 and "peers" in relative["text"]
+    assert metric_thresholds("rnd_pct_of_gross_profit", benchmarks["rnd_pct_of_gross_profit"])["text"] == "Green at or below 15%, red above 30%, yellow in between"
 
 
 def _window(start, end, years, n=None):

@@ -22,9 +22,8 @@ Run with `python3 -m streamlit run app.py` (only reachable from this computer, s
 - 6M (TTM) is not in the app: quarterly figures have not been checked against 10-Q filings.
 
 ## Known limits
-- Industry peers (only when the box is ticked) decide the color of R&D and preferred stock only if at least 5 peers have that figure;
-  otherwise the guide's fixed threshold applies and the report says so. The percentile is hidden below 5 peers. Where the peers come
-  from and which of the 60 companies change color: `docs/industry_rule_change.md`.
+- Colors always come from the guide's fixed thresholds. Industry peers are informative and decide no color (`docs/fixed_threshold_rule_change.md`).
+  The percentile is hidden below 5 peers.
 - Peers are looked for in the SEC frame of December of the report's fiscal year. Companies whose fiscal year is already labelled with
   a year not yet closed (for example AAPL FY2026 in November 2026) are not in that frame and get no peers until it exists.
 - The industry comparison is slow the first time and depends on yfinance.

@@ -8,7 +8,7 @@ import plotly.graph_objects as go
 
 from src.formatting import format_dollars
 from src.report import DOLLAR_METRICS, PERCENTAGE_METRICS, YEARS_METRICS, format_metric_value, format_threshold
-from src.scorer import INSUFFICIENT_DATA, MIN_METRICS_FOR_VERDICT, MIN_PEERS
+from src.scorer import INSUFFICIENT_DATA, MIN_METRICS_FOR_VERDICT
 from src.version import REPORT_FORMAT, engine_version
 
 EMOJI = {"green": "🟢", "yellow": "🟡", "red": "🔴", "unknown": "⚪", INSUFFICIENT_DATA: "⚪"}
@@ -26,6 +26,7 @@ CHECK_LABELS = {
     "free cash flow = operating cash flow - capex": "Free cash flow does not match its parts",
     "extreme year-over-year change": "Unusually large change from the year before",
 }
+MIN_PEERS = 5  # con menos pares el percentil no se muestra
 LINE_COLOR, GOOD, CRITICAL = "#2a78d6", "#0ca30c", "#d03b3b"
 
 
