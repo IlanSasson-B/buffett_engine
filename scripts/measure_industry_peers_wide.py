@@ -15,6 +15,8 @@ DEFINICIÓN Y CRITERIO, fijados antes de medir (usuario):
 - Los pares se miran del tamaño más parecido al menos parecido y se deja de mirar cuando la empresa ya llegó; en las que
   no llegan se mira el grupo entero.
 
+(La línea del documento sobre candidatos con la banda amplia se agregó después de medir.)
+
 Uso: python -m scripts.measure_industry_peers_wide [render]
      -> results/industry_peers/measure_wide.json, docs/industry_peers_measurement_wide.md (no pisa una medición hecha)
 """
@@ -171,6 +173,7 @@ def render(r: dict) -> None:
          f"- **Wide band (0.1 to 10 times the company's capitalization): {total['wide']} of {len(C)}** companies reach 5 useful peers.",
          f"- SIC only, any size (does not decide): {total['sic_only']} of {len(C)}.",
          f"- Criterion: at least {NEEDED} with the wide band. **{'Met: build it as informative' if build else 'Not met: it stays out, pending'}.**", "",
+         f"With the wide band only {sum(c['wide']['candidates'] >= MIN_PEERS for c in C.values())} companies have 5 candidates at all, before looking at their figures.", "",
          "A useful peer has the figure, computed by this engine, in a fiscal year closed at most 3 years before the company's. A company reaches 5 "
          "when at least half of the metrics it has data for have 5 useful peers each.", "",
          f"Peers without SEC facts or not readable: {len(r['peer_errors'])} ({kinds or 'none'}). Capitalization lookups that failed with an error: "

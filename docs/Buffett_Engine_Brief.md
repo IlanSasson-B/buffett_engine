@@ -303,4 +303,5 @@ Todas las tablas: `docs/phase8a_target_a_tables.md`, `docs/phase8a_target_b_tabl
 - Fuente de precios: `yfinance` para la beta (decidido y en uso); proveedor de pago al lanzar el producto, detrás de la interfaz `PriceProvider` de `src/prices.py`.
 - **Sesgo de supervivencia (abierto):** universo de entrenamiento con empresas deslistadas. Bloqueado por precios: `yfinance` no tiene historia de tickers deslistados (probado con 6). Requiere el proveedor de pago.
 - **Target relativo al sector:** retorno en exceso frente al sector en vez de frente al S&P 500. Diferido a la fase siguiente; en la Fase 7 los resultados solo se **desglosan** por sector (descriptivo).
+- **Comparación informativa con pares de industria (pendiente, fuera de la app):** medida dos veces y por debajo del criterio. Mismo tamaño: 12 de 60 (criterio 30). Banda de 0.1 a 10 veces la capitalización, con cifras de no más de 3 años: 18 de 60 (criterio 36). Solo por SIC, sin decidir: 44 de 60 (`docs/industry_peers_measurement_wide.md`). El SIC de 4 dígitos deja grupos demasiado pequeños; retomarla requeriría otra clasificación de industria.
 - (Opcional) MLP de comparación (§7).

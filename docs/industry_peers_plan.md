@@ -1,7 +1,7 @@
 # Informative industry peers — bounded plan (not built)
 
-Status: not built. The measurement (`industry_peers_measurement.md`) fell below the user's bar, so the box was removed. This is what
-building it would take if the size band were dropped or widened. It would never decide a color.
+Status: not built, pending. Both measurements fell below the user's bar: same size band 12 of 60 (`industry_peers_measurement.md`), 0.1 to 10
+times the size 18 of 60 (`industry_peers_measurement_wide.md`). This is what building it would take. It would never decide a color.
 
 1. **Real fiscal year end.** Anchor the search on the closing date of the company's last 10-K, not on December of the fiscal-year label.
    Accept peers that report at any quarter end of the last 15 months.

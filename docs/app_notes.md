@@ -23,8 +23,8 @@ Run with `python3 -m streamlit run app.py` (only reachable from this computer, s
 
 ## Known limits
 - Colors always come from the guide's fixed thresholds (`docs/fixed_threshold_rule_change.md`).
-- There is no industry comparison in the app: only 12 of the 60 companies would have 5 peers of their industry and size
-  (`docs/industry_peers_measurement.md`). `src/industry.py` remains, unused by the app.
+- There is no industry comparison in the app: too few companies would have 5 useful peers: 12 of 60 in their size band and 18 of 60
+  between 0.1 and 10 times their size (`docs/industry_peers_measurement.md`, `docs/industry_peers_measurement_wide.md`). Pending. `src/industry.py` remains, unused by the app.
 
 ## Local cache
 - Downloads are limited to 200 MB (`config/cache_policy.json`), oldest deleted first, after each analysis. To clean and shrink the file
